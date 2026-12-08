@@ -156,6 +156,31 @@ discordance, présenter les deux résultats avec leurs sources et leur niveau
 de preuve. Quand les preuves sont insuffisantes pour une conclusion, renvoyer
 « données insuffisantes ».
 
+**Second cas de développement, PAH.** La même comparaison sur
+`rs5030858` (`NM_000277.3:c.1222C>T`, `p.Arg408Trp`) retrouve l'allèle
+GRCh38 `NC_000012.12:102840492:G:A` et le transcrit MANE Select
+`ENST00000553106`. AlphaMissense renvoie `likely_pathogenic` à **0,9182**.
+ClinVar `VCV000000577.156` classe l'allèle **pathogène**, avec revue
+par un panel d'experts. Le contrôle `python -m src.check_annotation_demo
+--pah-evidence` signale une concordance de catégorie.
+[ClinGen, transcrit MANE](https://search.clinicalgenome.org/kb/genes/PAH) ·
+[ClinVar](https://www.ncbi.nlm.nih.gov/clinvar/variation/577/)
+
+La chaîne du moteur 2 a aussi été rejouée sur PAH. Le mode
+`python -m src.check_annotation_demo --pah --target-query` tire l'identifiant
+`ENSG00000171759` de la réponse VEP vérifiée et construit la requête.
+Open Targets 26.09 renvoie en première position la phénylcétonurie
+(`MONDO_0009861`), avec un score agrégé de **0,8932** et **10 sources**.
+Le mode `python -m src.check_annotation_demo --pah` vérifie les empreintes
+et restitue les preuves de l'allèle et les associations du gène séparément.
+L'identifiant de maladie correspond à la fiche ClinGen, dont `clingen` est
+aussi une source du score Open Targets. Cette correspondance vérifie la
+jointure et la traçabilité, avec une source commune aux deux références.
+
+HbS et PAH sont deux cas publics choisis pour vérifier le contrôle des sources.
+Leur contraste illustre les sorties de concordance et de discordance.
+Les taux d'erreur et la généralisation restent à mesurer sur un jeu indépendant.
+
 **Couverture par moteur.** Quatre technologies sur six visent le moteur 1, celui qui
 intéresse le plus le projet. Mais deux des quatre sont écartées ou contraintes, ce qui
 réduit le choix réel à AlphaMissense et, sous conditions, Exomiser et DeepRare.

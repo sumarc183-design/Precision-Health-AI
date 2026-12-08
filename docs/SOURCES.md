@@ -44,10 +44,13 @@ Notes PharmCAT :
 | Source | Version | Licence | Vérifié le | Empreinte |
 | --- | --- | --- | --- | --- |
 | [ClinVar](https://www.ncbi.nlm.nih.gov/clinvar/variation/15333/) | VCV000015333.185 | domaine public (NCBI) | 2026-12-08 | Réponse ESummary 15333, SHA-256 `9c13cc426d011c201bd63d487b1bb4565dd167782a3902a235fb0a041bc608e0` |
+| [ClinVar, cas PAH](https://www.ncbi.nlm.nih.gov/clinvar/variation/577/) | VCV000000577.156 | domaine public (NCBI) | 2026-12-08 | Réponse ESummary 577, SHA-256 `a187393397c39801201711907dfad36744645bebe274712b22eb0253aa0f22ab` |
 | [ClinPGx](https://www.clinpgx.org/page/dataUsagePolicy) | API publique documentée ; aucun export sélectionné | CC BY-SA 4.0 pour les données ClinPGx ; [conditions propres au contenu CPIC](https://www.clinpgx.org/page/cpicLicensing) | 2026-12-08 | aucun fichier récupéré |
 | Open Targets Platform | 26.09 | conditions par source selon le [catalogue](https://platform-docs.opentargets.org/licence) | 2026-12-08 | Réponses HBB pour les deux parcours, SHA-256 identique `306f8d30fd1705d5413b10a1b70b49589a9bdf06c86c0406ed5d500395a8332e` |
 | [Open Targets Platform, scores par source](https://platform-docs.opentargets.org/data-access/graphql-api) | 26.09, version renvoyée par l'API | conditions par source selon le [catalogue](https://platform-docs.opentargets.org/licence) | 2026-12-08 | Réponse HBB, SHA-256 `3338d575605a36c80a8266907f803cdd4a4fe3f4287c64af166e0f11f8a8798a` |
+| Open Targets Platform, cas PAH | 26.09, version renvoyée par l'API | conditions par source selon le [catalogue](https://platform-docs.opentargets.org/licence) | 2026-12-08 | Réponse PAH, SHA-256 `afadf0d69644f4a266b454115459e40e01657ccfdc205d1e34d5bc44466c433a` |
 | [Ensembl VEP + prédictions AlphaMissense](https://rest.ensembl.org/documentation/info/vep_id_get) | Ensembl 116 ; révision du fichier AlphaMissense servi non exposée par le point d'accès | prédictions CC BY 4.0 | 2026-12-08 | Réponse rs334, SHA-256 `f40aab25ac6ac2bec47f649a8d77bd219968c4e7f7db5da6c1806c24794d5ab0` |
+| Ensembl VEP + AlphaMissense, cas PAH | Ensembl 116 ; option `AlphaMissense=1` | prédictions CC BY 4.0 | 2026-12-08 | Réponse rs5030858, SHA-256 `cbd3d1d26e893028c1b3f882eb57585f480114ea52353b3eb8f0a0b6638078ae` |
 | [Ensembl VEP, cas synthétique HbS](https://rest.ensembl.org/documentation/info/vep_region_post) | Ensembl 116 ; option `AlphaMissense=1` | prédictions CC BY 4.0 | 2026-12-08 | Réponse sur l'allèle GRCh38 11:5227002 T>A, SHA-256 `8c2717e7cc1aa8eabc5c091042af1c33e2ffe7d2f5a637222241a6546de59d10` |
 
 ClinPGx est recensé pour la pharmacogénomique. Le sprint a utilisé le matcher

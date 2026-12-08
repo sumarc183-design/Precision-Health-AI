@@ -10,6 +10,57 @@ from src import check_annotation_demo
 
 
 class AnnotationDemoTests(unittest.TestCase):
+    def test_pah_evidence_selects_the_matching_transcript(self):
+        annotation = {
+            "transcript_id": "ENST00000553106",
+            "variant_allele": "A",
+            "amino_acids": "R/W",
+            "protein_start": 408,
+            "alphamissense": {"am_class": "likely_pathogenic", "am_pathogenicity": 0.9182},
+        }
+        vep = [{
+            "assembly_name": "GRCh38",
+            "seq_region_name": "12",
+            "start": 102840493,
+            "end": 102840493,
+            "allele_string": "G/A",
+            "transcript_consequences": [annotation],
+        }]
+        clinvar = {"result": {"577": {
+            "accession_version": "VCV000000577.156",
+            "germline_classification": {"description": "Pathogenic"},
+            "variation_set": [{"canonical_spdi": "NC_000012.12:102840492:G:A"}],
+        }}}
+
+        with (
+            patch.object(check_annotation_demo, "load_verified_response", side_effect=(vep, clinvar)),
+            redirect_stdout(io.StringIO()) as stdout,
+        ):
+            check_annotation_demo.main(["--pah-evidence"])
+        self.assertEqual(json.loads(stdout.getvalue())["statut"], "concordance de catégorie")
+
+        annotation["transcript_id"] = "ENST00000307000"
+        result = check_annotation_demo.compare_variant_evidence(
+            vep, clinvar, check_annotation_demo.PAH
+        )
+        self.assertEqual(result, {"statut": "données insuffisantes"})
+
+    def test_pah_target_query_uses_its_vep_archive_and_requests_sources(self):
+        response = [{"transcript_consequences": [{
+            "gene_id": "GENE_DEMO_PAH",
+            "alphamissense": {"am_pathogenicity": 0.9},
+        }]}]
+        with (
+            patch.object(check_annotation_demo, "load_verified_response", return_value=response) as load,
+            redirect_stdout(io.StringIO()) as stdout,
+        ):
+            check_annotation_demo.main(["--pah", "--target-query"])
+        load.assert_called_once()
+        self.assertEqual(load.call_args.args[0], "ensembl116-rs5030858.json")
+        query = json.loads(stdout.getvalue())
+        self.assertEqual(query["variables"], {"id": "GENE_DEMO_PAH"})
+        self.assertIn("datasourceScores", query["query"])
+
     def test_source_scores_preserve_release_and_reject_missing_provenance(self):
         annotation = {"gene_id": "GENE_DEMO", "alphamissense": {"am_pathogenicity": 0.3}}
         vep = [{"transcript_consequences": [annotation]}]
@@ -155,7 +206,7 @@ class AnnotationDemoTests(unittest.TestCase):
             ("benign", "Pathogenic/Likely pathogenic", "discordance"),
             ("likely_pathogenic", "Likely benign", "discordance"),
             ("likely_benign", "Uncertain significance", "preuves à examiner"),
-            ("likely_benign", "Benign", "preuves à examiner"),
+            ("likely_benign", "Benign", "concordance de catégorie"),
         ):
             with self.subTest(predicted=predicted, clinical=clinical):
                 prediction["am_class"] = predicted

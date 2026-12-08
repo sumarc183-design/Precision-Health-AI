@@ -2,11 +2,38 @@
 
 import argparse
 import json
+from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path
 
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "data"
+
+
+@dataclass(frozen=True)
+class ReferenceAllele:
+    clinvar_id: str
+    spdi: str
+    chromosome: str
+    transcript: str
+    amino_acids: str
+    protein_position: int
+
+
+HBS = ReferenceAllele(
+    "15333", "NC_000011.10:5227001:T:A", "11", "ENST00000335295", "E/V", 7
+)
+PAH = ReferenceAllele(
+    "577", "NC_000012.12:102840492:G:A", "12", "ENST00000553106", "R/W", 408
+)
+HBS_CLINVAR_SOURCE = (
+    "clinvar-15333.json",
+    "9c13cc426d011c201bd63d487b1bb4565dd167782a3902a235fb0a041bc608e0",
+)
+PAH_CLINVAR_SOURCE = (
+    "clinvar-577.json",
+    "a187393397c39801201711907dfad36744645bebe274712b22eb0253aa0f22ab",
+)
 
 
 def write_synthetic_vep_query() -> dict:
@@ -34,34 +61,37 @@ def load_verified_response(filename: str, expected_hash: str) -> object:
     return json.loads(content)
 
 
-def compare_hbs_evidence(vep: list[dict], clinvar: dict | None) -> dict:
-    """Compare uniquement l'allèle HbS attendu dans ce cas de développement."""
+def compare_variant_evidence(
+    vep: list[dict], clinvar: dict | None, allele: ReferenceAllele
+) -> dict:
+    """Compare les sources pour un allèle et un transcrit de référence explicites."""
     insufficient = {"statut": "données insuffisantes"}
     if clinvar is None:
         return insufficient
 
-    variant = clinvar.get("result", {}).get("15333", {})
+    variant = clinvar.get("result", {}).get(allele.clinvar_id, {})
     accession = variant.get("accession_version")
     classification = variant.get("germline_classification", {}).get("description")
-    expected_spdi = "NC_000011.10:5227001:T:A"
     if not accession or not classification or not any(
-        entry.get("canonical_spdi") == expected_spdi
+        entry.get("canonical_spdi") == allele.spdi
         for entry in variant.get("variation_set", [])
     ):
         return insufficient
 
+    _, interbase_position, reference, alternate = allele.spdi.split(":")
+    position = int(interbase_position) + 1
     matches = [
         annotation["alphamissense"]
         for record in vep
         if record.get("assembly_name") == "GRCh38"
-        and record.get("seq_region_name") == "11"
-        and record.get("start") == record.get("end") == 5227002
-        and record.get("allele_string", "").split("/")[0] == "T"
+        and record.get("seq_region_name") == allele.chromosome
+        and record.get("start") == record.get("end") == position
+        and record.get("allele_string", "").split("/")[0] == reference
         for annotation in record.get("transcript_consequences", [])
-        if annotation.get("transcript_id") == "ENST00000335295"
-        and annotation.get("variant_allele") == "A"
-        and annotation.get("amino_acids") == "E/V"
-        and annotation.get("protein_start") == 7
+        if annotation.get("transcript_id") == allele.transcript
+        and annotation.get("variant_allele") == alternate
+        and annotation.get("amino_acids") == allele.amino_acids
+        and annotation.get("protein_start") == allele.protein_position
         and annotation.get("alphamissense")
     ]
     if len(matches) != 1:
@@ -79,9 +109,19 @@ def compare_hbs_evidence(vep: list[dict], clinvar: dict | None) -> dict:
     ) or (
         predicted_class in pathogenic and clinical_class in benign
     )
+    concordance = (
+        predicted_class in benign and clinical_class in benign
+    ) or (
+        predicted_class in pathogenic and clinical_class in pathogenic
+    )
+    status = "preuves à examiner"
+    if discordance:
+        status = "discordance"
+    elif concordance:
+        status = "concordance de catégorie"
     return {
-        "statut": "discordance" if discordance else "preuves à examiner",
-        "spdi": expected_spdi,
+        "statut": status,
+        "spdi": allele.spdi,
         "alphamissense": prediction,
         "clinvar": {
             "accession": accession,
@@ -90,20 +130,32 @@ def compare_hbs_evidence(vep: list[dict], clinvar: dict | None) -> dict:
     }
 
 
+def compare_hbs_evidence(vep: list[dict], clinvar: dict | None) -> dict:
+    return compare_variant_evidence(vep, clinvar, HBS)
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_mutually_exclusive_group()
     actions.add_argument("--target-query", action="store_true")
     actions.add_argument("--vep-query", action="store_true")
-    parser.add_argument("--synthetic", action="store_true")
+    actions.add_argument("--pah-evidence", action="store_true")
+    cases = parser.add_mutually_exclusive_group()
+    cases.add_argument("--synthetic", action="store_true")
+    cases.add_argument("--pah", action="store_true")
     parser.add_argument("--source-scores", action="store_true")
     args = parser.parse_args(argv)
+    source_scores = args.source_scores or args.pah
     try:
         if args.vep_query:
             print(json.dumps(write_synthetic_vep_query()))
             return
-
-        if args.synthetic:
+        if args.pah_evidence or args.pah:
+            vep = load_verified_response(
+                "ensembl116-rs5030858.json",
+                "cbd3d1d26e893028c1b3f882eb57585f480114ea52353b3eb8f0a0b6638078ae",
+            )
+        elif args.synthetic:
             vep = load_verified_response(
                 "ensembl116-hbs-synthetique.json",
                 "8c2717e7cc1aa8eabc5c091042af1c33e2ffe7d2f5a637222241a6546de59d10",
@@ -113,6 +165,10 @@ def main(argv: list[str] | None = None) -> None:
                 "ensembl116-rs334.json",
                 "f40aab25ac6ac2bec47f649a8d77bd219968c4e7f7db5da6c1806c24794d5ab0",
             )
+        if args.pah_evidence:
+            clinvar = load_verified_response(*PAH_CLINVAR_SOURCE)
+            print(json.dumps(compare_variant_evidence(vep, clinvar, PAH), ensure_ascii=False))
+            return
         annotations = [
             transcript
             for record in vep
@@ -124,8 +180,8 @@ def main(argv: list[str] | None = None) -> None:
             raise ValueError("Les annotations ne désignent pas un gène unique.")
         gene_id = next(iter(genes))
         if args.target_query:
-            metadata = "meta { dataVersion { year month iteration } } " if args.source_scores else ""
-            sources = " datasourceScores { id score }" if args.source_scores else ""
+            metadata = "meta { dataVersion { year month iteration } } " if source_scores else ""
+            sources = " datasourceScores { id score }" if source_scores else ""
             print(json.dumps({
                 "query": (
                     f"query Target($id: String!) {{ {metadata}target(ensemblId: $id) {{ "
@@ -136,7 +192,12 @@ def main(argv: list[str] | None = None) -> None:
             }))
             return
 
-        if args.source_scores:
+        if args.pah:
+            platform = load_verified_response(
+                "opentargets-pah-source-scores.json",
+                "afadf0d69644f4a266b454115459e40e01657ccfdc205d1e34d5bc44466c433a",
+            )
+        elif source_scores:
             platform = load_verified_response(
                 "opentargets-hbb-source-scores.json",
                 "3338d575605a36c80a8266907f803cdd4a4fe3f4287c64af166e0f11f8a8798a",
@@ -150,16 +211,15 @@ def main(argv: list[str] | None = None) -> None:
         if gene_id != target["id"]:
             raise ValueError("Les annotations et la cible ne partagent pas un gène unique.")
         associations = target["associatedDiseases"]
+        allele = PAH if args.pah else HBS
+        clinvar_source = PAH_CLINVAR_SOURCE if args.pah else HBS_CLINVAR_SOURCE
         try:
-            clinvar = load_verified_response(
-                "clinvar-15333.json",
-                "9c13cc426d011c201bd63d487b1bb4565dd167782a3902a235fb0a041bc608e0",
-            )
+            clinvar = load_verified_response(*clinvar_source)
         except FileNotFoundError:
             clinvar = None
-        hbs_evidence = compare_hbs_evidence(vep, clinvar)
+        variant_evidence = compare_variant_evidence(vep, clinvar, allele)
         association_evidence = {}
-        if args.source_scores:
+        if source_scores:
             version = platform["data"]["meta"]["dataVersion"]
             rows = associations["rows"]
             if not rows or any(not row.get("datasourceScores") for row in rows):
@@ -177,7 +237,7 @@ def main(argv: list[str] | None = None) -> None:
         "annotations_avec_score": len(annotations),
         "associations_annoncees": associations["count"],
         "associations_dans_la_reponse": len(associations["rows"]),
-        "preuves_hbs": hbs_evidence,
+        "preuves_pah" if args.pah else "preuves_hbs": variant_evidence,
         **association_evidence,
     }, ensure_ascii=False))
 
