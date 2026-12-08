@@ -10,6 +10,31 @@ from src import check_annotation_demo
 
 
 class AnnotationDemoTests(unittest.TestCase):
+    def test_association_provenance_requires_release_and_source_identifiers(self):
+        release = {"year": "26", "month": "09"}
+        source = {"id": "source_demo", "score": 0}
+        row = {
+            "disease": {"id": "MALADIE_DEMO", "name": "Exemple"},
+            "score": 0.6,
+            "datasourceScores": [source],
+        }
+        platform = {"data": {
+            "meta": {"dataVersion": release},
+            "target": {"associatedDiseases": {"rows": [row]}},
+        }}
+        self.assertEqual(
+            check_annotation_demo.document_associations(platform)["associations_documentees"],
+            [row],
+        )
+        for mapping, field in ((release, "month"), (source, "id"), (source, "score")):
+            with self.subTest(field=field):
+                original = mapping.pop(field)
+                try:
+                    with self.assertRaisesRegex(ValueError, "données insuffisantes"):
+                        check_annotation_demo.document_associations(platform)
+                finally:
+                    mapping[field] = original
+
     def test_pah_evidence_selects_the_matching_transcript(self):
         annotation = {
             "transcript_id": "ENST00000553106",
@@ -96,7 +121,7 @@ class AnnotationDemoTests(unittest.TestCase):
                         self.assertEqual(output["version_opentargets"], version)
                         self.assertEqual(output["associations_documentees"], [row])
                     else:
-                        with self.assertRaisesRegex(SystemExit, "Sources Open Targets absentes"):
+                        with self.assertRaisesRegex(SystemExit, "sources Open Targets incomplètes"):
                             check_annotation_demo.main(["--source-scores"])
 
     def test_synthetic_vep_query_omits_sample_name_and_genotype(self):

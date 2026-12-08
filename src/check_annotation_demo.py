@@ -134,6 +134,28 @@ def compare_hbs_evidence(vep: list[dict], clinvar: dict | None) -> dict:
     return compare_variant_evidence(vep, clinvar, HBS)
 
 
+def document_associations(platform: dict) -> dict:
+    """Vérifie les champs requis pour restituer des associations traçables."""
+    data = platform.get("data") or {}
+    version = (data.get("meta") or {}).get("dataVersion") or {}
+    if not version.get("year") or not version.get("month"):
+        raise ValueError("données insuffisantes : version Open Targets manquante.")
+
+    associations = (data.get("target") or {}).get("associatedDiseases") or {}
+    rows = associations.get("rows")
+    if not rows:
+        raise ValueError("données insuffisantes : aucune association à documenter.")
+    for row in rows:
+        disease = row.get("disease") or {}
+        if not disease.get("id") or not disease.get("name") or row.get("score") is None:
+            raise ValueError("données insuffisantes : association Open Targets incomplète.")
+        sources = row.get("datasourceScores") or []
+        if not sources or any(not item.get("id") or item.get("score") is None for item in sources):
+            raise ValueError("données insuffisantes : sources Open Targets incomplètes.")
+
+    return {"version_opentargets": version, "associations_documentees": rows}
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_mutually_exclusive_group()
@@ -218,16 +240,7 @@ def main(argv: list[str] | None = None) -> None:
         except FileNotFoundError:
             clinvar = None
         variant_evidence = compare_variant_evidence(vep, clinvar, allele)
-        association_evidence = {}
-        if source_scores:
-            version = platform["data"]["meta"]["dataVersion"]
-            rows = associations["rows"]
-            if not rows or any(not row.get("datasourceScores") for row in rows):
-                raise ValueError("Sources Open Targets absentes des associations affichées.")
-            association_evidence = {
-                "version_opentargets": version,
-                "associations_documentees": rows,
-            }
+        association_evidence = document_associations(platform) if source_scores else {}
     except (OSError, KeyError, TypeError, ValueError) as error:
         raise SystemExit(f"Jointure non vérifiée : {error}") from error
 

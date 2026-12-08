@@ -266,6 +266,13 @@ du premier essai. Après correction, elle déclenche l'abstention et fait
 l'objet d'un test. Ce relevé porte sur le contrôle HbS. Les champs nécessaires
 à une chaîne générale variant–gène–piste restent à établir.
 
+**Q2 (moteur 2).** Le retrait d'un champ à la fois sur les réponses HBB et
+PAH a donné le même résultat. Il faut l'année et le mois de la version
+Open Targets, au moins une association avec identifiant, nom et score, et
+au moins une source avec identifiant et score pour chaque association
+affichée. L'absence de l'un de ces champs renvoie « données insuffisantes ».
+L'itération de version est facultative.
+
 ## Références
 
 - [AlphaGenome 2 — annonce de l'éditeur](https://deepmind.google/blog/alphagenome-2-deciphering-how-cells-read-dna-to-better-understand-disease/)
