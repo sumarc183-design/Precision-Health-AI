@@ -19,12 +19,12 @@ cherche à savoir si elle mérite d'être construite.
 
 ### Q1 — Les outils sont-ils compatibles entre eux ?
 
-**Mesure** : nombre d'outils de la liste qui acceptent en entrée la sortie d'un autre
-sans conversion manuelle écrite à la main.
+**Mesure** : nombre de chaînes de deux outils de la liste qui fonctionnent de bout
+en bout sur un cas synthétique, sans conversion manuelle entre les deux.
 
 - Atteint si au moins une chaîne de deux outils fonctionne de bout en bout sur un cas
   synthétique.
-- Échoué si chaque outil exige un format propre et qu'aucune chaîne ne tient.
+- Échoué si aucune chaîne de deux outils ne remplit ce critère.
 
 ### Q2 — Quelles sont les données minimales nécessaires ?
 
@@ -53,6 +53,8 @@ de test. La référence et tout décodeur sont ajustés sur les données de dév
 Le protocole fixe le type de corrélation, son niveau d'agrégation et la méthode
 d'estimation de l'intervalle de confiance par unité indépendante avant le test.
 Cette mesure porte sur la réponse transcriptionnelle dans le contexte expérimental.
+Un jeu est admissible si son indépendance vis-à-vis du développement de CellGemma
+est documentée selon les critères de [CONTAMINATION.md](../CONTAMINATION.md).
 
 - **Go** si les moteurs 1 et 2 franchissent leurs critères et si la borne basse de
   l'intervalle de confiance à 95 % de l'écart est supérieure à zéro sur un jeu admissible.
@@ -118,6 +120,8 @@ Une note courte comportant :
 
 ## Ce que le sprint ne fait pas
 
+- Un **go** sur Q4 valide un seuil de performance expérimentale. L'utilité
+  clinique et le bénéfice pour un patient restent à établir.
 - Aucune donnée de patient réel n'est utilisée, à aucun moment.
 - Aucune prescription, aucune dose, aucun diagnostic n'est produit, même à titre
   d'illustration.

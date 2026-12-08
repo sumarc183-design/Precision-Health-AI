@@ -40,7 +40,7 @@ Quatre moteurs, étudiés dans cet ordre :
 - Comparaison systématique à des modèles simples.
 - Les résultats négatifs sont écrits et conservés.
 
-## Organisation
+## Démonstration locale
 
 La démonstration locale du contrat de sortie utilise une règle fictive intégrée au
 code. Depuis la racine du dépôt, avec Python 3.12 :
@@ -51,10 +51,12 @@ python src/development_demo.py --synthetic-vcf manquant
 python -m unittest discover -s tests -v
 ```
 
-Ces commandes génèrent chacune un VCF synthétique en mémoire. Un génotype appelé
+Les deux premières commandes génèrent chacune un VCF synthétique en mémoire. Un génotype appelé
 produit une piste fictive documentée. Un génotype manquant déclenche l'abstention.
 Les cas utilisent un contig fictif. La validation GRCh38 et l'intégration de
 PharmCAT restent à réaliser.
+
+## Organisation
 
 - [docs/plans/SPRINT-10J.md](docs/plans/SPRINT-10J.md) — décision du 18 décembre 2026
   et échéance de travail au 31 janvier 2027
