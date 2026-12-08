@@ -55,8 +55,32 @@ python -m unittest discover -s tests -v
 
 Les deux premières commandes génèrent chacune un VCF synthétique en mémoire. Un génotype appelé
 produit une piste fictive documentée. Un génotype manquant déclenche l'abstention.
-Les cas utilisent un contig fictif. La validation GRCh38 et l'intégration de
-PharmCAT restent à réaliser.
+Les cas utilisent un contig fictif.
+
+Pour préparer l'essai PharmCAT, placer le panneau de positions 3.4.0 référencé
+dans [le registre des sources](docs/SOURCES.md) sous `data/`, puis lancer
+`python src/prepare_pharmcat_demo.py`. Le script vérifie le SHA-256 et génère deux
+VCF GRCh38 avec les sept positions CYP3A5 du panneau. Le premier les appelle
+toutes à `0/0`. Le second conserve les mêmes positions avec des génotypes
+manquants. Les fichiers restent dans `data/`.
+
+Après vérification du JAR 3.4.0, l'essai de développement utilise le module
+d'appel d'allèles seul. Les JSON sont enregistrés à côté des deux VCF.
+
+```powershell
+java -jar data/pharmcat-3.4.0-all.jar -matcher -vcf data/pharmcat_synthetique_appele.vcf
+java -jar data/pharmcat-3.4.0-all.jar -matcher -vcf data/pharmcat_synthetique_manquant.vcf
+python -m src.check_pharmcat_demo
+```
+
+Le contrôle exige un appel CYP3A5 unique sans position manquante dans le premier
+cas, et des positions manquantes sans appel CYP3A5 dans le second. Deux sorties
+sans appel constituent donc un échec.
+
+Le 8 décembre 2026, le matcher 3.4.0 sous Temurin 21.0.13.1+2 a renvoyé
+`*1/*1` et zéro position manquante pour le cas appelé (6,6 s). Le second
+cas a donné zéro appel et sept positions manquantes (8,6 s). Le contrôle
+a réussi. Ce résultat porte sur un gène et deux entrées synthétiques.
 
 ## Organisation
 
@@ -64,6 +88,8 @@ PharmCAT restent à réaliser.
   et échéance de travail au 31 janvier 2027
 - [docs/SOURCES.md](docs/SOURCES.md) — registre des sources
 - [docs/CONTAMINATION.md](docs/CONTAMINATION.md) — jeux de données exclus du test
+- [docs/REVUE-TECHNOLOGIES.md](docs/REVUE-TECHNOLOGIES.md) — technologies candidates,
+  licences et obstacles
 
 ## Licence
 

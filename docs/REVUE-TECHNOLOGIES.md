@@ -1,0 +1,173 @@
+# Revue des technologies candidates
+
+Les six technologies nommées le 4 décembre 2026 et pas encore couvertes par le registre
+des sources. Objet : savoir ce que chacune prend en entrée, ce qu'elle produit, sous
+quelle licence, et si elle s'enchaîne avec les autres.
+
+Vérifié le 8 décembre 2026 aux sources officielles. Aucune n'a été installée ni exécutée
+à ce stade. Cette revue répond à Q1 et Q5 du sprint.
+
+## Tableau de synthèse
+
+| Technologie | Licence | Entrée | Sortie | Moteur | Maintenue |
+| --- | --- | --- | --- | --- | --- |
+| AlphaGenome 2 | API hébergée, recherche non commerciale | séquence ADN, type cellulaire | effets régulateurs par type cellulaire | 1 | oui, nov. 2026 |
+| AlphaMissense | code Apache-2.0, prédictions CC BY 4.0 | substitution d'acide aminé | score de pathogénicité | 1 | dépôt figé depuis mars 2024 |
+| Exomiser | **AGPL-3.0** | VCF + termes phénotypiques | gènes classés par vraisemblance | 1 | oui, v15.1.0 |
+| DeepRare | CC BY-NC 4.0 | phénotypes, variants | hypothèses avec raisonnement traçable | 1 | oui, avr. 2026 |
+| Open Targets | Apache-2.0 | gène, maladie, médicament | associations cible–maladie–médicament | 2 | oui |
+| GenoSiS | **aucune licence déclarée** | génotypes à l'échelle d'une biobanque | cohortes de patients similaires | comparaison de cohortes, complément du moteur 1 | dernier dépôt avr. 2024 |
+
+## Trois obstacles à traiter avant tout usage
+
+### 1. Exomiser est sous AGPL-3.0, et ce dépôt est sous tous droits réservés
+
+C'est le point le plus lourd de cette revue.
+
+L'AGPL prévoit des obligations de mise à disposition du code source correspondant
+pour une version modifiée utilisée à distance. Le périmètre du code couvert dépend
+de l'intégration et de sa mise à disposition. Un essai hors ligne suffit pour le
+sprint. Une éventuelle intégration réseau fera l'objet d'une revue juridique.
+
+Trois options, à trancher avant d'écrire la moindre ligne d'intégration :
+
+- appeler Exomiser comme **processus séparé**, en ligne de commande, sans lier son code
+  au nôtre, et ne jamais exposer ce processus à travers un service en réseau ;
+- l'utiliser uniquement **hors ligne**, pour produire des résultats d'étude, sans qu'il
+  fasse partie d'un produit ;
+- l'écarter et retenir une solution sous licence compatible.
+
+Tant que ce choix n'est pas fait, Exomiser ne doit pas être intégré. La frontière exacte
+entre « processus séparé » et « œuvre dérivée » relève du droit, pas de la technique :
+la question doit être posée avant, non après.
+
+### 2. GenoSiS n'a pas de licence, et demande des données que nous n'avons pas
+
+Le dépôt de référence ne contient aucun fichier de licence. Sans licence explicite, le
+code reste sous le droit d'auteur par défaut : aucun droit d'usage, de modification ou
+de redistribution n'est accordé. Il n'est donc pas utilisable, même pour la recherche,
+sans accord écrit des auteurs.
+
+L'article publié en 2026 est sous CC BY 4.0, mais cela couvre le **texte**, pas le code.
+
+S'ajoute un obstacle de fond : l'outil cherche des patients génétiquement proches à
+l'échelle d'une biobanque. Il suppose donc une cohorte de milliers de génomes, que ce
+projet n'a pas et ne cherchera pas à obtenir. Son intérêt est réel mais hors de portée
+du sprint.
+
+**Conclusion : écarté, pour licence et pour données.** À noter dans la décision du
+18 décembre comme une piste fermée, avec sa raison.
+
+### 3. AlphaGenome 2 et les possibilités d'exécution locale
+
+Aucun poids public n'a été identifié pour une exécution locale. Le préprint annonce
+leur publication avec l'article final et signale des prédictions pré-calculées.
+Le modèle est accessible via une API avec clé. Google Cloud documente aussi
+un déploiement sur un endpoint propre au projet.
+
+Trois conséquences :
+
+- toute donnée soumise **quitte la machine**. Compatible avec notre règle uniquement
+  parce que nous n'utilisons que des données synthétiques. Cette contrainte doit rester
+  écrite noir sur blanc ;
+- la reproductibilité ne nous appartient pas. Le service peut changer de version ou
+  fermer, et un résultat ancien devient invérifiable. À documenter avec la date de
+  chaque appel ;
+- l'usage commercial relève d'un autre régime, en accès restreint, dont le tarif n'est
+  pas public.
+
+Les chiffres d'amélioration annoncés proviennent de l'évaluation interne de l'éditeur.
+Ils n'ont pas valeur de validation indépendante, et cette revue ne les reprend pas.
+
+## Les trois technologies directement exploitables
+
+### AlphaMissense
+
+Le code est sous Apache-2.0 et, contrairement à ce qu'on lit souvent, **les prédictions
+sont sous CC BY 4.0** : pas de restriction non commerciale. C'est la licence la plus
+confortable de toute la liste.
+
+Deux réserves. Le dépôt n'a pas bougé depuis mars 2024 : l'outil est stable, pas
+abandonné, mais il ne suivra pas les évolutions des bases de référence. Et sa portée est
+étroite : uniquement les substitutions d'un acide aminé par un autre. Il ne dit rien des
+variants qui n'affectent pas directement une protéine, ni des grands remaniements.
+
+Les auteurs précisent eux-mêmes que l'outil n'est pas validé pour un usage clinique.
+
+### Open Targets
+
+Sous Apache-2.0, maintenue, interrogeable sans installation. C'est la brique naturelle du
+moteur 2 : passer d'un gène à des cibles et à des médicaments, avec un niveau de preuve
+attaché.
+
+C'est la seule technologie de la liste à couvrir le moteur 2, ce qui la rend
+structurante. La licence des jeux de données qu'elle agrège reste à vérifier source par
+source avant de les réutiliser, car elle diffère de celle de la plateforme.
+
+### DeepRare
+
+Sous CC BY-NC 4.0 : usage de recherche autorisé, usage commercial exclu. Le dépôt est
+actif. Son intérêt propre est la **traçabilité du raisonnement**, qui rejoint directement
+notre exigence de documentation.
+
+Une réserve de méthode, importante. C'est un système à base de modèles de langage
+coordonnant de nombreux outils. Notre règle est que les calculs et les règles de sécurité
+sont faits par du code testé, jamais par un modèle de langage. DeepRare ne peut donc pas
+produire un résultat qui engage une décision : il peut servir de **source d'hypothèses à
+vérifier**, et son usage doit être cantonné à ce rôle, explicitement.
+
+## Ce que cette revue change pour le sprint
+
+**Q1 (compatibilité).** Pour le premier essai, Ensembl VEP fournit un identifiant
+Ensembl de gène et une prédiction AlphaMissense pour un variant faux-sens. Le gène
+sert de clé de jointure avec Open Targets. La référence interroge Open Targets
+avec cet identifiant seul. L'essai de compatibilité et l'apport du score sont deux
+questions distinctes.
+
+**Q5 (limites).** Quatre des six technologies portent une restriction : non commerciale
+pour deux, AGPL pour une, aucune licence pour une. Une seule, Open Targets, couvre le
+moteur 2. Aucune ne couvre les moteurs 3 et 4.
+
+Sur `rs334`, les 54 annotations allèle–transcrit scorées par AlphaMissense
+renvoient toutes à HBB. La requête Open Targets utilise uniquement l'identifiant
+Ensembl de HBB. Elle est donc identique à la référence « gène seul » et retourne
+les mêmes associations. Ce résultat valide la jointure sur ce cas. L'effet du
+score sur la sélection d'une piste, et le choix de l'allèle et du transcrit à
+retenir, restent à évaluer.
+
+**Couverture par moteur.** Quatre technologies sur six visent le moteur 1, celui qui
+intéresse le plus le projet. Mais deux des quatre sont écartées ou contraintes, ce qui
+réduit le choix réel à AlphaMissense et, sous conditions, Exomiser et DeepRare.
+
+## Prochaine étape proposée
+
+Vérifier la jointure **Ensembl VEP + AlphaMissense → Open Targets** à partir d'un
+variant public utilisé comme cas de développement, sans donnée individuelle.
+Consigner la version et l'empreinte des réponses avant analyse. Examiner scPerturb
+étude par étude pour Q4, en vérifiant les identifiants des études sources et les
+recoupements avec l'entraînement de CellGemma. Tahoe-100M et LINCS L1000 sont exclus
+du test externe.
+
+## Premier essai de développement — 8 décembre 2026
+
+Sur l'identifiant public `rs334`, Ensembl VEP 116 avec `AlphaMissense=1` a
+renvoyé 54 annotations allèle–transcrit scorées, toutes rattachées à HBB
+(`ENSG00000244734`, GRCh38). L'interrogation de `target(ensemblId: ...)` dans
+Open Targets 26.09 a retrouvé HBB et annoncé 552 associations cible–maladie.
+L'essai a récupéré les trois premières lignes. Les empreintes des deux
+réponses sont consignées dans [SOURCES.md](SOURCES.md).
+Le contrôle local `python -m src.check_annotation_demo` vérifie les empreintes
+avant de rejouer la jointure sur ces deux réponses conservées sous `data/`.
+
+## Références
+
+- [AlphaGenome 2 — annonce de l'éditeur](https://deepmind.google/blog/alphagenome-2-deciphering-how-cells-read-dna-to-better-understand-disease/)
+- [AlphaGenome 2 — déploiement sur Google Cloud](https://docs.cloud.google.com/gemini/platform/models/alphafold/alphagenome-2-self-deployed)
+- [AlphaMissense — dépôt et licences](https://github.com/google-deepmind/alphamissense)
+- [Exomiser — dépôt, AGPL-3.0](https://github.com/exomiser/Exomiser)
+- [DeepRare — dépôt, CC BY-NC 4.0](https://github.com/MAGIC-AI4Med/DeepRare)
+- [DeepRare — article](https://www.nature.com/articles/s41586-025-10097-9)
+- [GenoSiS — dépôt, sans licence](https://github.com/kristen-schneider/genosis)
+- [GenoSiS — article 2026](https://genome.cshlp.org/content/36/8/1624)
+- [Open Targets — licences par source](https://platform-docs.opentargets.org/licence)
+- [scPerturb — études harmonisées](https://www.nature.com/articles/s41592-023-02144-y)

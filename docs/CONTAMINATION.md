@@ -68,3 +68,47 @@ Deux conséquences pratiques :
 Les auteurs publient pour chaque découpage un modèle de référence très simple, fondé sur
 la réponse moyenne. Toute mesure que nous produisons est accompagnée de cette référence.
 Un résultat qui ne la dépasse pas est écrit tel quel.
+
+## Présélection scPerturb pour Q4 — 8 décembre 2026
+
+scPerturb harmonise des études existantes. L'unité de vérification est le jeu
+source, identifié par son accession et, si nécessaire, ses sous-séries et
+échantillons. Le nom du fichier harmonisé ne suffit pas pour établir son
+indépendance.
+
+| Entrée examinée | Provenance | Statut |
+| --- | --- | --- |
+| NormanWeissman2019, y compris les versions filtrées | GEO GSE133344 | **Exclue.** La fiche CellGemma cite l'étude Norman pour le réglage fin. |
+| ReplogleWeissman2022, notamment K562 et RPE1 | Données Replogle, catalogue scPerturb | **Exclue.** La fiche CellGemma cite les écrans Nadig & Replogle, dont K562 et RPE1. |
+| SrivatsanTrapnell2020, sci-Plex 3 | GEO GSE139944 | **Exclue.** Sci-Plex 3 est cité pour le réglage fin. Les autres sous-séries de la même étude nécessitent une vérification par identifiant avant toute admission. |
+| AissaBenevolenskaya2021, lignée PC9 | GEO GSE149383, BioProject PRJNA628589 | **Candidate à vérifier.** L'étude n'est pas nommée dans la liste publique de réglage fin. La correspondance avec les corpus de pré-entraînement, les sous-séries admissibles et les unités expérimentales indépendantes restent à vérifier. |
+
+**État de Q4.** Aucun jeu n'est admissible à ce stade. Pour la candidate PC9,
+l'examen reste limité aux métadonnées tant que sa provenance, ses conditions
+de réutilisation et ses unités indépendantes ne sont pas établies. La liste
+publique des noms de jeux ne suffit pas comme preuve d'indépendance.
+
+Sources de cette vérification :
+
+- [Article scPerturb et accessions d'origine](https://www.nature.com/articles/s41592-023-02144-y)
+- [BioProject PRJNA628589](https://www.ncbi.nlm.nih.gov/bioproject/628589)
+- [Fiche CellGemma, données d'entraînement](https://huggingface.co/google/cellgemma-e4b#training-dataset)
+
+## Recherche GEO après la publication de CellGemma — 8 décembre 2026
+
+Révision de référence : `6212145e0131d3744171739ea5232afc6aaa7c76`, datée du
+1ᵉʳ décembre 2026 à 13 h 21 UTC par l'API Hugging Face. Le criblage GEO a
+renvoyé 36 séries publiées du 2 au 8 décembre avec des termes de recherche
+relatifs au séquençage unicellulaire, aux lignées cellulaires et aux traitements.
+Les titres ont été examinés puis les plans de certaines séries ont été vérifiés
+sur leur fiche source.
+
+| Série | Vérification | Décision pour Q4 |
+| --- | --- | --- |
+| [GSE357947](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE357947) | Publiée le 5 décembre. Une seule bibliothèque groupée pour le témoin et une seule pour le traitement. | Non retenue. La condition et la bibliothèque sont confondues, et les cellules d'une même bibliothèque ne sont pas des répétitions indépendantes. |
+| [GSE303284](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE303284) et [GSE349951](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE349951) | Article en ligne le 4 décembre, séries publiques le 30 octobre et le 11 octobre, respectivement. | Le critère de publication des mesures après la révision échoue. Leur indépendance reste à établir par une autre voie. |
+| [GSE354912](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE354912) | Publiée le 7 décembre. Comparaison de lignées et de profils génome–transcriptome sans contraste traitement–témoin. | Non retenue pour la question de réponse à une perturbation. |
+| [GSE333921](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE333921) et [GSE304858](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE304858) | Publiées les 4 et 3 décembre. Les expériences couvrent des modèles murins. | Hors du périmètre des lignées humaines retenu pour cette recherche. |
+
+Aucune série examinée n'a franchi les critères de ce criblage. Q4 reste
+non mesurable à cette date. Aucun fichier de mesures n'a été récupéré.

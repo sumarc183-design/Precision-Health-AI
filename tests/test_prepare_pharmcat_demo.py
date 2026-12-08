@@ -1,0 +1,53 @@
+import tempfile
+import unittest
+from hashlib import sha256
+from pathlib import Path
+from unittest.mock import patch
+
+from src import prepare_pharmcat_demo
+
+
+class PreparePharmcatDemoTests(unittest.TestCase):
+    def test_rejects_altered_panel_before_writing_vcfs(self):
+        with tempfile.TemporaryDirectory() as directory:
+            data_dir = Path(directory)
+            panel = data_dir / "pharmcat_positions_3.4.0.vcf"
+            panel.write_bytes(b"##fileformat=VCFv4.2\n# altered panel\n")
+
+            with patch.object(prepare_pharmcat_demo, "DATA_DIR", data_dir):
+                with self.assertRaisesRegex(SystemExit, "Empreinte.*incorrecte"):
+                    prepare_pharmcat_demo.main()
+
+            self.assertEqual(list(data_dir.iterdir()), [panel])
+
+    def test_writes_every_target_position_in_both_cases(self):
+        panel_contents = (
+            "##contig=<ID=chr7,assembly=GRCh38.p14>\n"
+            "chr7\t101\t.\tT\tTA\t.\tPASS\tPX=CYP3A5\tGT\t0/0\n"
+            "chr7\t102\t.\tG\tA\t.\tPASS\tPX=CYP3A4\tGT\t0/0\n"
+            "chr7\t103\t.\tC\tT\t.\tPASS\tPX=CYP3A4,CYP3A5\tGT\t0/0\n"
+        ).encode()
+        with tempfile.TemporaryDirectory() as directory:
+            data_dir = Path(directory)
+            (data_dir / "pharmcat_positions_3.4.0.vcf").write_bytes(panel_contents)
+            with (
+                patch.object(prepare_pharmcat_demo, "DATA_DIR", data_dir),
+                patch.object(
+                    prepare_pharmcat_demo, "PANEL_SHA256", sha256(panel_contents).hexdigest()
+                ),
+                patch("builtins.print"),
+            ):
+                prepare_pharmcat_demo.main()
+
+            for case, genotype in (("appele", "0/0"), ("manquant", "./.")):
+                with self.subTest(case=case):
+                    output = data_dir / f"pharmcat_synthetique_{case}.vcf"
+                    rows = [
+                        line.split("\t")
+                        for line in output.read_text(encoding="utf-8").splitlines()
+                        if not line.startswith("#")
+                    ]
+                    self.assertEqual([(row[1], row[4]) for row in rows], [
+                        ("101", "TA"), ("103", "T")
+                    ])
+                    self.assertEqual([row[-1] for row in rows], [genotype, genotype])

@@ -9,7 +9,7 @@ Vérifié le 8 décembre 2026.
 
 | Source | Version | Licence | Vérifié le | Empreinte |
 | --- | --- | --- | --- | --- |
-| CellGemma (`google/cellgemma-e4b`) | base Gemma 4 E4B | Apache 2.0 | 2026-12-08 | non téléchargé |
+| [CellGemma (`google/cellgemma-e4b`)](https://huggingface.co/google/cellgemma-e4b/tree/6212145e0131d3744171739ea5232afc6aaa7c76) | révision de publication du 2026-12-01, base Gemma 4 E4B | Apache 2.0 | 2026-12-08 | Git `6212145e0131d3744171739ea5232afc6aaa7c76` ; poids non téléchargés |
 
 Notes CellGemma :
 - 8 milliards de paramètres au total, 4,5 milliards effectifs. Contexte 16K.
@@ -22,7 +22,9 @@ Notes CellGemma :
 
 | Source | Version | Licence | Vérifié le | Empreinte |
 | --- | --- | --- | --- | --- |
-| PharmCAT | 3.4.0 (2026-07-14) | MPL-2.0 | 2026-12-08 | à calculer au téléchargement |
+| PharmCAT (`pharmcat-3.4.0-all.jar`) | 3.4.0 (2026-07-14) | MPL-2.0 | 2026-12-08 | SHA-256 publié : `9317ef632bf6c9786ff0d9d455d4c9f6d2882ebd66ad7256b4ae958ddf454741` |
+| Positions de référence PharmCAT (`pharmcat_positions_3.4.0.vcf`) | 3.4.0 (2026-07-14) | MPL-2.0 du dépôt amont | 2026-12-08 | SHA-256 publié : `63f49b9004b6a5ca921deebe8ec59f8e45f6990543e07b7890c0d6201f5e69fc` |
+| Eclipse Temurin JRE Windows x64 | 21.0.13.1+2 | GPL-2.0 avec exception Classpath | 2026-12-08 | SHA-256 publié : `e15ee1e54a5a3b38027a09cedfa87bc3348d7dd3ce50866dd3d9671d7fffc6c1` |
 
 Notes PharmCAT :
 - Entrée VCF, référence GRCh38 uniquement.
@@ -30,6 +32,12 @@ Notes PharmCAT :
 - La documentation du projet **déconseille** de déterminer CYP2D6 à partir d'un VCF.
   Ce gène est donc marqué « non couvert » dans notre périmètre.
 - Les positions attendues sont livrées avec chaque version (`pharmcat_positions`).
+- [Publication officielle v3.4.0](https://github.com/PharmGKB/PharmCAT/releases/tag/v3.4.0).
+  Le JAR et le VCF des positions ont été récupérés le 8 décembre 2026 dans
+  `data/`. Les empreintes ont été vérifiées avant usage.
+- [Eclipse Temurin 21.0.13.1+2](https://github.com/adoptium/temurin21-binaries/releases/tag/jdk-21.0.13.1%2B2).
+  L'archive a été récupérée et vérifiée le 8 décembre 2026, puis extraite sous
+  `data/temurin/` pour une exécution locale.
 
 ## Bases de connaissances
 
@@ -37,13 +45,16 @@ Notes PharmCAT :
 | --- | --- | --- | --- | --- |
 | ClinVar | à fixer | domaine public (NCBI) | — | — |
 | ClinPGx | à fixer | à vérifier avant usage | — | — |
-| Open Targets | à fixer | CC0 à confirmer | — | — |
+| Open Targets Platform | 26.09 | conditions par source selon le [catalogue](https://platform-docs.opentargets.org/licence) | 2026-12-08 | Réponse HBB, SHA-256 `306f8d30fd1705d5413b10a1b70b49589a9bdf06c86c0406ed5d500395a8332e` |
+| [Ensembl VEP + prédictions AlphaMissense](https://rest.ensembl.org/documentation/info/vep_id_get) | Ensembl 116 ; révision du fichier AlphaMissense servi non exposée par le point d'accès | prédictions CC BY 4.0 | 2026-12-08 | Réponse rs334, SHA-256 `f40aab25ac6ac2bec47f649a8d77bd219968c4e7f7db5da6c1806c24794d5ab0` |
 
 ## Jeux de données
 
 | Source | Version | Licence | Vérifié le | Empreinte |
 | --- | --- | --- | --- | --- |
 | VCF synthétique (généré ici) | — | ce dépôt | — | généré par script versionné |
+| [scPerturb](https://www.nature.com/articles/s41592-023-02144-y) | catalogue candidat, jeu source à sélectionner | à vérifier pour le jeu retenu | 2026-12-08 | aucun fichier sélectionné |
+| [AissaBenevolenskaya2021](https://www.ncbi.nlm.nih.gov/bioproject/628589) | GEO GSE149383 / PRJNA628589, candidate Q4 | conditions de réutilisation du fichier à vérifier | 2026-12-08 | métadonnées consultées, aucun fichier récupéré |
 
 Aucun jeu de données externe n'est téléchargé à ce stade.
 
