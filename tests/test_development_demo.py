@@ -1,0 +1,23 @@
+import unittest
+
+from src.development_demo import evaluate_variant
+
+
+class DevelopmentDemoTests(unittest.TestCase):
+    def test_known_synthetic_variant_returns_traceable_hypothesis(self):
+        result = evaluate_variant("VARIANT_FICTIF_001")
+
+        self.assertEqual(result["statut"], "piste de recherche")
+        self.assertEqual(result["variant"], "VARIANT_FICTIF_001")
+        self.assertTrue(result["source"])
+        self.assertEqual(result["version"], "1")
+        self.assertEqual(
+            result["niveau_de_preuve"], "exemple synthétique sans preuve biologique"
+        )
+
+    def test_missing_or_unrecognized_variant_returns_insufficient_data(self):
+        for variant in (None, "", "VARIANT_FICTIF_INCONNU"):
+            with self.subTest(variant=variant):
+                self.assertEqual(
+                    evaluate_variant(variant), {"statut": "données insuffisantes"}
+                )
