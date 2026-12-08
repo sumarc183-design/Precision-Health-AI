@@ -70,8 +70,14 @@ def compare_hbs_evidence(vep: list[dict], clinvar: dict | None) -> dict:
     prediction = matches[0]
     if "am_pathogenicity" not in prediction or not prediction.get("am_class"):
         return insufficient
+    benign = {"benign", "likely benign", "benign/likely benign"}
+    pathogenic = {"pathogenic", "likely pathogenic", "pathogenic/likely pathogenic"}
+    predicted_class = prediction["am_class"].strip().casefold().replace("_", " ")
+    clinical_class = classification.strip().casefold().replace("_", " ")
     discordance = (
-        prediction.get("am_class") == "likely_benign" and classification == "Pathogenic"
+        predicted_class in benign and clinical_class in pathogenic
+    ) or (
+        predicted_class in pathogenic and clinical_class in benign
     )
     return {
         "statut": "discordance" if discordance else "preuves à examiner",

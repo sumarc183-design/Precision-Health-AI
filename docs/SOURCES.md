@@ -50,6 +50,12 @@ Notes PharmCAT :
 | [Ensembl VEP + prédictions AlphaMissense](https://rest.ensembl.org/documentation/info/vep_id_get) | Ensembl 116 ; révision du fichier AlphaMissense servi non exposée par le point d'accès | prédictions CC BY 4.0 | 2026-12-08 | Réponse rs334, SHA-256 `f40aab25ac6ac2bec47f649a8d77bd219968c4e7f7db5da6c1806c24794d5ab0` |
 | [Ensembl VEP, cas synthétique HbS](https://rest.ensembl.org/documentation/info/vep_region_post) | Ensembl 116 ; option `AlphaMissense=1` | prédictions CC BY 4.0 | 2026-12-08 | Réponse sur l'allèle GRCh38 11:5227002 T>A, SHA-256 `8c2717e7cc1aa8eabc5c091042af1c33e2ffe7d2f5a637222241a6546de59d10` |
 
+ClinPGx est recensé pour la pharmacogénomique. Le sprint a utilisé le matcher
+de PharmCAT pour vérifier les appels CYP3A5. Les annotations ClinPGx et les
+recommandations CPIC restent des sources distinctes et aucun export dédié
+n'a été sélectionné. Une évaluation de ces annotations demanderait de fixer
+l'export, sa version, sa licence et son empreinte avant usage.
+
 ## Jeux de données
 
 | Source | Version | Licence | Vérifié le | Empreinte |

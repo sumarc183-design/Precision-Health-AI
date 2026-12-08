@@ -202,6 +202,12 @@ Le contrôle échoue si une association affichée n'a aucune source.
 Ces scores documentent des associations agrégées cible–maladie.
 Une preuve rattachée à l'allèle HbS se vérifie séparément, comme pour ClinVar.
 
+Les fichiers Open Targets de `data/` conservent les réponses des essais
+séparés. La réponse initiale HBB et les variantes `-automatique` et
+`-synthetique` ont le même SHA-256. La réponse avec scores par source
+et son fichier `-rejeu` partagent une seconde empreinte. Les empreintes
+égales confirment la reproduction octet pour octet lors de ces essais.
+
 Pour rejouer ce parcours sur un poste disposant de PowerShell :
 
 ```powershell
@@ -215,8 +221,10 @@ python -m src.check_annotation_demo --synthetic
 Le contrôle local `python -m src.check_annotation_demo` vérifie les empreintes
 avant de rejouer la jointure sur les réponses conservées sous `data/`. Il
 compare aussi l'allèle HbS à l'entrée ClinVar via son identifiant SPDI
-`NC_000011.10:5227001:T:A`. La sortie `preuves_hbs` signale la discordance
-ou renvoie « données insuffisantes » si la preuve concordante manque.
+`NC_000011.10:5227001:T:A`. La sortie `preuves_hbs` signale une opposition
+entre les classes bénignes et pathogènes, y compris les classes probables.
+Une classification incertaine reste à examiner. En l'absence de preuve
+pour le même allèle, le contrôle renvoie « données insuffisantes ».
 
 **Q2 (champs minimaux, cas HbS).** Sur les réponses archivées, le retrait
 d'un champ à la fois donne les résultats suivants pour le contrôle HbS.

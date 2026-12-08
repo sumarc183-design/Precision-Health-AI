@@ -149,6 +149,22 @@ class AnnotationDemoTests(unittest.TestCase):
         self.assertEqual(result["alphamissense"], prediction)
         self.assertEqual(result["clinvar"]["classification"], "Pathogenic")
 
+        for predicted, clinical, expected in (
+            ("benign", "Pathogenic", "discordance"),
+            ("likely_benign", "Likely pathogenic", "discordance"),
+            ("benign", "Pathogenic/Likely pathogenic", "discordance"),
+            ("likely_pathogenic", "Likely benign", "discordance"),
+            ("likely_benign", "Uncertain significance", "preuves à examiner"),
+            ("likely_benign", "Benign", "preuves à examiner"),
+        ):
+            with self.subTest(predicted=predicted, clinical=clinical):
+                prediction["am_class"] = predicted
+                variant["germline_classification"]["description"] = clinical
+                self.assertEqual(
+                    check_annotation_demo.compare_hbs_evidence(vep, clinvar)["statut"],
+                    expected,
+                )
+
         insufficient = {"statut": "données insuffisantes"}
         self.assertEqual(check_annotation_demo.compare_hbs_evidence(vep, None), insufficient)
         accession = variant.pop("accession_version")
