@@ -86,6 +86,45 @@ cas a donné zéro appel et sept positions manquantes (8,6 s). Le cas variant
 a donné `*1/*3` et zéro position manquante. Ce résultat porte sur un gène
 et ces trois entrées synthétiques.
 
+Mesure locale pour Q6, un lancement Java par cas, démarrage inclus. Le pic
+indiqué est le maximum observé de la mémoire résidente du processus Java,
+avec un relevé toutes les 50 ms.
+
+| Cas | Temps écoulé | Pic observé |
+| --- | ---: | ---: |
+| Référence | 10,55 s | 839,8 Mio |
+| Manquant | 6,62 s | 1 021,7 Mio |
+| Variant | 10,16 s | 774,8 Mio |
+
+Ces relevés portent sur le matcher et un VCF synthétique de sept positions.
+
+### Essai de charge du matcher
+
+L'option `--load-rows` ajoute des enregistrements fictifs avant les positions
+du panneau sur `chr7`. Les sept positions CYP3A5 et leurs génotypes sont
+identiques au cas variant. Les allèles hors panneau sont des valeurs de
+charge fabriquées, sans vérification de leur correspondance au génome de
+référence.
+
+```powershell
+python src/prepare_pharmcat_demo.py --load-rows 100000
+python src/prepare_pharmcat_demo.py --load-rows 1000000
+```
+
+Le 8 décembre 2026, trois lancements distincts de PharmCAT 3.4.0 ont tous
+produit `*1/*3` pour CYP3A5, avec zéro position manquante pour ce gène.
+
+| Lignes supplémentaires | Temps écoulé | Pic observé |
+| ---: | ---: | ---: |
+| 0 | 5,96 s | 751,3 Mio |
+| 100 000 | 12,68 s | 1 569,3 Mio |
+| 1 000 000 | 39,52 s | 1 392,9 Mio |
+
+Un seul relevé par taille a été effectué. La lecture d'un fichier volumineux
+et la stabilité de l'appel CYP3A5 sont vérifiées dans cet essai. La couverture
+complète d'un génome, le prétraitement et le croisement avec les analyses
+biologiques restent à évaluer pour Q3.
+
 Sur une autre machine, récupérer le JAR, le panneau et le runtime Java depuis
 les sources versionnées dans le registre, vérifier leurs empreintes, puis
 régénérer les VCF. Les binaires et les fichiers générés restent dans `data/`,

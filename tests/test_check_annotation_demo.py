@@ -1,13 +1,67 @@
 import io
 import json
+import tempfile
 import unittest
 from contextlib import redirect_stdout
+from pathlib import Path
 from unittest.mock import patch
 
 from src import check_annotation_demo
 
 
 class AnnotationDemoTests(unittest.TestCase):
+    def test_source_scores_preserve_release_and_reject_missing_provenance(self):
+        annotation = {"gene_id": "GENE_DEMO", "alphamissense": {"am_pathogenicity": 0.3}}
+        vep = [{"transcript_consequences": [annotation]}]
+        version = {"year": "26", "month": "09", "iteration": None}
+        row = {
+            "disease": {"id": "MALADIE_DEMO", "name": "Exemple"},
+            "score": 0.7,
+            "datasourceScores": [{"id": "source_demo", "score": 0.6}],
+        }
+        platform = {"data": {
+            "meta": {"dataVersion": version},
+            "target": {
+                "id": "GENE_DEMO",
+                "approvedSymbol": "DEMO",
+                "associatedDiseases": {"count": 1, "rows": [row]},
+            },
+        }}
+        for with_sources in (True, False):
+            with self.subTest(with_sources=with_sources):
+                if not with_sources:
+                    row.pop("datasourceScores")
+                stdout = io.StringIO()
+                with (
+                    patch.object(
+                        check_annotation_demo, "load_verified_response",
+                        side_effect=(vep, platform, None),
+                    ),
+                    redirect_stdout(stdout),
+                ):
+                    if with_sources:
+                        check_annotation_demo.main(["--source-scores"])
+                        output = json.loads(stdout.getvalue())
+                        self.assertEqual(output["version_opentargets"], version)
+                        self.assertEqual(output["associations_documentees"], [row])
+                    else:
+                        with self.assertRaisesRegex(SystemExit, "Sources Open Targets absentes"):
+                            check_annotation_demo.main(["--source-scores"])
+
+    def test_synthetic_vep_query_omits_sample_name_and_genotype(self):
+        with tempfile.TemporaryDirectory() as directory:
+            data_dir = Path(directory)
+            with patch.object(check_annotation_demo, "DATA_DIR", data_dir):
+                request = check_annotation_demo.write_synthetic_vep_query()
+            vcf = (data_dir / "annotation_synthetique_hbs.vcf").read_text(
+                encoding="utf-8"
+            ).splitlines()
+
+        self.assertTrue(vcf[-2].endswith("\tFORMAT\tSYNTHETIQUE"))
+        fields = vcf[-1].split("\t")
+        self.assertEqual(fields[-2:], ["GT", "0/1"])
+        self.assertEqual(request, {"variants": [" ".join(fields[:8])]})
+
     def test_requires_matching_gene_and_counts_only_scored_annotations(self):
         annotation_id = "GENE_SYNTHETIQUE_1"
         annotations = [{
@@ -34,7 +88,7 @@ class AnnotationDemoTests(unittest.TestCase):
                     redirect_stdout(stdout),
                 ):
                     if target_id == annotation_id:
-                        check_annotation_demo.main()
+                        check_annotation_demo.main([])
                         self.assertEqual(json.loads(stdout.getvalue()), {
                             "gene": "DEMO",
                             "ensembl_id": annotation_id,
@@ -45,8 +99,27 @@ class AnnotationDemoTests(unittest.TestCase):
                         })
                     else:
                         with self.assertRaisesRegex(SystemExit, "gène unique"):
-                            check_annotation_demo.main()
+                            check_annotation_demo.main([])
                         self.assertEqual(stdout.getvalue(), "")
+
+    def test_target_query_uses_the_unique_scored_gene_from_vep(self):
+        annotation = {"gene_id": "GENE_DEMO_1", "alphamissense": {"am_pathogenicity": 0.3}}
+        response = [{"transcript_consequences": [annotation]}]
+        stdout = io.StringIO()
+        with (
+            patch.object(check_annotation_demo, "load_verified_response", return_value=response),
+            redirect_stdout(stdout),
+        ):
+            check_annotation_demo.main(["--target-query"])
+            request = json.loads(stdout.getvalue())
+            self.assertEqual(request["variables"], {"id": "GENE_DEMO_1"})
+            self.assertIn("target(ensemblId: $id)", request["query"])
+
+            response[0]["transcript_consequences"].append({
+                **annotation, "gene_id": "GENE_DEMO_2",
+            })
+            with self.assertRaisesRegex(SystemExit, "gène unique"):
+                check_annotation_demo.main(["--target-query"])
 
     def test_hbs_discordance_requires_the_same_allele_and_clinical_evidence(self):
         prediction = {"am_class": "likely_benign", "am_pathogenicity": 0.2229}
@@ -78,5 +151,8 @@ class AnnotationDemoTests(unittest.TestCase):
 
         insufficient = {"statut": "données insuffisantes"}
         self.assertEqual(check_annotation_demo.compare_hbs_evidence(vep, None), insufficient)
+        accession = variant.pop("accession_version")
+        self.assertEqual(check_annotation_demo.compare_hbs_evidence(vep, clinvar), insufficient)
+        variant["accession_version"] = accession
         variant["variation_set"] = [{"canonical_spdi": "NC_000011.10:5227001:T:C"}]
         self.assertEqual(check_annotation_demo.compare_hbs_evidence(vep, clinvar), insufficient)

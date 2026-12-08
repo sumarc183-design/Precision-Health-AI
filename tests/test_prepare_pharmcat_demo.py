@@ -38,7 +38,7 @@ class PreparePharmcatDemoTests(unittest.TestCase):
                 ),
                 patch("builtins.print"),
             ):
-                prepare_pharmcat_demo.main()
+                prepare_pharmcat_demo.main(load_rows=2)
 
             expected_genotypes = {
                 "appele": ["0/0", "0/0", "0/0"],
@@ -57,3 +57,17 @@ class PreparePharmcatDemoTests(unittest.TestCase):
                         ("101", "TA"), ("103", "T"), ("99672916", "C")
                     ])
                     self.assertEqual([row[-1] for row in rows], genotypes)
+
+            load = (data_dir / "pharmcat_synthetique_charge_2.vcf").read_text(
+                encoding="utf-8"
+            ).splitlines()
+            variant = (data_dir / "pharmcat_synthetique_variant.vcf").read_text(
+                encoding="utf-8"
+            ).splitlines()
+            header_length = next(i for i, line in enumerate(variant) if not line.startswith("#"))
+            self.assertEqual(load[:header_length], variant[:header_length])
+            self.assertEqual(
+                [line.split("\t")[1] for line in load[header_length:header_length + 2]],
+                ["1", "2"],
+            )
+            self.assertEqual(load[header_length + 2:], variant[header_length:])

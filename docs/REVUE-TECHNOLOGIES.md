@@ -177,11 +177,61 @@ renvoyé 54 annotations allèle–transcrit scorées, toutes rattachées à HBB
 Open Targets 26.09 a retrouvé HBB et annoncé 552 associations cible–maladie.
 L'essai a récupéré les trois premières lignes. Les empreintes des deux
 réponses sont consignées dans [SOURCES.md](SOURCES.md).
+Le passage a ensuite été rejoué sans recopier l'identifiant. La commande
+`python -m src.check_annotation_demo --target-query` génère la requête
+GraphQL à partir de la réponse VEP vérifiée, et refuse les annotations
+qui désignent plusieurs gènes. La requête générée a été envoyée à Open
+Targets et a produit une réponse dont le SHA-256 est identique à la réponse
+archivée.
+
+Le parcours a aussi été exécuté sur un VCF synthétique GRCh38 contenant un
+génotype hétérozygote fictif `0/1` pour l'allèle public HbS. Ensembl a reçu
+uniquement les champs du variant, sans le nom ni le génotype de l'échantillon.
+VEP avec AlphaMissense a renvoyé 18 annotations scorées pour HBB. La requête
+Open Targets construite à partir de cette réponse a retrouvé HBB sans
+ressaisie. **Q1 atteint son seuil d'une chaîne fonctionnelle** sur ce cas.
+Le résultat démontre l'interopérabilité sur un locus. La contribution du
+score AlphaMissense au classement des pistes reste à évaluer.
+
+**Moteur 2 (provenance des associations).** Le même parcours en mode
+`--source-scores` a récupéré la version déclarée par Open Targets
+(26.09) ainsi que les identifiants et scores des sources composant chacune
+des trois associations affichées. Les trois lignes comportent respectivement
+10, 7 et 6 sources. Le rejeu de la requête a produit la même empreinte.
+Le contrôle échoue si une association affichée n'a aucune source.
+Ces scores documentent des associations agrégées cible–maladie.
+Une preuve rattachée à l'allèle HbS se vérifie séparément, comme pour ClinVar.
+
+Pour rejouer ce parcours sur un poste disposant de PowerShell :
+
+```powershell
+$vepQuery = python -m src.check_annotation_demo --vep-query
+Invoke-WebRequest -Method Post -Uri 'https://rest.ensembl.org/vep/human/region?AlphaMissense=1' -ContentType 'application/json' -Headers @{Accept='application/json'} -Body ($vepQuery -join "`n") -OutFile data/ensembl116-hbs-synthetique.json
+$targetQuery = python -m src.check_annotation_demo --synthetic --target-query
+Invoke-WebRequest -Method Post -Uri 'https://api.platform.opentargets.org/api/v4/graphql' -ContentType 'application/json' -Body ($targetQuery -join "`n") -OutFile data/opentargets2609-hbb-synthetique.json
+python -m src.check_annotation_demo --synthetic
+```
+
 Le contrôle local `python -m src.check_annotation_demo` vérifie les empreintes
 avant de rejouer la jointure sur les réponses conservées sous `data/`. Il
 compare aussi l'allèle HbS à l'entrée ClinVar via son identifiant SPDI
 `NC_000011.10:5227001:T:A`. La sortie `preuves_hbs` signale la discordance
 ou renvoie « données insuffisantes » si la preuve concordante manque.
+
+**Q2 (champs minimaux, cas HbS).** Sur les réponses archivées, le retrait
+d'un champ à la fois donne les résultats suivants pour le contrôle HbS.
+
+| Réponse | Champs dont l'absence entraîne « données insuffisantes » |
+| --- | --- |
+| Ensembl VEP, variant | Assemblage, chromosome, début, fin et allèle de référence. |
+| Ensembl VEP, annotation | Identifiant du transcrit, allèle alternatif, substitution, position de la protéine et annotation AlphaMissense. |
+| ClinVar | Identifiant SPDI, classification germinale et accession versionnée. |
+
+Le retrait du rsID conserve le résultat puisque la comparaison repose sur
+l'allèle normalisé. L'absence de version ClinVar déclenchait une erreur lors
+du premier essai. Après correction, elle déclenche l'abstention et fait
+l'objet d'un test. Ce relevé porte sur le contrôle HbS. Les champs nécessaires
+à une chaîne générale variant–gène–piste restent à établir.
 
 ## Références
 
