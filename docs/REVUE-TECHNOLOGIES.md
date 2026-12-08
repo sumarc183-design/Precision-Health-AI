@@ -135,6 +135,26 @@ les mêmes associations. Ce résultat valide la jointure sur ce cas. L'effet du
 score sur la sélection d'une piste, et le choix de l'allèle et du transcrit à
 retenir, restent à évaluer.
 
+**Discordance sur HbS.** Pour `rs334`, la réponse VEP associe l'allèle
+alternatif `A` sur le brin génomique GRCh38 au transcrit `ENST00000335295`
+et à la substitution `E/V` au résidu 7. AlphaMissense renvoie
+`likely_benign` avec un score de **0,2229**. Pour le même allèle,
+[ClinVar](https://www.ncbi.nlm.nih.gov/clinvar/variation/15333/) rapporte
+`NM_000518.5(HBB):c.20A>T (p.Glu7Val)` et une classification germinale
+**pathogène**, avec plusieurs soumissions et sans conflit.
+
+La polymérisation de l'HbS désoxygénée est le mécanisme établi pour cet
+allèle. La discordance montre qu'un score faible peut manquer un variant
+pathogène à effet de gain de fonction dans ce cas. Elle laisse ouverte la
+cause de l'erreur du modèle et sa fréquence pour d'autres variants.
+[GeneReviews](https://www.ncbi.nlm.nih.gov/books/NBK1377/)
+
+**Règle pour le moteur 1.** Croiser le score avec des preuves cliniques
+versionnées sur l'allèle normalisé et le transcrit correspondant. En cas de
+discordance, présenter les deux résultats avec leurs sources et leur niveau
+de preuve. Quand les preuves sont insuffisantes pour une conclusion, renvoyer
+« données insuffisantes ».
+
 **Couverture par moteur.** Quatre technologies sur six visent le moteur 1, celui qui
 intéresse le plus le projet. Mais deux des quatre sont écartées ou contraintes, ce qui
 réduit le choix réel à AlphaMissense et, sous conditions, Exomiser et DeepRare.

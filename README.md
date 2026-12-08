@@ -82,6 +82,11 @@ Le 8 décembre 2026, le matcher 3.4.0 sous Temurin 21.0.13.1+2 a renvoyé
 cas a donné zéro appel et sept positions manquantes (8,6 s). Le contrôle
 a réussi. Ce résultat porte sur un gène et deux entrées synthétiques.
 
+Sur une autre machine, récupérer le JAR, le panneau et le runtime Java depuis
+les sources versionnées dans le registre, vérifier leurs empreintes, puis
+régénérer les VCF. Les binaires et les fichiers générés restent dans `data/`,
+ignoré par Git.
+
 ## Organisation
 
 - [docs/plans/SPRINT-10J.md](docs/plans/SPRINT-10J.md) — décision du 18 décembre 2026
