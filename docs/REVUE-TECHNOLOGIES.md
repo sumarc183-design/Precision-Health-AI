@@ -4,8 +4,9 @@ Les six technologies nommées le 4 décembre 2026 et pas encore couvertes par le
 des sources. Objet : savoir ce que chacune prend en entrée, ce qu'elle produit, sous
 quelle licence, et si elle s'enchaîne avec les autres.
 
-Vérifié le 8 décembre 2026 aux sources officielles. Aucune n'a été installée ni exécutée
-à ce stade. Cette revue répond à Q1 et Q5 du sprint.
+Vérifié le 8 décembre 2026 aux sources officielles. Ensembl VEP avec
+AlphaMissense et Open Targets ont été interrogés via leurs interfaces
+distantes. L'essai et ses limites sont documentés ci-dessous pour Q1 et Q5.
 
 ## Tableau de synthèse
 
@@ -177,7 +178,10 @@ Open Targets 26.09 a retrouvé HBB et annoncé 552 associations cible–maladie.
 L'essai a récupéré les trois premières lignes. Les empreintes des deux
 réponses sont consignées dans [SOURCES.md](SOURCES.md).
 Le contrôle local `python -m src.check_annotation_demo` vérifie les empreintes
-avant de rejouer la jointure sur ces deux réponses conservées sous `data/`.
+avant de rejouer la jointure sur les réponses conservées sous `data/`. Il
+compare aussi l'allèle HbS à l'entrée ClinVar via son identifiant SPDI
+`NC_000011.10:5227001:T:A`. La sortie `preuves_hbs` signale la discordance
+ou renvoie « données insuffisantes » si la preuve concordante manque.
 
 ## Références
 

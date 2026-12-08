@@ -1,17 +1,15 @@
 # Precision Health AI
 
-Collaboration visant à développer une plateforme de médecine de précision pour les
-équipes cliniques. Le produit vise à croiser les données génomiques et cliniques pour
-éclairer le diagnostic et documenter les pistes thérapeutiques.
+Collaboration autour d'une plateforme de médecine de précision. Le projet
+explore le rapprochement de données génomiques, biologiques et cliniques pour
+documenter des hypothèses et leurs sources.
 
-**Statut : étude de faisabilité.** Rien dans ce dépôt n'est un dispositif médical.
+**Statut : étude de faisabilité.**
 
-## Objectif produit et périmètre actuel
+## Périmètre actuel
 
-- Le produit vise une **aide au diagnostic** pour les professionnels de santé,
-  avec des hypothèses expliquées et des preuves consultables.
-- Le sprint actuel valide des briques expérimentales sur des cas synthétiques.
-  Les fonctions diagnostiques destinées aux soins restent à développer et à valider.
+- Le sprint vérifie les chaînes d'analyse sur des cas synthétiques et documente
+  les sources, les résultats et leurs limites.
 - Quand les données sont insuffisantes, le système répond « données insuffisantes ».
   C'est une sortie attendue, vérifiée par des tests.
 - Les calculs et les règles de sécurité sont faits par du code testé, pas par un modèle
@@ -55,32 +53,38 @@ python -m unittest discover -s tests -v
 
 Les deux premières commandes génèrent chacune un VCF synthétique en mémoire. Un génotype appelé
 produit une piste fictive documentée. Un génotype manquant déclenche l'abstention.
-Les cas utilisent un contig fictif.
+La démonstration `development_demo.py` utilise le contig fictif `FICTIF`.
 
 Pour préparer l'essai PharmCAT, placer le panneau de positions 3.4.0 référencé
 dans [le registre des sources](docs/SOURCES.md) sous `data/`, puis lancer
-`python src/prepare_pharmcat_demo.py`. Le script vérifie le SHA-256 et génère deux
-VCF GRCh38 avec les sept positions CYP3A5 du panneau. Le premier les appelle
-toutes à `0/0`. Le second conserve les mêmes positions avec des génotypes
-manquants. Les fichiers restent dans `data/`.
+`python src/prepare_pharmcat_demo.py`. Le script vérifie le SHA-256 et génère trois
+VCF GRCh38 avec les sept positions CYP3A5 du panneau sur `chr7`. Le premier
+appelle toutes les positions à `0/0`. Le second les laisse toutes manquantes.
+Le troisième appelle `rs776746` à `0/1` et les six autres positions à `0/0`.
+Les fichiers restent dans `data/`.
 
 Après vérification du JAR 3.4.0, l'essai de développement utilise le module
-d'appel d'allèles seul. Les JSON sont enregistrés à côté des deux VCF.
+d'appel d'allèles seul. Lancer Java depuis `data/` pour y conserver les
+résultats JSON et le journal d'exécution.
 
 ```powershell
-java -jar data/pharmcat-3.4.0-all.jar -matcher -vcf data/pharmcat_synthetique_appele.vcf
-java -jar data/pharmcat-3.4.0-all.jar -matcher -vcf data/pharmcat_synthetique_manquant.vcf
+Push-Location data
+java -jar pharmcat-3.4.0-all.jar -matcher -vcf pharmcat_synthetique_appele.vcf
+java -jar pharmcat-3.4.0-all.jar -matcher -vcf pharmcat_synthetique_manquant.vcf
+java -jar pharmcat-3.4.0-all.jar -matcher -vcf pharmcat_synthetique_variant.vcf
+Pop-Location
 python -m src.check_pharmcat_demo
 ```
 
-Le contrôle exige un appel CYP3A5 unique sans position manquante dans le premier
-cas, et des positions manquantes sans appel CYP3A5 dans le second. Deux sorties
-sans appel constituent donc un échec.
+Le contrôle exige les diplotypes uniques `*1/*1` et `*1/*3`, sans position
+manquante, pour les cas référence et variant. Le cas manquant doit produire
+une abstention avec des positions manquantes.
 
 Le 8 décembre 2026, le matcher 3.4.0 sous Temurin 21.0.13.1+2 a renvoyé
 `*1/*1` et zéro position manquante pour le cas appelé (6,6 s). Le second
-cas a donné zéro appel et sept positions manquantes (8,6 s). Le contrôle
-a réussi. Ce résultat porte sur un gène et deux entrées synthétiques.
+cas a donné zéro appel et sept positions manquantes (8,6 s). Le cas variant
+a donné `*1/*3` et zéro position manquante. Ce résultat porte sur un gène
+et ces trois entrées synthétiques.
 
 Sur une autre machine, récupérer le JAR, le panneau et le runtime Java depuis
 les sources versionnées dans le registre, vérifier leurs empreintes, puis

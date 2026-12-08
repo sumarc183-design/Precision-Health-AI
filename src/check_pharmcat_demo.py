@@ -1,18 +1,19 @@
-"""Vérifie les deux résultats du matcher PharmCAT sur les VCF synthétiques."""
+"""Vérifie les trois résultats du matcher PharmCAT sur les VCF synthétiques."""
 
 import json
 
 from src.prepare_pharmcat_demo import DATA_DIR, TARGET_GENE
 
 
-def check_contrast(called: dict, missing: dict) -> None:
-    called_gene, missing_gene = (
-        target_result(output) for output in (called, missing)
-    )
-    if called_gene["matchData"]["missingPositions"]:
-        raise ValueError(f"{TARGET_GENE} : positions manquantes dans le cas appelé.")
-    if len(called_gene["diplotypes"]) != 1:
-        raise ValueError(f"{TARGET_GENE} : le cas appelé doit donner un diplotype unique.")
+def check_contrast(called: dict, missing: dict, variant: dict) -> None:
+    for output, expected in ((called, "*1/*1"), (variant, "*1/*3")):
+        gene = target_result(output)
+        if gene["matchData"]["missingPositions"]:
+            raise ValueError(f"{TARGET_GENE} : positions manquantes pour {expected}.")
+        if [call["name"] for call in gene["diplotypes"]] != [expected]:
+            raise ValueError(f"{TARGET_GENE} : diplotype attendu {expected}.")
+
+    missing_gene = target_result(missing)
     if missing_gene["diplotypes"] or not missing_gene["matchData"]["missingPositions"]:
         raise ValueError(f"{TARGET_GENE} : abstention non démontrée dans le cas manquant.")
 
@@ -26,18 +27,18 @@ def target_result(output: dict) -> dict:
 
 def main() -> None:
     try:
-        called, missing = (
+        called, missing, variant = (
             json.loads(
                 (DATA_DIR / f"pharmcat_synthetique_{case}.match.json").read_text(
                     encoding="utf-8"
                 )
             )
-            for case in ("appele", "manquant")
+            for case in ("appele", "manquant", "variant")
         )
-        check_contrast(called, missing)
+        check_contrast(called, missing, variant)
     except (OSError, KeyError, TypeError, ValueError) as error:
         raise SystemExit(f"Contraste PharmCAT non vérifié : {error}") from error
-    print(f"{TARGET_GENE} : appel complet et abstention confirmés.")
+    print(f"{TARGET_GENE} : référence *1/*1, variant *1/*3 et abstention confirmés.")
 
 
 if __name__ == "__main__":

@@ -1,9 +1,30 @@
+import json
+import os
+import subprocess
+import sys
 import unittest
+from pathlib import Path
 
 from src.development_demo import evaluate_synthetic_vcf, evaluate_variant
 
 
 class DevelopmentDemoTests(unittest.TestCase):
+    def test_command_line_prints_json_for_both_synthetic_cases(self):
+        script = Path(__file__).resolve().parents[1] / "src" / "development_demo.py"
+        for case, status in (
+            ("appelé", "piste de recherche"),
+            ("manquant", "données insuffisantes"),
+        ):
+            with self.subTest(case=case):
+                result = subprocess.run(
+                    [sys.executable, str(script), "--synthetic-vcf", case],
+                    check=True,
+                    capture_output=True,
+                    encoding="utf-8",
+                    env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+                )
+                self.assertEqual(json.loads(result.stdout)["statut"], status)
+
     def test_synthetic_vcf_with_called_genotype_uses_existing_rule(self):
         self.assertEqual(
             evaluate_synthetic_vcf(), evaluate_variant("VARIANT_FICTIF_001")

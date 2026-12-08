@@ -20,12 +20,13 @@ class PreparePharmcatDemoTests(unittest.TestCase):
 
             self.assertEqual(list(data_dir.iterdir()), [panel])
 
-    def test_writes_every_target_position_in_both_cases(self):
+    def test_writes_all_target_positions_and_the_expected_genotypes(self):
         panel_contents = (
             "##contig=<ID=chr7,assembly=GRCh38.p14>\n"
             "chr7\t101\t.\tT\tTA\t.\tPASS\tPX=CYP3A5\tGT\t0/0\n"
             "chr7\t102\t.\tG\tA\t.\tPASS\tPX=CYP3A4\tGT\t0/0\n"
             "chr7\t103\t.\tC\tT\t.\tPASS\tPX=CYP3A4,CYP3A5\tGT\t0/0\n"
+            "chr7\t99672916\trs776746\tT\tC\t.\tPASS\tPX=CYP3A5\tGT\t0/0\n"
         ).encode()
         with tempfile.TemporaryDirectory() as directory:
             data_dir = Path(directory)
@@ -39,7 +40,12 @@ class PreparePharmcatDemoTests(unittest.TestCase):
             ):
                 prepare_pharmcat_demo.main()
 
-            for case, genotype in (("appele", "0/0"), ("manquant", "./.")):
+            expected_genotypes = {
+                "appele": ["0/0", "0/0", "0/0"],
+                "manquant": ["./.", "./.", "./."],
+                "variant": ["0/0", "0/0", "0/1"],
+            }
+            for case, genotypes in expected_genotypes.items():
                 with self.subTest(case=case):
                     output = data_dir / f"pharmcat_synthetique_{case}.vcf"
                     rows = [
@@ -48,6 +54,6 @@ class PreparePharmcatDemoTests(unittest.TestCase):
                         if not line.startswith("#")
                     ]
                     self.assertEqual([(row[1], row[4]) for row in rows], [
-                        ("101", "TA"), ("103", "T")
+                        ("101", "TA"), ("103", "T"), ("99672916", "C")
                     ])
-                    self.assertEqual([row[-1] for row in rows], [genotype, genotype])
+                    self.assertEqual([row[-1] for row in rows], genotypes)

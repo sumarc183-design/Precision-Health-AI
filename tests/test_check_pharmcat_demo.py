@@ -7,7 +7,7 @@ class PharmcatContrastTests(unittest.TestCase):
     def test_requires_an_observed_call_and_an_observed_abstention(self):
         called = {"results": [{
             "gene": "CYP3A5",
-            "diplotypes": [{"name": "appel simulé"}],
+            "diplotypes": [{"name": "*1/*1"}],
             "matchData": {"missingPositions": []},
         }]}
         missing = {"results": [{
@@ -16,8 +16,15 @@ class PharmcatContrastTests(unittest.TestCase):
             "matchData": {"missingPositions": [{"position": 101}]},
         }]}
 
-        check_contrast(called, missing)
+        variant = {"results": [{
+            "gene": "CYP3A5",
+            "diplotypes": [{"name": "*1/*3"}],
+            "matchData": {"missingPositions": []},
+        }]}
+        check_contrast(called, missing, variant)
         with self.assertRaisesRegex(ValueError, "positions manquantes"):
-            check_contrast(missing, missing)
+            check_contrast(missing, missing, variant)
         with self.assertRaisesRegex(ValueError, "abstention non démontrée"):
-            check_contrast(called, called)
+            check_contrast(called, called, variant)
+        with self.assertRaisesRegex(ValueError, r"diplotype attendu \*1/\*3"):
+            check_contrast(called, missing, called)

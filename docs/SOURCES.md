@@ -44,7 +44,7 @@ Notes PharmCAT :
 | Source | Version | Licence | Vérifié le | Empreinte |
 | --- | --- | --- | --- | --- |
 | [ClinVar](https://www.ncbi.nlm.nih.gov/clinvar/variation/15333/) | VCV000015333.185 | domaine public (NCBI) | 2026-12-08 | Réponse ESummary 15333, SHA-256 `9c13cc426d011c201bd63d487b1bb4565dd167782a3902a235fb0a041bc608e0` |
-| ClinPGx | à fixer | à vérifier avant usage | — | — |
+| [ClinPGx](https://www.clinpgx.org/page/dataUsagePolicy) | API publique documentée ; aucun export sélectionné | CC BY-SA 4.0 pour les données ClinPGx ; [conditions propres au contenu CPIC](https://www.clinpgx.org/page/cpicLicensing) | 2026-12-08 | aucun fichier récupéré |
 | Open Targets Platform | 26.09 | conditions par source selon le [catalogue](https://platform-docs.opentargets.org/licence) | 2026-12-08 | Réponse HBB, SHA-256 `306f8d30fd1705d5413b10a1b70b49589a9bdf06c86c0406ed5d500395a8332e` |
 | [Ensembl VEP + prédictions AlphaMissense](https://rest.ensembl.org/documentation/info/vep_id_get) | Ensembl 116 ; révision du fichier AlphaMissense servi non exposée par le point d'accès | prédictions CC BY 4.0 | 2026-12-08 | Réponse rs334, SHA-256 `f40aab25ac6ac2bec47f649a8d77bd219968c4e7f7db5da6c1806c24794d5ab0` |
 
@@ -55,8 +55,6 @@ Notes PharmCAT :
 | VCF synthétique (généré ici) | — | ce dépôt | — | généré par script versionné |
 | [scPerturb](https://www.nature.com/articles/s41592-023-02144-y) | catalogue candidat, jeu source à sélectionner | à vérifier pour le jeu retenu | 2026-12-08 | aucun fichier sélectionné |
 | [AissaBenevolenskaya2021](https://www.ncbi.nlm.nih.gov/bioproject/628589) | GEO GSE149383 / PRJNA628589, candidate Q4 | conditions de réutilisation du fichier à vérifier | 2026-12-08 | métadonnées consultées, aucun fichier récupéré |
-
-Aucun jeu de données externe n'est téléchargé à ce stade.
 
 ## Règles
 

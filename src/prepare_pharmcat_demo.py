@@ -1,4 +1,4 @@
-"""Génère deux VCF de développement à partir du panneau PharmCAT vérifié."""
+"""Génère trois VCF de développement à partir du panneau PharmCAT vérifié."""
 
 from hashlib import sha256
 from pathlib import Path
@@ -7,6 +7,7 @@ from pathlib import Path
 DATA_DIR = Path(__file__).resolve().parents[1] / "data"
 PANEL_SHA256 = "63f49b9004b6a5ca921deebe8ec59f8e45f6990543e07b7890c0d6201f5e69fc"
 TARGET_GENE = "CYP3A5"
+VARIANT_LOCUS = ("chr7", "99672916", "rs776746", "T", "C")
 
 
 def main() -> None:
@@ -31,17 +32,23 @@ def main() -> None:
                 raise SystemExit(f"Contig hors GRCh38 pour {TARGET_GENE} : {chrom}.")
             loci.append((chrom, pos, variant_id, ref, alt))
 
-    if not loci:
-        raise SystemExit(f"Aucune position du panneau pour {TARGET_GENE}.")
+    if VARIANT_LOCUS not in loci:
+        raise SystemExit(f"Position non-référence attendue absente du panneau {TARGET_GENE}.")
 
     chromosomes = dict.fromkeys(locus[0] for locus in loci)
-    for case, genotype in (("appele", "0/0"), ("manquant", "./.")):
+    for case, genotype in (("appele", "0/0"), ("manquant", "./."), ("variant", "0/0")):
         lines = [
             "##fileformat=VCFv4.2",
             *(contigs[chrom] for chrom in chromosomes),
             '##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">',
             "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tSYNTHETIQUE",
-            *("\t".join((*locus, ".", "PASS", ".", "GT", genotype)) for locus in loci),
+            *(
+                "\t".join((
+                    *locus, ".", "PASS", ".", "GT",
+                    "0/1" if case == "variant" and locus == VARIANT_LOCUS else genotype,
+                ))
+                for locus in loci
+            ),
         ]
         output = DATA_DIR / f"pharmcat_synthetique_{case}.vcf"
         output.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
