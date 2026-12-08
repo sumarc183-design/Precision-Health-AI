@@ -1,15 +1,17 @@
 # Precision Health AI
 
-Étude de faisabilité d'une plateforme de médecine de précision : croiser les données
-génomiques et cliniques d'un patient pour produire des pistes de recherche documentées,
-mesurables et reproductibles.
+Collaboration visant à développer une plateforme de médecine de précision pour les
+équipes cliniques. Le produit vise à croiser les données génomiques et cliniques pour
+éclairer le diagnostic et documenter les pistes thérapeutiques.
 
 **Statut : étude de faisabilité.** Rien dans ce dépôt n'est un dispositif médical.
 
-## Usage et limites
+## Objectif produit et périmètre actuel
 
-- Projet de **recherche** uniquement.
-- Aucune prescription, aucune dose, aucun diagnostic n'est produit.
+- Le produit vise une **aide au diagnostic** pour les professionnels de santé,
+  avec des hypothèses expliquées et des preuves consultables.
+- Le sprint actuel valide des briques expérimentales sur des cas synthétiques.
+  Les fonctions diagnostiques destinées aux soins restent à développer et à valider.
 - Quand les données sont insuffisantes, le système répond « données insuffisantes ».
   C'est une sortie attendue, vérifiée par des tests.
 - Les calculs et les règles de sécurité sont faits par du code testé, pas par un modèle
