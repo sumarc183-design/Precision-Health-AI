@@ -32,10 +32,17 @@ de confiance à 95 % de l’écart à la référence est positive sur un jeu adm
 Elle prévoit un pivot si les deux moteurs passent et que Q4 est non mesurable
 ou sous le seuil, et un stop si les deux moteurs échouent aux critères.
 
-En cas de pivot, le périmètre proposé jusqu’au 31 janvier 2027 couvre les
-moteurs 1 et 2, l’alignement du parcours PAH sur les coordonnées du VCF et
-les règles d’abstention. Les essais synthétiques existants tournent localement.
-La charge de travail pour élargir la couverture reste à chiffrer.
+En cas de pivot, la priorité jusqu’au 31 janvier 2027 va aux moteurs 1 et 2,
+à l’alignement du parcours PAH sur les coordonnées du VCF et aux règles
+d’abstention. Les quatre moteurs restent dans la feuille de route.
+Les essais synthétiques existants tournent localement. La charge de travail
+pour élargir la couverture reste à chiffrer.
+
+Si la performance de CellGemma reste non mesurable ou se situe sous le seuil
+sur un jeu admissible, le moteur 3 pourra être étudié avec d’autres modèles,
+architectures ou sources de données après la décision. Leur évaluation
+exigera une référence simple, un jeu indépendant et un protocole fixé avant
+le test.
 
 [Point de sprint](POINT-SPRINT.md) · [Audit CellGemma](../CONTAMINATION.md) ·
 [Revue des technologies](../REVUE-TECHNOLOGIES.md)
