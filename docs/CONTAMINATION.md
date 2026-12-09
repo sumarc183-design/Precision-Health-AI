@@ -261,3 +261,21 @@ renvoie quatre notices.
 | [24874726](https://zenodo.org/records/24874726) | Archive de code et de résultats de modélisation. La notice ne documente pas de contraste admissible sur lignée. |
 
 Aucun jeu admis. Aucun fichier de mesures téléchargé.
+
+### Criblage Figshare hors GEO — 9 décembre 2026
+
+L’API publique Figshare a été interrogée pour les notices publiées du 2 au
+9 décembre avec trois recherches. Les résultats triés par date étaient
+limités à 30 par recherche. `Perturb-seq` a renvoyé 5 notices,
+`single-cell perturbation` a atteint la limite de 30, et
+`single-cell drug response` en a renvoyé 13. Les listes se recoupent.
+[Documentation de l’API Figshare](https://docs.figshare.com/v2/)
+
+| Notice | Conclusion du criblage |
+| --- | --- |
+| [32743536 v4](https://doi.org/10.6084/m9.figshare.32743536.v4) | La version de décembre publie des résultats sélectionnés d’une étude parue en juillet. La provenance et l’indépendance des mesures sources restent à établir. [Article](https://doi.org/10.12688/wellcomeopenres.26913.1) |
+| [35217133 v1](https://doi.org/10.6084/m9.figshare.35217133.v1) | Tables supplémentaires HiGPA. La notice ne suffit pas à identifier les mesures sources et leurs répétitions. |
+| [35249596 v1](https://doi.org/10.6084/m9.figshare.35249596.v1) | Compilation comprenant des données cliniques et des séries préexistantes, exclue du test. |
+
+Aucune de ces notices n’établit l’admissibilité d’un jeu. Seules les
+métadonnées publiques ont été consultées.
