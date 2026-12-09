@@ -9,7 +9,7 @@
 | Q3 — Intégration de données | **Partielle.** CYP3A5 `*1/*3` reste stable avec un million de lignes hors panneau et avec l'ajout d'un second gène. Pour CYP2C19, le matcher renvoie `*2/*38` quand `rs3758581:G` est en phase avec les deux autres variants. Les cas partiel et intermédiaire ont zéro position manquante et aucun appel. Sur HbS, une observation biologique fictive est rattachée au même échantillon synthétique. | Dans le cas partiel, PharmCAT ne renvoie ni diplotype, ni position manquante, ni avertissement. En aval, le code doit traiter cette sortie comme « données insuffisantes », sans inférer une cause que le matcher ne fournit pas. Les essais couvrent deux gènes et un champ biologique fictif. |
 | Q4 — Prédiction expérimentale | **Non mesurable au 9 décembre.** La révision CellGemma est fixée. Le criblage GEO élargi a examiné 38 titres, et l'examen des sous-séries PC9 n'a pas établi de contraste traitement–témoin apparié et répété. | Aucun jeu de test admis ni calcul effectué. L'indépendance du jeu, les répétitions et le protocole doivent être établis avant le passage unique. |
 | Q5 — Comparaisons et limites | Le [tableau des benchmarks publiés](../REVUE-TECHNOLOGIES.md#q5--benchmarks-publiés-et-portée) indique ce qui a été mesuré par les sources. Localement, AlphaMissense est discordant avec ClinVar sur HbS et concordant en catégorie sur PAH. La référence « gène seul » produit la même requête Open Targets que le parcours enrichi. La fiche ClinPGx confirme l'identité GRCh38 du locus de l'essai PharmCAT. | Ces exemples vérifient les contrôles de sources. Ils ne mesurent ni un taux d'erreur ni un gain de classement attribuable au score. |
-| Q6 — Ressources | Le matcher traite un million de lignes supplémentaires en 39,52 s sur le poste, avec un pic résident observé de 1 392,9 Mio. | Un seul lancement par taille pour cet essai. Les besoins de simulation et le coût distant restent indéterminés. |
+| Q6 — Ressources | Le matcher traite un million de lignes supplémentaires en 39,52 s, avec un pic résident de 1 392,9 Mio. CellGemma se charge sur CPU en 23,39 s, avec un pic résident de 14,81 Gio. | Un chargement mesuré. Les ressources d’une inférence et le coût distant restent indéterminés. |
 | Q7 — Prototype | **Deux gènes vérifiés.** Le point d'entrée produit une piste de recherche pour HbS et pour PAH, avec la classification et le statut de revue ClinVar ainsi qu'un contexte Open Targets versionné. Il renvoie « données insuffisantes » pour les deux génotypes manquants. | Le parcours accepte deux allèles configurés et utilise des réponses archivées. Seul HbS part des coordonnées du VCF synthétique ; pour PAH, le VCF ne sert que de contrôle d'entrée. Les mesures de temps et de mémoire portent sur HbS. Le verdict du sprint reste à établir. |
 
 ## Vérification du cas synthétique Q7
@@ -70,6 +70,22 @@ preuve et les deux sorties Q7 ont été reproduites après comparaison du conten
 JSON. VEP a changé la sérialisation des réponses, avec un contenu normalisé
 identique. Les règles de vérification des empreintes sont documentées dans le
 [registre](../SOURCES.md#contrôle-de-récupération-du-9-décembre-2026).
+
+## Vérification de chargement CellGemma pour Q6
+
+L’essai autorisé le 9 décembre vise le chargement du modèle seul sur CPU
+en bfloat16, hors réseau après téléchargement et contrôle des empreintes.
+La mesure principale est la durée de chargement. Le pic de mémoire
+résidente du processus est relevé en complément. Le poste dispose de
+31,7 Gio de RAM et d’un circuit Intel Iris Xe. L’essai utilise les poids de la
+[révision enregistrée](../SOURCES.md) et aucune donnée d’évaluation.
+
+Le 9 décembre, le modèle s’est chargé en **23,39 s** avec PyTorch
+2.15.0+cpu et Transformers 5.27.0, après contrôle des trois SHA-256.
+Le pic de mémoire résidente Windows du processus était de **15 163,5 Mio**
+(14,81 Gio), imports compris. Le chronomètre du chargement exclut le
+téléchargement, les empreintes et les imports. Le chargement n’a signalé
+aucun poids manquant ni incompatible. L’inférence reste à mesurer.
 
 ## Comparaisons à conserver dans la note de décision
 

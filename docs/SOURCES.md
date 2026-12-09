@@ -9,9 +9,28 @@ Vérifié le 8 décembre 2026.
 
 | Source | Version | Licence | Vérifié le | Empreinte |
 | --- | --- | --- | --- | --- |
-| [CellGemma (`google/cellgemma-e4b`)](https://huggingface.co/google/cellgemma-e4b/tree/6212145e0131d3744171739ea5232afc6aaa7c76) | révision de publication du 2026-12-01, base Gemma 4 E4B | Apache 2.0 | 2026-12-08 | Git `6212145e0131d3744171739ea5232afc6aaa7c76` ; poids non téléchargés |
+| [CellGemma (`google/cellgemma-e4b`)](https://huggingface.co/google/cellgemma-e4b/tree/6212145e0131d3744171739ea5232afc6aaa7c76) | révision de publication du 2026-12-01, base Gemma 4 E4B | Apache 2.0 | 2026-12-08, poids récupérés le 2026-12-09 | Git `6212145e0131d3744171739ea5232afc6aaa7c76` ; trois SHA-256 bruts vérifiés |
 
 Notes CellGemma :
+
+Pour l’essai de chargement Q6 autorisé le 9 décembre 2026, l’API du
+[dépôt à la révision fixée](https://huggingface.co/api/models/google/cellgemma-e4b/revision/6212145e0131d3744171739ea5232afc6aaa7c76?blobs=true)
+annonce les SHA-256 LFS suivants pour les poids Apache 2.0. Les trois empreintes
+brutes ont été vérifiées avant chargement.
+
+| Fichier | SHA-256 attendu |
+| --- | --- |
+| `model-00001-of-00003.safetensors` | `d32c67754e1bf17fe98d5905fe069f31e4d713dd22851bb8e45ee54ff8bbe5b9` |
+| `model-00002-of-00003.safetensors` | `1169c1e380b2058920ef491f7d2ce07349d29ff0d7e8b7d628b65a287eeed088` |
+| `model-00003-of-00003.safetensors` | `8ca25d2f8050af10a6837ff7b281f2e7a890b800f39284ec2c50687eeb5bae37` |
+
+Empreintes Git des deux fichiers de métadonnées, vérifiées sur les octets
+d’origine avec `git hash-object --no-filters` le 9 décembre.
+
+| Fichier | Empreinte du blob Git |
+| --- | --- |
+| `config.json` | `98e347f419e933d9605994d74bef6db96c7d1784` |
+| `model.safetensors.index.json` | `fe082014f13b75b8e7d65ee3419fc615cf70db39` |
 - 8 milliards de paramètres au total, 4,5 milliards effectifs. Contexte 16K.
 - Modèle non conversationnel. Entrée textuelle, sortie = liste ordonnée de gènes.
 - Deux étages : le modèle produit des gènes classés, puis un décodeur propre à chaque
