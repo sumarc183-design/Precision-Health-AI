@@ -6,6 +6,8 @@ documenter des hypothèses et leurs sources.
 
 **Statut : étude de faisabilité.**
 
+Le prototype actuel n’est pas un dispositif médical.
+
 ## Périmètre actuel
 
 - Le sprint vérifie les chaînes d'analyse sur des cas synthétiques et documente
