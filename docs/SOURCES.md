@@ -45,7 +45,7 @@ Notes PharmCAT :
 | --- | --- | --- | --- | --- |
 | [ClinVar](https://www.ncbi.nlm.nih.gov/clinvar/variation/15333/) | VCV000015333.185 | domaine public (NCBI) | 2026-12-08 | Réponse ESummary 15333, SHA-256 `9c13cc426d011c201bd63d487b1bb4565dd167782a3902a235fb0a041bc608e0` |
 | [ClinVar, cas PAH](https://www.ncbi.nlm.nih.gov/clinvar/variation/577/) | VCV000000577.156 | domaine public (NCBI) | 2026-12-08 | Réponse ESummary 577, SHA-256 `a187393397c39801201711907dfad36744645bebe274712b22eb0253aa0f22ab` |
-| [ClinPGx](https://www.clinpgx.org/page/dataUsagePolicy) | API publique documentée ; aucun export sélectionné | CC BY-SA 4.0 pour les données ClinPGx ; [conditions propres au contenu CPIC](https://www.clinpgx.org/page/cpicLicensing) | 2026-12-08 | aucun fichier récupéré |
+| [ClinPGx](https://www.clinpgx.org/page/dataUsagePolicy) | API v1, fiche variant `PA166157267` v7 | CC BY-SA 4.0 pour les données ClinPGx ; [conditions propres au contenu CPIC](https://www.clinpgx.org/page/cpicLicensing) | 2026-12-09 | [Réponse publique rs776746](https://api.clinpgx.org/v1/data/variant/PA166157267?view=max), SHA-256 `ce22592b8f837c8413964901bf6cf4f6ba1ca74ae847975d5d0d5ad9621bb5a8` |
 | Open Targets Platform | 26.09 | conditions par source selon le [catalogue](https://platform-docs.opentargets.org/licence) | 2026-12-08 | Réponses HBB pour les deux parcours, SHA-256 identique `306f8d30fd1705d5413b10a1b70b49589a9bdf06c86c0406ed5d500395a8332e` |
 | [Open Targets Platform, scores par source](https://platform-docs.opentargets.org/data-access/graphql-api) | 26.09, version renvoyée par l'API | conditions par source selon le [catalogue](https://platform-docs.opentargets.org/licence) | 2026-12-08 | Réponse HBB, SHA-256 `3338d575605a36c80a8266907f803cdd4a4fe3f4287c64af166e0f11f8a8798a` |
 | Open Targets Platform, cas PAH | 26.09, version renvoyée par l'API | conditions par source selon le [catalogue](https://platform-docs.opentargets.org/licence) | 2026-12-08 | Réponse PAH, SHA-256 `afadf0d69644f4a266b454115459e40e01657ccfdc205d1e34d5bc44466c433a` |
@@ -54,10 +54,9 @@ Notes PharmCAT :
 | [Ensembl VEP, cas synthétique HbS](https://rest.ensembl.org/documentation/info/vep_region_post) | Ensembl 116 ; option `AlphaMissense=1` | prédictions CC BY 4.0 | 2026-12-08 | Réponse sur l'allèle GRCh38 11:5227002 T>A, SHA-256 `8c2717e7cc1aa8eabc5c091042af1c33e2ffe7d2f5a637222241a6546de59d10` |
 
 ClinPGx est recensé pour la pharmacogénomique. Le sprint a utilisé le matcher
-de PharmCAT pour vérifier les appels CYP3A5. Les annotations ClinPGx et les
-recommandations CPIC restent des sources distinctes et aucun export dédié
-n'a été sélectionné. Une évaluation de ces annotations demanderait de fixer
-l'export, sa version, sa licence et son empreinte avant usage.
+de PharmCAT pour vérifier les appels CYP3A5, puis consulté une fiche variant
+pour contrôler l'identité de l'allèle GRCh38. L'évaluation des annotations
+ClinPGx et des recommandations CPIC reste hors de cet essai de concordance.
 
 ### Contrôle de récupération du 9 décembre 2026
 

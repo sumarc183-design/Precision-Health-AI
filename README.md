@@ -86,6 +86,14 @@ cas a donné zéro appel et sept positions manquantes (8,6 s). Le cas variant
 a donné `*1/*3` et zéro position manquante. Ce résultat porte sur un gène
 et ces trois entrées synthétiques.
 
+Le 9 décembre 2026, la fiche publique ClinPGx `PA166157267` v7 a confirmé
+l'identité du variant de l'essai sur GRCh38 (`chr7:99672916 T>C`).
+Avec la [réponse archivée](docs/SOURCES.md) dans `data/clinpgx-PA166157267.json`,
+lancer `python -m src.check_pharmcat_demo --clinpgx` pour vérifier son
+empreinte, la version de la fiche et les allèles. Le contrôle lie les
+référentiels au niveau du locus. PharmCAT et ClinPGx peuvent s'appuyer sur
+des définitions communes.
+
 Mesure locale pour Q6, un lancement Java par cas, démarrage inclus. Le pic
 indiqué est le maximum observé de la mémoire résidente du processus Java,
 avec un relevé toutes les 50 ms.
