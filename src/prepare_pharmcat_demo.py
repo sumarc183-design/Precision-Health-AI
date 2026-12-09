@@ -62,17 +62,23 @@ def main(load_rows: int = 0, *, multigene: bool = False) -> None:
         ("variant", loci, "0/0", {VARIANT_LOCUS: "0/1"}),
     ]
     if multigene:
+        phased_calls = {
+            VARIANT_LOCUS: "0/1",
+            SECOND_VARIANT_LOCUS: "0|1",
+            SECOND_LINKED_LOCUS: "0|1",
+            SECOND_BACKGROUND_LOCUS: "0|1",
+        }
         cases.extend((
             ("multigene_partiel", combined_loci, "0/0", {
                 VARIANT_LOCUS: "0/1",
                 SECOND_VARIANT_LOCUS: "0|1",
             }),
-            ("multigene", combined_loci, "0/0", {
-                VARIANT_LOCUS: "0/1",
-                SECOND_VARIANT_LOCUS: "0|1",
-                SECOND_LINKED_LOCUS: "0|1",
-                SECOND_BACKGROUND_LOCUS: "0|1",
+            ("multigene", combined_loci, "0/0", phased_calls),
+            ("multigene_phase_opposee", combined_loci, "0/0", {
+                **phased_calls,
+                SECOND_BACKGROUND_LOCUS: "1|0",
             }),
+            ("multigene_non_phase", combined_loci, "0/0", dict.fromkeys(phased_calls, "0/1")),
         ))
     for case, case_loci, genotype, overrides in cases:
         chromosomes = dict.fromkeys(locus[0] for locus in case_loci)

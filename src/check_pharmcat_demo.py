@@ -59,6 +59,21 @@ def check_multigene(partial: dict, complete: dict) -> None:
         raise ValueError(f"{SECOND_GENE} : contraste partiel non démontré.")
 
 
+def check_phase(opposite: dict, unphased: dict) -> None:
+    for output in (opposite, unphased):
+        require_call(output, TARGET_GENE, "*1/*3")
+    require_call(unphased, SECOND_GENE, "*2/*38")
+    opposite_gene = target_result(opposite, SECOND_GENE)
+    if (
+        opposite_gene["diplotypes"]
+        or opposite_gene["matchData"]["missingPositions"]
+        or not opposite_gene["matchData"]["effectivelyPhased"]
+    ):
+        raise ValueError(f"{SECOND_GENE} : abstention en phase opposée non démontrée.")
+    if target_result(unphased, SECOND_GENE)["matchData"]["effectivelyPhased"]:
+        raise ValueError(f"{SECOND_GENE} : le cas non phasé est déclaré phasé.")
+
+
 def target_result(output: dict, gene_symbol: str = TARGET_GENE) -> dict:
     results = [entry for entry in output["results"] if entry["gene"] == gene_symbol]
     if len(results) != 1:
@@ -82,11 +97,15 @@ def main(argv: list[str] | None = None) -> None:
         )
         check_contrast(called, missing, variant)
         if args.multigene:
-            partial, complete = (
+            partial, complete, opposite, unphased = (
                 json.loads((DATA_DIR / f"pharmcat_synthetique_{case}.match.json").read_bytes())
-                for case in ("multigene_partiel", "multigene")
+                for case in (
+                    "multigene_partiel", "multigene",
+                    "multigene_phase_opposee", "multigene_non_phase",
+                )
             )
             check_multigene(partial, complete)
+            check_phase(opposite, unphased)
         if args.clinpgx:
             response = (DATA_DIR / CLINPGX_FILENAME).read_bytes()
             if sha256(response).hexdigest() != CLINPGX_SHA256:
@@ -100,6 +119,7 @@ def main(argv: list[str] | None = None) -> None:
     if args.multigene:
         print("CYP2C19 : aucun appel avec le variant isolé, *2/*38 avec l'haplotype complet.")
         print("CYP3A5 : *1/*3 dans les deux cas.")
+        print("CYP2C19 : aucun appel en phase opposée, *2/*38 proposé sans phase explicite.")
 
 
 if __name__ == "__main__":

@@ -1,9 +1,38 @@
 import unittest
 
-from src.check_pharmcat_demo import check_clinpgx_variant, check_contrast, check_multigene
+from src.check_pharmcat_demo import (
+    check_clinpgx_variant,
+    check_contrast,
+    check_multigene,
+    check_phase,
+)
 
 
 class PharmcatContrastTests(unittest.TestCase):
+    def test_phase_control_distinguishes_inferred_call_from_explicit_opposite_phase(self):
+        cyp3a5 = {
+            "gene": "CYP3A5",
+            "diplotypes": [{"name": "*1/*3"}],
+            "matchData": {"missingPositions": []},
+        }
+        opposite_gene = {
+            "gene": "CYP2C19",
+            "diplotypes": [],
+            "matchData": {"missingPositions": [], "effectivelyPhased": True},
+        }
+        unphased_gene = {
+            "gene": "CYP2C19",
+            "diplotypes": [{"name": "*2/*38"}],
+            "matchData": {"missingPositions": [], "effectivelyPhased": False},
+        }
+        opposite = {"results": [cyp3a5, opposite_gene]}
+        unphased = {"results": [cyp3a5, unphased_gene]}
+
+        check_phase(opposite, unphased)
+        unphased_gene["matchData"]["effectivelyPhased"] = True
+        with self.assertRaisesRegex(ValueError, "cas non phasé"):
+            check_phase(opposite, unphased)
+
     def test_multigene_requires_complete_calls_and_partial_abstention(self):
         cyp3a5 = {
             "gene": "CYP3A5",

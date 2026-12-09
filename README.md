@@ -135,7 +135,7 @@ biologiques restent à évaluer pour Q3.
 
 ### Essai sur deux gènes
 
-L'option `--multigene` produit deux VCF de 42 positions sur `chr7` et
+L'option `--multigene` produit quatre VCF de 42 positions sur `chr7` et
 `chr10`, avec les 7 positions CYP3A5 et les 35 positions CYP2C19 du panneau.
 
 ```powershell
@@ -143,6 +143,8 @@ python src/prepare_pharmcat_demo.py --multigene
 Push-Location data
 java -jar pharmcat-3.4.0-all.jar -matcher -vcf pharmcat_synthetique_multigene_partiel.vcf
 java -jar pharmcat-3.4.0-all.jar -matcher -vcf pharmcat_synthetique_multigene.vcf
+java -jar pharmcat-3.4.0-all.jar -matcher -vcf pharmcat_synthetique_multigene_phase_opposee.vcf
+java -jar pharmcat-3.4.0-all.jar -matcher -vcf pharmcat_synthetique_multigene_non_phase.vcf
 Pop-Location
 python -m src.check_pharmcat_demo --multigene
 ```
@@ -154,6 +156,12 @@ cas. CYP2C19 est resté sans appel avec `rs4244285` seul, puis avec
 `*2/*38`**, sans position manquante. Les définitions incluses dans
 PharmCAT 3.4.0 désignent `*38` comme allèle de référence CYP2C19 pour ce
 panneau.
+
+À génotypes identiques, changer seulement la phase de `rs3758581` de
+`0|1` à `1|0` supprime l'appel CYP2C19, sans position manquante. Sans
+phase fournie, PharmCAT propose `*2/*38` et indique que le cas est non
+phasé. L'appel CYP3A5 reste `*1/*3` dans les quatre cas. Le diplotype proposé
+sans phase reste une combinaison compatible avec les entrées synthétiques.
 
 Sur une autre machine, récupérer le JAR, le panneau et le runtime Java depuis
 les sources versionnées dans le registre, vérifier leurs empreintes, puis

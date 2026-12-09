@@ -85,6 +85,7 @@ bruts et restent vérifiés octet pour octet.
 | VCF synthétique HbS incomplet | GRCh38, même locus avec génotype manquant | généré dans ce dépôt | 2026-12-09 | SHA-256 `6afa038dd08c2a2e5c90a29f0ffbd07e9ce469350bb86bda8dcdbaebea04f65b` |
 | Observation biologique fictive HbS | schéma 1, fraction HbS fictive en pourcentage | généré dans ce dépôt | 2026-12-09 | SHA-256 `dcef0a5abd67c0345b189b523b3ad84bcf29253ff358ca538e34ab8700a8eeb6` |
 | VCF synthétiques CYP3A5 / CYP2C19 | GRCh38, panneau PharmCAT 3.4.0 ; définitions CYP2C19 embarquées CLINPGX `2026-07-13-11-40` | VCF générés dans ce dépôt | 2026-12-09 | Partiel `217fc71f0b5a550f895167b5f1ceb913b9a77e54adb225605877133025b65cd1`, complet `8a1e57c80239fa4a5950878ab8a536423e568facb20595c36578ecfd844e3f36` (SHA-256) |
+| VCF synthétiques de contrôle de phase | mêmes loci et génotypes que le cas complet ci-dessus | VCF générés dans ce dépôt | 2026-12-09 | Phase opposée `4b11c07fa30038d2133e9721e538cc3e907b3c772547cd80d9a311a10a08e96a`, non phasé `d05f44de159df7563853c6611fcfa54a03de5c37c2d3bf045787fab7ae686544` (SHA-256) |
 | [scPerturb](https://www.nature.com/articles/s41592-023-02144-y) | catalogue candidat, jeu source à sélectionner | à vérifier pour le jeu retenu | 2026-12-08 | aucun fichier sélectionné |
 | [AissaBenevolenskaya2021](https://www.ncbi.nlm.nih.gov/bioproject/628589) | GEO GSE149383 / PRJNA628589, candidate Q4 | conditions de réutilisation du fichier à vérifier | 2026-12-08 | métadonnées consultées, aucun fichier récupéré |
 
