@@ -103,12 +103,16 @@ def main() -> None:
     forward_pass(synthetic_ids(WARMUP_TOKENS))
     generate_run(2)
 
-    prefill_times = [forward_pass(input_ids) for _ in range(arguments.repeats)]
+    # Le passage avant direct calcule les logits sur toutes les positions, ce
+    # dont une inférence n'a pas besoin. Il est relevé à part. La durée du
+    # passage avant utile se déduit de la génération d'un jeton, moins un pas
+    # de décodage.
+    all_logits_times = [forward_pass(input_ids) for _ in range(arguments.repeats)]
     single_times = [generate_run(1) for _ in range(arguments.repeats)]
     full_times = [generate_run(arguments.new_tokens) for _ in range(arguments.repeats)]
 
-    prefill_seconds = median(prefill_times)
     decode_seconds = (median(full_times) - median(single_times)) / (arguments.new_tokens - 1)
+    prefill_seconds = median(single_times) - decode_seconds
 
     memory = psutil.Process().memory_info()
     print(json.dumps({
@@ -122,11 +126,11 @@ def main() -> None:
         "repetitions": arguments.repeats,
         "graine": arguments.seed,
         "chargement_s": round(load_seconds, 2),
-        "prefill_s": round(prefill_seconds, 2),
-        "prefill_mesures_s": [round(value, 2) for value in prefill_times],
+        "passage_avant_s": round(prefill_seconds, 2),
+        "decodage_s_par_jeton": round(decode_seconds, 2),
         "generation_1_jeton_mesures_s": [round(value, 2) for value in single_times],
         "generation_n_jetons_mesures_s": [round(value, 2) for value in full_times],
-        "decodage_s_par_jeton": round(decode_seconds, 2),
+        "logits_toutes_positions_mesures_s": [round(value, 2) for value in all_logits_times],
         "pic_memoire_mio": round(memory.peak_wset / 2**20, 1),
         "memoire_mio": round(memory.rss / 2**20, 1),
     }, ensure_ascii=False))

@@ -115,11 +115,21 @@ Aucune donnée d’évaluation n’est utilisée, donc l’essai n’entame pas 
 passage unique prévu pour Q4.
 
 **Exécution** : `python -m src.measure_cellgemma --snapshot <chemin>` avec
-`--prompt-tokens 64` puis `--prompt-tokens 256`, et quatre jetons générés dans
+`--prompt-tokens 64` puis `--prompt-tokens 256`, et seize jetons générés dans
 les deux cas. Deux passages de chauffe précèdent tout chronomètre, un passage
 avant court et une génération de deux jetons, et ne sont pas relevés. Chaque
 durée est ensuite mesurée trois fois et la médiane est retenue. Les trois
-relevés bruts sont publiés avec le résultat. Le circuit du poste n’offre que
+relevés bruts sont publiés avec le résultat.
+
+La durée d’un jeton décodé se déduit de l’écart entre une génération de seize
+jetons et une génération d’un seul, divisé par quinze. Seize et non quatre :
+avec quatre jetons, l’écart à mesurer vaut environ une seconde sur des durées
+de vingt secondes, et deux séries successives donnaient 0,34 s puis 0,46 s par
+jeton, un écart imputable au bruit. La durée du passage avant se déduit de la
+génération d’un jeton, moins un pas de décodage. Le passage avant direct est
+relevé à part et n’est pas cette grandeur : il calcule les logits sur toutes
+les positions du vocabulaire de 282 240 entrées, ce dont une inférence n’a pas
+besoin, et coûte de ce fait près du double. Le circuit du poste n’offre que
 l’AVX2, sans bfloat16 natif, donc les durées relevées valent pour ce matériel
 et ne constituent pas une borne optimiste. Le script est commité ; les poids
 restent hors du dépôt.
