@@ -279,3 +279,7 @@ limités à 30 par recherche. `Perturb-seq` a renvoyé 5 notices,
 
 Aucune de ces notices n’établit l’admissibilité d’un jeu. Seules les
 métadonnées publiques ont été consultées.
+
+La requête `single-cell perturbation` a ensuite été paginée. Elle renvoie
+37 notices distinctes dans la fenêtre, dont sept en deuxième page. Leurs
+titres n’ont révélé aucune série de mesures répondant aux critères du test.
