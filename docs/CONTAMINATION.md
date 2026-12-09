@@ -292,3 +292,8 @@ ses références. La publication en décembre de ces compléments n’établit
 pas l’indépendance des mesures. Aucun fichier n’a été téléchargé.
 [Figshare 32743536 v1](https://api.figshare.com/v2/articles/32743536/versions/1) ·
 [Figshare 35217133 v1](https://doi.org/10.6084/m9.figshare.35217133.v1)
+
+Le [préprint HiGPA du 8 décembre](https://doi.org/10.64898/2026.12.07.771289)
+confirme une mesure d’expression ciblée en masse. Cette ressource reste hors
+du criblage unicellulaire retenu pour Q4. Sa date récente ne résout pas
+cette différence de mesure.
