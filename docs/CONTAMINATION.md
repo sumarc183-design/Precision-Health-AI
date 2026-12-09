@@ -211,3 +211,18 @@ La publication avant la révision CellGemma et l’absence de preuve
 d’indépendance vis-à-vis des corpus d’entraînement empêchent l’admission.
 Les matrices et leurs empreintes restent à vérifier si ces points sont
 résolus. Aucun fichier de mesures n’a été téléchargé.
+
+### Recoupement avec le rapport d’entraînement — 9 décembre 2026
+
+La recherche des identifiants PRJNA1483600 (GSE345058) et PRJNA1304523
+(GSE306429) dans le texte indexé du rapport CellGemma ne renvoie aucune
+occurrence. La figure A.1 présente des volumes agrégés par corpus. Les
+versions exactes des corpus et un manifeste des accessions effectivement
+retenues pour le pré-entraînement n’ont pas été identifiés dans ce rapport.
+[Rapport CellGemma, figure A.1](https://storage.googleapis.com/deepmind-media/gemma/cellgemma-report.pdf#page=48)
+
+scBaseCount est mis à jour en continu. Son catalogue documente les
+métadonnées d’accession, mais un relevé de son état courant ne suffit pas
+pour reconstituer la sélection utilisée par CellGemma. Le recoupement des
+deux candidates reste indéterminé et leur statut ne change pas.
+[Documentation scBaseCount](https://github.com/ArcInstitute/arc-virtual-cell-atlas/blob/main/scBaseCount/README.md)
