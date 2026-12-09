@@ -34,24 +34,40 @@ PAH_CLINVAR_SOURCE = (
     "clinvar-577.json",
     "a187393397c39801201711907dfad36744645bebe274712b22eb0253aa0f22ab",
 )
+HBS_VCF_FIELDS = ("11", "5227002", ".", "T", "A", ".", "PASS", ".")
+SYNTHETIC_VCF_HEADER = (
+    "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tSYNTHETIQUE"
+)
 
 
 def write_synthetic_vep_query() -> dict:
     """Crée un VCF fictif et prépare une requête sans colonnes d'échantillon."""
-    variant_fields = ("11", "5227002", ".", "T", "A", ".", "PASS", ".")
-    vcf = [
+    header = [
         "##fileformat=VCFv4.2",
         "##reference=GRCh38",
         "##contig=<ID=11,length=135086622>",
         '##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">',
-        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tSYNTHETIQUE",
-        "\t".join((*variant_fields, "GT", "0/1")),
+        SYNTHETIC_VCF_HEADER,
     ]
     DATA_DIR.mkdir(exist_ok=True)
-    (DATA_DIR / "annotation_synthetique_hbs.vcf").write_text(
-        "\n".join(vcf) + "\n", encoding="utf-8", newline="\n"
+    for suffix, genotype in (("", "0/1"), ("_incomplet", "./.")):
+        record = "\t".join((*HBS_VCF_FIELDS, "GT", genotype))
+        (DATA_DIR / f"annotation_synthetique_hbs{suffix}.vcf").write_text(
+            "\n".join([*header, record]) + "\n", encoding="utf-8", newline="\n"
+        )
+    return {"variants": [" ".join(HBS_VCF_FIELDS)]}
+
+
+def has_synthetic_hbs_call(vcf: Path) -> bool:
+    if not vcf.is_file():
+        return False
+    lines = vcf.read_text(encoding="utf-8").splitlines()
+    records = [tuple(line.split("\t")) for line in lines if not line.startswith("#")]
+    return (
+        "##reference=GRCh38" in lines
+        and SYNTHETIC_VCF_HEADER in lines
+        and records == [(*HBS_VCF_FIELDS, "GT", "0/1")]
     )
-    return {"variants": [" ".join(variant_fields)]}
 
 
 def load_verified_response(filename: str, expected_hash: str) -> object:
@@ -71,7 +87,8 @@ def compare_variant_evidence(
 
     variant = clinvar.get("result", {}).get(allele.clinvar_id, {})
     accession = variant.get("accession_version")
-    classification = variant.get("germline_classification", {}).get("description")
+    germline = variant.get("germline_classification", {})
+    classification = germline.get("description")
     if not accession or not classification or not any(
         entry.get("canonical_spdi") == allele.spdi
         for entry in variant.get("variation_set", [])
@@ -126,6 +143,7 @@ def compare_variant_evidence(
         "clinvar": {
             "accession": accession,
             "classification": classification,
+            "statut_de_revue": germline.get("review_status"),
         },
     }
 
@@ -156,28 +174,76 @@ def document_associations(platform: dict) -> dict:
     return {"version_opentargets": version, "associations_documentees": rows}
 
 
+def build_hbs_hypothesis(variant: dict, associations: dict) -> dict:
+    clinvar = variant.get("clinvar", {})
+    association = next(
+        (row for row in associations["associations_documentees"]
+         if row["disease"]["id"] == "MONDO_0011382"),
+        None,
+    )
+    if (
+        variant.get("spdi") != HBS.spdi
+        or clinvar.get("classification") != "Pathogenic"
+        or not clinvar.get("statut_de_revue")
+        or association is None
+    ):
+        return {"statut": "données insuffisantes"}
+
+    return {
+        "statut": "piste de recherche",
+        "piste": "Examiner le mécanisme reliant l'allèle HbS à la drépanocytose.",
+        "allele": HBS.spdi,
+        "niveau_de_preuve": {
+            "source": "ClinVar",
+            "version": clinvar["accession"],
+            "classification": clinvar["classification"],
+            "statut_de_revue": clinvar["statut_de_revue"],
+        },
+        "prediction_alphamissense": {
+            "source": "Ensembl VEP + AlphaMissense",
+            "version_ensembl": "116",
+            **variant["alphamissense"],
+        },
+        "comparaison_des_sources": variant["statut"],
+        "contexte_gene_maladie": {
+            "source": "Open Targets",
+            "version": associations["version_opentargets"],
+            **association,
+        },
+    }
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_mutually_exclusive_group()
     actions.add_argument("--target-query", action="store_true")
     actions.add_argument("--vep-query", action="store_true")
     actions.add_argument("--pah-evidence", action="store_true")
+    actions.add_argument("--hypothesis", choices=("complet", "incomplet"))
     cases = parser.add_mutually_exclusive_group()
     cases.add_argument("--synthetic", action="store_true")
     cases.add_argument("--pah", action="store_true")
     parser.add_argument("--source-scores", action="store_true")
     args = parser.parse_args(argv)
-    source_scores = args.source_scores or args.pah
+    source_scores = args.source_scores or args.pah or bool(args.hypothesis)
     try:
         if args.vep_query:
             print(json.dumps(write_synthetic_vep_query()))
             return
+        if args.hypothesis:
+            if args.pah:
+                parser.error("--hypothesis utilise uniquement le cas synthétique HbS")
+            suffix = "_incomplet" if args.hypothesis == "incomplet" else ""
+            vcf = DATA_DIR / f"annotation_synthetique_hbs{suffix}.vcf"
+            if not has_synthetic_hbs_call(vcf):
+                print(json.dumps({"statut": "données insuffisantes"}, ensure_ascii=False))
+                return
         if args.pah_evidence or args.pah:
             vep = load_verified_response(
                 "ensembl116-rs5030858.json",
                 "cbd3d1d26e893028c1b3f882eb57585f480114ea52353b3eb8f0a0b6638078ae",
             )
-        elif args.synthetic:
+        elif args.synthetic or args.hypothesis:
             vep = load_verified_response(
                 "ensembl116-hbs-synthetique.json",
                 "8c2717e7cc1aa8eabc5c091042af1c33e2ffe7d2f5a637222241a6546de59d10",
@@ -241,6 +307,12 @@ def main(argv: list[str] | None = None) -> None:
             clinvar = None
         variant_evidence = compare_variant_evidence(vep, clinvar, allele)
         association_evidence = document_associations(platform) if source_scores else {}
+        if args.hypothesis:
+            print(json.dumps(
+                build_hbs_hypothesis(variant_evidence, association_evidence),
+                ensure_ascii=False,
+            ))
+            return
     except (OSError, KeyError, TypeError, ValueError) as error:
         raise SystemExit(f"Jointure non vérifiée : {error}") from error
 

@@ -138,6 +138,48 @@ class AnnotationDemoTests(unittest.TestCase):
         self.assertEqual(fields[-2:], ["GT", "0/1"])
         self.assertEqual(request, {"variants": [" ".join(fields[:8])]})
 
+    def test_incomplete_vcf_abstains_before_loading_any_reference(self):
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.object(check_annotation_demo, "load_verified_response") as load,
+            redirect_stdout(io.StringIO()) as stdout,
+        ):
+            data_dir = Path(directory)
+            with patch.object(check_annotation_demo, "DATA_DIR", data_dir):
+                check_annotation_demo.write_synthetic_vep_query()
+                self.assertTrue(check_annotation_demo.has_synthetic_hbs_call(
+                    data_dir / "annotation_synthetique_hbs.vcf"
+                ))
+                check_annotation_demo.main(["--hypothesis", "incomplet"])
+
+        load.assert_not_called()
+        self.assertEqual(json.loads(stdout.getvalue()), {"statut": "données insuffisantes"})
+
+    def test_hypothesis_preserves_clinvar_review_and_disagreement(self):
+        variant = {
+            "spdi": check_annotation_demo.HBS.spdi,
+            "statut": "discordance",
+            "alphamissense": {"am_class": "likely_benign", "am_pathogenicity": 0.2229},
+            "clinvar": {
+                "accession": "VCV000015333.185",
+                "classification": "Pathogenic",
+                "statut_de_revue": "criteria provided, multiple submitters, no conflicts",
+            },
+        }
+        associations = {
+            "version_opentargets": {"year": "26", "month": "09"},
+            "associations_documentees": [{"disease": {"id": "MONDO_0011382"}}],
+        }
+        result = check_annotation_demo.build_hbs_hypothesis(variant, associations)
+        self.assertEqual(result["statut"], "piste de recherche")
+        self.assertEqual(result["niveau_de_preuve"]["version"], "VCV000015333.185")
+        self.assertEqual(result["comparaison_des_sources"], "discordance")
+        variant["clinvar"].pop("statut_de_revue")
+        self.assertEqual(
+            check_annotation_demo.build_hbs_hypothesis(variant, associations),
+            {"statut": "données insuffisantes"},
+        )
+
     def test_requires_matching_gene_and_counts_only_scored_annotations(self):
         annotation_id = "GENE_SYNTHETIQUE_1"
         annotations = [{

@@ -134,6 +134,7 @@ ignoré par Git.
 
 - [docs/plans/SPRINT-10J.md](docs/plans/SPRINT-10J.md) — décision du 18 décembre 2026
   et échéance de travail au 31 janvier 2027
+- [docs/plans/POINT-SPRINT.md](docs/plans/POINT-SPRINT.md) — état des preuves et limites par question
 - [docs/SOURCES.md](docs/SOURCES.md) — registre des sources
 - [docs/CONTAMINATION.md](docs/CONTAMINATION.md) — jeux de données exclus du test
 - [docs/REVUE-TECHNOLOGIES.md](docs/REVUE-TECHNOLOGIES.md) — technologies candidates,
