@@ -1,9 +1,27 @@
 import unittest
 
-from src.check_pharmcat_demo import check_clinpgx_variant, check_contrast
+from src.check_pharmcat_demo import check_clinpgx_variant, check_contrast, check_multigene
 
 
 class PharmcatContrastTests(unittest.TestCase):
+    def test_multigene_requires_complete_calls_and_partial_abstention(self):
+        cyp3a5 = {
+            "gene": "CYP3A5",
+            "diplotypes": [{"name": "*1/*3"}],
+            "matchData": {"missingPositions": []},
+        }
+        cyp2c19 = {
+            "gene": "CYP2C19",
+            "diplotypes": [{"name": "*2/*38"}],
+            "matchData": {"missingPositions": []},
+        }
+        complete = {"results": [cyp3a5, cyp2c19]}
+        partial = {"results": [cyp3a5, {**cyp2c19, "diplotypes": []}]}
+
+        check_multigene(partial, complete)
+        with self.assertRaisesRegex(ValueError, "contraste partiel"):
+            check_multigene(complete, complete)
+
     def test_clinpgx_requires_matching_reference_assembly_and_alleles(self):
         location = {
             "assembly": "GRCh38",

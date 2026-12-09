@@ -4,7 +4,7 @@ import argparse
 import json
 from hashlib import sha256
 
-from src.prepare_pharmcat_demo import DATA_DIR, TARGET_GENE, VARIANT_LOCUS
+from src.prepare_pharmcat_demo import DATA_DIR, SECOND_GENE, TARGET_GENE, VARIANT_LOCUS
 
 
 CLINPGX_FILENAME = "clinpgx-PA166157267.json"
@@ -35,27 +35,41 @@ def check_clinpgx_variant(response: dict) -> None:
 
 def check_contrast(called: dict, missing: dict, variant: dict) -> None:
     for output, expected in ((called, "*1/*1"), (variant, "*1/*3")):
-        gene = target_result(output)
-        if gene["matchData"]["missingPositions"]:
-            raise ValueError(f"{TARGET_GENE} : positions manquantes pour {expected}.")
-        if [call["name"] for call in gene["diplotypes"]] != [expected]:
-            raise ValueError(f"{TARGET_GENE} : diplotype attendu {expected}.")
+        require_call(output, TARGET_GENE, expected)
 
     missing_gene = target_result(missing)
     if missing_gene["diplotypes"] or not missing_gene["matchData"]["missingPositions"]:
         raise ValueError(f"{TARGET_GENE} : abstention non démontrée dans le cas manquant.")
 
 
-def target_result(output: dict) -> dict:
-    results = [entry for entry in output["results"] if entry["gene"] == TARGET_GENE]
+def require_call(output: dict, gene_symbol: str, expected: str) -> None:
+    gene = target_result(output, gene_symbol)
+    if gene["matchData"]["missingPositions"]:
+        raise ValueError(f"{gene_symbol} : positions manquantes pour {expected}.")
+    if [call["name"] for call in gene["diplotypes"]] != [expected]:
+        raise ValueError(f"{gene_symbol} : diplotype attendu {expected}.")
+
+
+def check_multigene(partial: dict, complete: dict) -> None:
+    for output in (partial, complete):
+        require_call(output, TARGET_GENE, "*1/*3")
+    require_call(complete, SECOND_GENE, "*2/*38")
+    partial_gene = target_result(partial, SECOND_GENE)
+    if partial_gene["diplotypes"] or partial_gene["matchData"]["missingPositions"]:
+        raise ValueError(f"{SECOND_GENE} : contraste partiel non démontré.")
+
+
+def target_result(output: dict, gene_symbol: str = TARGET_GENE) -> dict:
+    results = [entry for entry in output["results"] if entry["gene"] == gene_symbol]
     if len(results) != 1:
-        raise ValueError(f"{TARGET_GENE} : résultat absent ou dupliqué.")
+        raise ValueError(f"{gene_symbol} : résultat absent ou dupliqué.")
     return results[0]
 
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--clinpgx", action="store_true")
+    parser.add_argument("--multigene", action="store_true")
     args = parser.parse_args(argv)
     try:
         called, missing, variant = (
@@ -67,6 +81,12 @@ def main(argv: list[str] | None = None) -> None:
             for case in ("appele", "manquant", "variant")
         )
         check_contrast(called, missing, variant)
+        if args.multigene:
+            partial, complete = (
+                json.loads((DATA_DIR / f"pharmcat_synthetique_{case}.match.json").read_bytes())
+                for case in ("multigene_partiel", "multigene")
+            )
+            check_multigene(partial, complete)
         if args.clinpgx:
             response = (DATA_DIR / CLINPGX_FILENAME).read_bytes()
             if sha256(response).hexdigest() != CLINPGX_SHA256:
@@ -77,6 +97,9 @@ def main(argv: list[str] | None = None) -> None:
     print(f"{TARGET_GENE} : référence *1/*1, variant *1/*3 et abstention confirmés.")
     if args.clinpgx:
         print("ClinPGx PA166157267 v7 : même locus rs776746 GRCh38 et mêmes allèles T>C.")
+    if args.multigene:
+        print("CYP2C19 : aucun appel avec le variant isolé, *2/*38 avec l'haplotype complet.")
+        print("CYP3A5 : *1/*3 dans les deux cas.")
 
 
 if __name__ == "__main__":
