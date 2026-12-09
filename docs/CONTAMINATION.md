@@ -112,3 +112,32 @@ sur leur fiche source.
 
 Aucune série examinée n'a franchi les critères de ce criblage. Q4 reste
 non mesurable à cette date. Aucun fichier de mesures n'a été récupéré.
+
+## Mise à jour du 9 décembre 2026
+
+La recherche NCBI ESearch dans GEO DataSets ne renvoyait aucune série indexée
+pour le 9 décembre avec les termes de séquençage unicellulaire. Le criblage ciblé
+élargi du 2 au 9 décembre a renvoyé **38 séries**. Le résultat dépend de
+l'indexation au moment de la consultation.
+
+```text
+("single cell" OR "single-cell" OR "scRNA-seq")
+AND ("cell line" OR "cell lines" OR "human cancer cells")
+AND (drug OR treatment OR perturbed OR perturbation)
+AND ("2026/12/02"[PDAT] : "2026/12/09"[PDAT])
+AND gse[ETYP]
+```
+
+Le relevé des plans et titres d'échantillons a permis de préciser quatre pistes.
+
+| Série | Observation sur les métadonnées | Conséquence |
+| --- | --- | --- |
+| [GSE308687](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE308687) | Publiée le 6 décembre. Cinq échantillons déclarés, chacun pour une condition différente. Les métadonnées indiquent RNA-seq. | Les répétitions par condition ne sont pas établies. La technologie unicellulaire n'est pas confirmée par la fiche. |
+| [GSE149214](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149214) | Sous-série PC9 avec un échantillon non traité à J0 et deux échantillons traités à J11. | La comparaison proposée confond traitement et temps. Aucun témoin apparié à J11 n'est déclaré dans cette sous-série. |
+| [GSE149215](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149215) | Sous-série PC9 avec deux répétitions déclarées dans deux conditions traitées à J3 et une troisième condition traitée. | Aucun échantillon non traité n'est déclaré dans cette sous-série. |
+| [GSE134839](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE134839) | Sous-série PC9 avec six échantillons déclarés, un par temps de prélèvement. | Les temps d'une même trajectoire ne constituent pas des répétitions indépendantes. |
+
+Les trois sous-séries PC9 ont été rendues publiques en 2020. Leur examen
+ne résout pas la question de l'indépendance vis-à-vis du pré-entraînement.
+**Q4 reste non mesurable au 9 décembre.** Seules les métadonnées ont été
+consultées.
