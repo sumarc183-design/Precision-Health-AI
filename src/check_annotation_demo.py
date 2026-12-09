@@ -113,11 +113,20 @@ def load_synthetic_lab(sample_id: str) -> dict | None:
     return lab
 
 
-def load_verified_response(filename: str, expected_hash: str) -> object:
+def load_verified_response(
+    filename: str, expected_hash: str, canonical_hash: str | None = None
+) -> object:
     content = (DATA_DIR / filename).read_bytes()
-    if sha256(content).hexdigest() != expected_hash:
-        raise ValueError(f"Empreinte incorrecte : {filename}")
-    return json.loads(content)
+    if sha256(content).hexdigest() == expected_hash:
+        return json.loads(content)
+    if canonical_hash is not None:
+        response = json.loads(content)
+        canonical = json.dumps(
+            response, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+        ).encode("utf-8")
+        if sha256(canonical).hexdigest() == canonical_hash:
+            return response
+    raise ValueError(f"Empreinte incorrecte : {filename}")
 
 
 def compare_variant_evidence(
@@ -290,16 +299,19 @@ def main(argv: list[str] | None = None) -> None:
             vep = load_verified_response(
                 "ensembl116-rs5030858.json",
                 "cbd3d1d26e893028c1b3f882eb57585f480114ea52353b3eb8f0a0b6638078ae",
+                "69c0439c1662b75c6683cc15700e99e5e2e4b8327f8a99d46a4f99f0c23fd95e",
             )
         elif args.synthetic or args.hypothesis:
             vep = load_verified_response(
                 "ensembl116-hbs-synthetique.json",
                 "8c2717e7cc1aa8eabc5c091042af1c33e2ffe7d2f5a637222241a6546de59d10",
+                "7ff04b2e043baef3f90cba122653561aa2943602b3cb27bdc18c2028a7d1e1f8",
             )
         else:
             vep = load_verified_response(
                 "ensembl116-rs334.json",
                 "f40aab25ac6ac2bec47f649a8d77bd219968c4e7f7db5da6c1806c24794d5ab0",
+                "eca5fad061aa38e280f2733472f7bbbff707515c761b888ecc8dca846437ae67",
             )
         if args.pah_evidence:
             clinvar = load_verified_response(*PAH_CLINVAR_SOURCE)

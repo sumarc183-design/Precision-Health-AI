@@ -3,6 +3,7 @@ import json
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
+from hashlib import sha256
 from pathlib import Path
 from unittest.mock import patch
 
@@ -10,6 +11,28 @@ from src import check_annotation_demo
 
 
 class AnnotationDemoTests(unittest.TestCase):
+    def test_vep_checksum_accepts_reordered_keys_and_rejects_changed_values(self):
+        original = b'{"b":2,"a":[1,2]}'
+        canonical = b'{"a":[1,2],"b":2}'
+        raw_hash = sha256(original).hexdigest()
+        canonical_hash = sha256(canonical).hexdigest()
+        with tempfile.TemporaryDirectory() as directory:
+            data_dir = Path(directory)
+            path = data_dir / "vep.json"
+            with patch.object(check_annotation_demo, "DATA_DIR", data_dir):
+                path.write_bytes(b'{ "a": [1,2], "b": 2 }')
+                self.assertEqual(
+                    check_annotation_demo.load_verified_response(
+                        path.name, raw_hash, canonical_hash
+                    ),
+                    {"a": [1, 2], "b": 2},
+                )
+                path.write_bytes(b'{"a":[2,1],"b":2}')
+                with self.assertRaisesRegex(ValueError, "Empreinte incorrecte"):
+                    check_annotation_demo.load_verified_response(
+                        path.name, raw_hash, canonical_hash
+                    )
+
     def test_synthetic_lab_with_wrong_sample_abstains_before_loading_references(self):
         with (
             tempfile.TemporaryDirectory() as directory,

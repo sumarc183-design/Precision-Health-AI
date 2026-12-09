@@ -44,6 +44,13 @@ les plages observées. La mémoire résidente a été échantillonnée toutes le
 | Complet | 131,4 à 160,0 ms | 17,9 à 18,7 Mio |
 | Incomplet | 118,8 à 119,8 ms | 18,3 à 18,5 Mio |
 
+Les réponses publiques des parcours HBB et PAH ont été récupérées de nouveau le
+9 décembre dans un dossier de données initialement vide. Les deux sorties de
+preuve et les deux sorties Q7 ont été reproduites après comparaison du contenu
+JSON. VEP a changé la sérialisation des réponses, avec un contenu normalisé
+identique. Les règles de vérification des empreintes sont documentées dans le
+[registre](../SOURCES.md#contrôle-de-récupération-du-9-décembre-2026).
+
 ## Comparaisons à conserver dans la note de décision
 
 | Référence | Ce qu'elle vérifie | Portée du résultat |

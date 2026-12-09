@@ -59,6 +59,24 @@ recommandations CPIC restent des sources distinctes et aucun export dédié
 n'a été sélectionné. Une évaluation de ces annotations demanderait de fixer
 l'export, sa version, sa licence et son empreinte avant usage.
 
+### Contrôle de récupération du 9 décembre 2026
+
+Réponses publiques récupérées dans le dossier local ignoré
+`data/reproduction-2026-12-09/`. Les réponses ClinVar avaient les mêmes
+empreintes brutes que les archives. Pour Ensembl VEP 116 avec AlphaMissense
+(prédictions CC BY 4.0), les nouvelles empreintes brutes sont :
+
+| Réponse | SHA-256 brut du rejeu | SHA-256 du JSON normalisé, commun à l'archive et au rejeu |
+| --- | --- | --- |
+| rs334 | `02614952e17706849d5f4d690c6d71df1b0c5eb0c52fe2bbd92a95cede42a8d6` | `eca5fad061aa38e280f2733472f7bbbff707515c761b888ecc8dca846437ae67` |
+| rs5030858 | `6914947e3cc5c6cf77788205ce84b5bdaee65a1a386e17bbd7ee23bea56f0d53` | `69c0439c1662b75c6683cc15700e99e5e2e4b8327f8a99d46a4f99f0c23fd95e` |
+| HbS par coordonnées | `2ae3cbfc8f20d234233310eceb92b81934b78d76034cc966666e49cf8ca9f303` | `7ff04b2e043baef3f90cba122653561aa2943602b3cb27bdc18c2028a7d1e1f8` |
+
+Pour ces trois réponses VEP, le contrôle peut vérifier le JSON encodé en
+UTF-8, avec les clés triées et sans espaces de mise en forme. L'ordre des
+listes est conservé. ClinVar et Open Targets ont reproduit leurs SHA-256
+bruts et restent vérifiés octet pour octet.
+
 ## Jeux de données
 
 | Source | Version | Licence | Vérifié le | Empreinte |
