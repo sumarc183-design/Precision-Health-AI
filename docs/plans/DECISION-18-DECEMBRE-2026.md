@@ -10,14 +10,14 @@ L’[architecture cible](../../README.md#architecture-visée) conserve les
 quatre moteurs **Comprendre**, **Sélectionner**, **Simuler** et **Optimiser**.
 Le sprint a vérifié l’interopérabilité des outils sur cas synthétiques,
 la traçabilité des preuves, les contrastes PharmCAT et le chargement CPU de
-CellGemma. Le verdict fixe le périmètre à approfondir d’ici le 31 janvier.
+CellGemma. Le verdict fixe les priorités du prototype jusqu’au 31 janvier.
 
 | Question | Résultat et limite |
 | --- | --- |
 | Q1 — Compatibilité | Le VCF synthétique HbS alimente VEP, puis l’identifiant HBB alimente Open Targets sans ressaisie. Ce parcours atteint le seuil du sprint. |
 | Q2 — Données minimales | Les retraits champ par champ documentent les entrées requises pour HbS et pour le contexte HBB/PAH. La couverture se limite aux formats et cas vérifiés. |
 | Q3 — Intégration | CYP3A5 conserve son appel avec un million de lignes hors panneau. CYP2C19 reste sans appel dans les cas partiel, intermédiaire et en phase opposée. Une observation biologique fictive a été rattachée à l’échantillon HbS. |
-| Q4 — Prédiction expérimentale | Aucun jeu admissible et aucun calcul à la date du 9 décembre. Le criblage GEO a examiné 38 titres. Les sous-séries PC9 n’ont pas établi de contraste traitement–témoin apparié et répété. Le criblage s’arrête le 11 décembre au soir. |
+| Q4 — Prédiction expérimentale | CellGemma est non mesurable au 9 décembre faute de jeu indépendant et admissible. Aucun calcul de performance n’a été lancé. Ce constat porte sur l’évaluation de CellGemma et la disponibilité des données. La faisabilité du moteur 3 reste ouverte. Le criblage s’arrête le 11 décembre au soir. |
 | Q5 — Références | AlphaMissense et ClinVar divergent pour HbS et concordent en catégorie pour PAH. La référence « gène seul » produit la même requête Open Targets. Le gain de classement reste à mesurer. |
 | Q6 — Ressources | PharmCAT traite un million de lignes supplémentaires en 39,52 s et atteint un pic de 1 392,9 Mio. CellGemma se charge sur CPU en 23,39 s avec un pic de 14,81 Gio. Les ressources d’inférence et le coût distant restent à établir. |
 | Q7 — Prototype | HbS passe de bout en bout avec sources, versions et statut de revue. PAH utilise une réponse VEP par rsID. Les deux génotypes manquants produisent le JSON « données insuffisantes » et le code 0. |
