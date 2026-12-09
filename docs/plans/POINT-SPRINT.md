@@ -116,9 +116,22 @@ passage unique prévu pour Q4.
 
 **Exécution** : `python -m src.measure_cellgemma --snapshot <chemin>` avec
 `--prompt-tokens 64` puis `--prompt-tokens 256`, et quatre jetons générés dans
-les deux cas. Le circuit du poste n’offre que l’AVX2, sans bfloat16 natif, donc
-les durées relevées valent pour ce matériel et ne constituent pas une borne
-optimiste. Le script est commité ; les poids restent hors du dépôt.
+les deux cas. Deux passages de chauffe précèdent tout chronomètre, un passage
+avant court et une génération de deux jetons, et ne sont pas relevés. Chaque
+durée est ensuite mesurée trois fois et la médiane est retenue. Les trois
+relevés bruts sont publiés avec le résultat. Le circuit du poste n’offre que
+l’AVX2, sans bfloat16 natif, donc les durées relevées valent pour ce matériel
+et ne constituent pas une borne optimiste. Le script est commité ; les poids
+restent hors du dépôt.
+
+**Mesure écartée du 9 décembre.** La première version du protocole ne prévoyait
+pas de passage de chauffe et déduisait la durée du passage avant d’un appel de
+génération à un seul jeton. Le relevé est incohérent et n’est pas retenu :
+10,70 s annoncées pour un jeton généré contre 7,46 s pour quatre, soit un
+décodage de **−1,08 s par jeton**. Le premier appel payait l’initialisation
+paresseuse, l’allocation et la mise en place des threads, que le second ne
+payait plus. Le chargement, 22,63 s, et le pic de mémoire, 14 797,2 Mio,
+concordent avec l’essai de chargement et ne sont pas en cause.
 
 ## Comparaisons à conserver dans la note de décision
 

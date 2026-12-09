@@ -19,6 +19,7 @@ from pathlib import Path
 from time import perf_counter
 
 RESERVED_TOKEN_IDS = 3
+WARMUP_TOKENS = 8
 
 
 def parse_arguments() -> argparse.Namespace:
@@ -26,14 +27,25 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument("--snapshot", type=Path, required=True)
     parser.add_argument("--prompt-tokens", type=int, default=64)
     parser.add_argument("--new-tokens", type=int, default=4)
+    parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--seed", type=int, default=42)
     return parser.parse_args()
+
+
+def median(values: list[float]) -> float:
+    ordered = sorted(values)
+    middle = len(ordered) // 2
+    if len(ordered) % 2:
+        return ordered[middle]
+    return (ordered[middle - 1] + ordered[middle]) / 2
 
 
 def main() -> None:
     arguments = parse_arguments()
     if arguments.prompt_tokens < 1 or arguments.new_tokens < 2:
         raise SystemExit("Il faut au moins un jeton d'entrée et deux jetons générés.")
+    if arguments.repeats < 1:
+        raise SystemExit("Il faut au moins une répétition.")
 
     import psutil
     import torch
@@ -55,15 +67,25 @@ def main() -> None:
         raise RuntimeError(str(loading_info))
 
     generator = torch.Generator().manual_seed(arguments.seed)
-    input_ids = torch.randint(
-        RESERVED_TOKEN_IDS,
-        model.config.vocab_size,
-        (1, arguments.prompt_tokens),
-        generator=generator,
-    )
+
+    def synthetic_ids(length: int) -> "torch.Tensor":
+        return torch.randint(
+            RESERVED_TOKEN_IDS,
+            model.config.vocab_size,
+            (1, length),
+            generator=generator,
+        )
+
+    input_ids = synthetic_ids(arguments.prompt_tokens)
     attention_mask = torch.ones_like(input_ids)
 
-    def run(new_tokens: int) -> float:
+    def forward_pass(ids: "torch.Tensor") -> float:
+        start_run = perf_counter()
+        with torch.inference_mode():
+            model(input_ids=ids, attention_mask=torch.ones_like(ids), use_cache=False)
+        return perf_counter() - start_run
+
+    def generate_run(new_tokens: int) -> float:
         start_run = perf_counter()
         with torch.inference_mode():
             model.generate(
@@ -76,9 +98,17 @@ def main() -> None:
             )
         return perf_counter() - start_run
 
-    prefill_seconds = run(1)
-    total_seconds = run(arguments.new_tokens)
-    decode_seconds = (total_seconds - prefill_seconds) / (arguments.new_tokens - 1)
+    # Passage de chauffe, jamais chronométré : le premier appel paie
+    # l'initialisation paresseuse, l'allocation et la mise en place des threads.
+    forward_pass(synthetic_ids(WARMUP_TOKENS))
+    generate_run(2)
+
+    prefill_times = [forward_pass(input_ids) for _ in range(arguments.repeats)]
+    single_times = [generate_run(1) for _ in range(arguments.repeats)]
+    full_times = [generate_run(arguments.new_tokens) for _ in range(arguments.repeats)]
+
+    prefill_seconds = median(prefill_times)
+    decode_seconds = (median(full_times) - median(single_times)) / (arguments.new_tokens - 1)
 
     memory = psutil.Process().memory_info()
     print(json.dumps({
@@ -89,11 +119,14 @@ def main() -> None:
         "dtype": str(model.dtype),
         "jetons_entree": arguments.prompt_tokens,
         "jetons_generes": arguments.new_tokens,
+        "repetitions": arguments.repeats,
         "graine": arguments.seed,
         "chargement_s": round(load_seconds, 2),
         "prefill_s": round(prefill_seconds, 2),
+        "prefill_mesures_s": [round(value, 2) for value in prefill_times],
+        "generation_1_jeton_mesures_s": [round(value, 2) for value in single_times],
+        "generation_n_jetons_mesures_s": [round(value, 2) for value in full_times],
         "decodage_s_par_jeton": round(decode_seconds, 2),
-        "total_s": round(total_seconds, 2),
         "pic_memoire_mio": round(memory.peak_wset / 2**20, 1),
         "memoire_mio": round(memory.rss / 2**20, 1),
     }, ensure_ascii=False))
