@@ -121,15 +121,31 @@ avant court et une génération de deux jetons, et ne sont pas relevés. Chaque
 durée est ensuite mesurée trois fois et la médiane est retenue. Les trois
 relevés bruts sont publiés avec le résultat.
 
-La durée d’un jeton décodé se déduit de l’écart entre une génération de seize
-jetons et une génération d’un seul, divisé par quinze. Seize et non quatre :
-avec quatre jetons, l’écart à mesurer vaut environ une seconde sur des durées
-de vingt secondes, et deux séries successives donnaient 0,34 s puis 0,46 s par
-jeton, un écart imputable au bruit. La durée du passage avant se déduit de la
-génération d’un jeton, moins un pas de décodage. Le passage avant direct est
-relevé à part et n’est pas cette grandeur : il calcule les logits sur toutes
-les positions du vocabulaire de 282 240 entrées, ce dont une inférence n’a pas
-besoin, et coûte de ce fait près du double. Le circuit du poste n’offre que
+Trois grandeurs sont relevées séparément. Le **premier jeton** est chronométré
+par une génération d’un seul jeton, répétée trois fois ; il est dominé par le
+passage avant et décide du délai perçu. Le **décodage** est mesuré pas à pas,
+avec le cache réutilisé explicitement, chaque pas chronométré, de sorte qu’une
+dérive resterait visible au lieu d’être moyennée. Le **passage avant direct**
+est relevé à part et ne doit pas être confondu avec le coût d’une inférence :
+il calcule les logits sur toutes les positions du vocabulaire de 282 240
+entrées, ce dont une inférence n’a pas besoin, et coûte de ce fait près du
+double. La durée du passage avant utile se déduit du premier jeton, moins un
+pas de décodage.
+
+**Deux versions antérieures écartées.** Déduire le décodage d’un écart entre
+deux générations a donné des valeurs incompatibles entre elles, 0,34 s puis
+0,46 s par jeton sur quatre jetons, puis 3,05 s sur seize, dans la même
+configuration à 256 jetons de contexte. Le chronométrage pas à pas a tranché :
+le décodage est **plat**, seize pas entre 0,795 s et 0,898 s à 256 jetons de
+contexte. L’écart ne vient donc pas du modèle mais de `generate`, qui coûte
+environ 3,7 fois plus par jeton que la réutilisation directe du cache. La
+cause n’est pas établie et n’a pas été cherchée plus loin ; l’hypothèse
+plausible est la gestion du masque et du cache pour une architecture à couches
+KV partagées. Le constat est conservé tel quel, parce qu’il signifie que le
+coût d’une inférence dépend autant de la manière de la piloter que du modèle.
+La chauffe se fait désormais à la longueur réelle du prompt : un premier
+passage de 256 jetons après une chauffe de 8 jetons a coûté 110 s, soit cinq
+fois la durée mesurée ensuite, et cette valeur n’est pas une mesure. Le circuit du poste n’offre que
 l’AVX2, sans bfloat16 natif, donc les durées relevées valent pour ce matériel
 et ne constituent pas une borne optimiste. Le script est commité ; les poids
 restent hors du dépôt.

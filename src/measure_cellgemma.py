@@ -19,7 +19,6 @@ from pathlib import Path
 from time import perf_counter
 
 RESERVED_TOKEN_IDS = 3
-WARMUP_TOKENS = 8
 
 
 def parse_arguments() -> argparse.Namespace:
@@ -68,15 +67,12 @@ def main() -> None:
 
     generator = torch.Generator().manual_seed(arguments.seed)
 
-    def synthetic_ids(length: int) -> "torch.Tensor":
-        return torch.randint(
-            RESERVED_TOKEN_IDS,
-            model.config.vocab_size,
-            (1, length),
-            generator=generator,
-        )
-
-    input_ids = synthetic_ids(arguments.prompt_tokens)
+    input_ids = torch.randint(
+        RESERVED_TOKEN_IDS,
+        model.config.vocab_size,
+        (1, arguments.prompt_tokens),
+        generator=generator,
+    )
     attention_mask = torch.ones_like(input_ids)
 
     def forward_pass(ids: "torch.Tensor") -> float:
@@ -84,6 +80,32 @@ def main() -> None:
         with torch.inference_mode():
             model(input_ids=ids, attention_mask=torch.ones_like(ids), use_cache=False)
         return perf_counter() - start_run
+
+    def cached_decode(steps: int) -> list[float]:
+        """Décode pas à pas avec le cache, en chronométrant chaque pas."""
+        durations = []
+        with torch.inference_mode():
+            output = model(
+                input_ids=input_ids,
+                attention_mask=attention_mask,
+                use_cache=True,
+            )
+            past = output.past_key_values
+            token = output.logits[:, -1:].argmax(-1)
+            length = input_ids.shape[1]
+            for _ in range(steps):
+                length += 1
+                start_step = perf_counter()
+                output = model(
+                    input_ids=token,
+                    attention_mask=torch.ones((1, length), dtype=torch.long),
+                    past_key_values=past,
+                    use_cache=True,
+                )
+                durations.append(perf_counter() - start_step)
+                past = output.past_key_values
+                token = output.logits[:, -1:].argmax(-1)
+        return durations
 
     def generate_run(new_tokens: int) -> float:
         start_run = perf_counter()
@@ -98,20 +120,30 @@ def main() -> None:
             )
         return perf_counter() - start_run
 
-    # Passage de chauffe, jamais chronométré : le premier appel paie
-    # l'initialisation paresseuse, l'allocation et la mise en place des threads.
-    forward_pass(synthetic_ids(WARMUP_TOKENS))
+    # Chauffe, jamais chronométrée. Elle se fait à la longueur réelle du
+    # prompt : le premier passage de cette taille paie l'initialisation
+    # paresseuse, l'allocation et la mise en place des threads.
+    cached_decode(2)
     generate_run(2)
 
-    # Le passage avant direct calcule les logits sur toutes les positions, ce
-    # dont une inférence n'a pas besoin. Il est relevé à part. La durée du
-    # passage avant utile se déduit de la génération d'un jeton, moins un pas
-    # de décodage.
-    all_logits_times = [forward_pass(input_ids) for _ in range(arguments.repeats)]
+    # Le premier jeton est dominé par le passage avant. C'est la grandeur la
+    # plus stable et celle qui décide du délai perçu.
     single_times = [generate_run(1) for _ in range(arguments.repeats)]
-    full_times = [generate_run(arguments.new_tokens) for _ in range(arguments.repeats)]
 
-    decode_seconds = (median(full_times) - median(single_times)) / (arguments.new_tokens - 1)
+    # Décodage mesuré pas à pas avec le cache. Chaque pas est chronométré, donc
+    # une dérive éventuelle resterait visible au lieu d'être moyennée.
+    decode_steps = cached_decode(arguments.new_tokens)
+
+    # Point de comparaison : le même décodage piloté par generate.
+    full_times = [generate_run(arguments.new_tokens) for _ in range(arguments.repeats)]
+    decode_by_generate = (median(full_times) - median(single_times)) / (arguments.new_tokens - 1)
+
+    # Le passage avant direct calcule les logits sur toutes les positions, ce
+    # dont une inférence n'a pas besoin. Relevé à part, jamais confondu avec
+    # le coût d'une inférence.
+    all_logits_times = [forward_pass(input_ids) for _ in range(arguments.repeats)]
+
+    decode_seconds = median(decode_steps)
     prefill_seconds = median(single_times) - decode_seconds
 
     memory = psutil.Process().memory_info()
@@ -126,9 +158,12 @@ def main() -> None:
         "repetitions": arguments.repeats,
         "graine": arguments.seed,
         "chargement_s": round(load_seconds, 2),
+        "premier_jeton_s": round(median(single_times), 2),
+        "premier_jeton_mesures_s": [round(value, 2) for value in single_times],
         "passage_avant_s": round(prefill_seconds, 2),
         "decodage_s_par_jeton": round(decode_seconds, 2),
-        "generation_1_jeton_mesures_s": [round(value, 2) for value in single_times],
+        "decodage_pas_s": [round(value, 3) for value in decode_steps],
+        "decodage_par_generate_s_par_jeton": round(decode_by_generate, 2),
         "generation_n_jetons_mesures_s": [round(value, 2) for value in full_times],
         "logits_toutes_positions_mesures_s": [round(value, 2) for value in all_logits_times],
         "pic_memoire_mio": round(memory.peak_wset / 2**20, 1),
