@@ -144,3 +144,54 @@ Les trois sous-séries PC9 ont été rendues publiques en 2020. Leur examen
 ne résout pas la question de l'indépendance vis-à-vis du pré-entraînement.
 **Q4 reste non mesurable au 9 décembre.** Seules les métadonnées ont été
 consultées.
+
+### Deux autres pistes publiques examinées sur métadonnées
+
+- GSE306429 (PRJNA1304523, public le 23 octobre 2025) déclare des plaques
+  répétées et des témoins appariés par bibliothèque. Seules les lignées
+  immortalisées entrent dans le périmètre. La citation de la série est
+  distincte de celle d’EmeraldBay dans le rapport CellGemma. Le recoupement
+  par accession avec les corpus de pré-entraînement reste à établir.
+  [Notice GEO](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE306429) ·
+  [Rapport CellGemma](https://storage.googleapis.com/deepmind-media/gemma/cellgemma-report.pdf)
+- GSE339463 (PRJNA1498886, public le 27 juillet 2026) déclare trois fichiers
+  d’échantillons pour trois modalités de K562. Ces entrées n’établissent
+  pas des répétitions indépendantes. Les recoupements restent à vérifier.
+  [Notice GEO](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE339463)
+
+Les deux pistes restent hors du jeu de test. Leurs droits de réutilisation
+et empreintes de fichiers restent à vérifier avant toute admission.
+
+### Second passage du criblage des notices GEO — 9 décembre 2026
+
+La requête ciblée du 2 au 9 décembre renvoie toujours les mêmes 38 titres
+au second relevé. La requête sur le seul 9 décembre renvoie toujours zéro
+série indexée avec les termes de séquençage unicellulaire. Deux titres de la
+liste ont été vérifiés plus en détail.
+
+| Série | Motif d’exclusion |
+| --- | --- |
+| [GSE319182](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE319182) | Le plan décrit un modèle murin, hors du périmètre des lignées humaines. |
+| [GSE347880](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE347880) | La culture se fait en gouttelettes unicellulaires, mais l’expression est mesurée par RNA-seq en masse. [Méthodes de l’étude](https://www.frontiersin.org/journals/bioengineering-and-biotechnology/articles/10.3389/fbioe.2026.1966188/full) |
+
+Ce relevé porte uniquement sur les notices. Aucun jeu de test n’a été admis.
+
+### Recherche complémentaire par termes de perturbation — 9 décembre 2026
+
+Sur la même fenêtre, une [requête complémentaire GEO](https://www.ncbi.nlm.nih.gov/gds/)
+a recherché des noms de technologies et des termes de comparaison
+expérimentale, sans exiger « cell line ».
+
+```text
+("2026/12/02"[PDAT] : "2026/12/09"[PDAT]) AND gse[ETYP]
+AND (Perturb-seq OR CROP-seq OR CRISPRi OR scRNAseq OR "single nucleus" OR "single-nucleus")
+AND (dose OR vehicle OR DMSO OR knockdown OR knockout OR treated OR stimulation)
+```
+
+Le relevé renvoie neuf notices, dont huit absentes de la première liste.
+Six concernent des modèles murins. Les trois notices humaines correspondent
+à deux études. [GSE357974](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE357974)
+inclut des cellules issues de patients et est exclue. Les deux notices de
+l’autre étude ne documentent pas, au niveau des métadonnées consultées,
+de contraste admissible sur lignées avec des répétitions indépendantes.
+Q4 reste non mesurable. Aucun fichier de mesures n’a été téléchargé.

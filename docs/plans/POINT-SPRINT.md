@@ -2,6 +2,11 @@
 
 État au 9 décembre 2026. La décision go / pivot / stop est prévue le 18 décembre.
 
+Le criblage Q4 se termine le vendredi 11 décembre au soir, heure de Paris.
+Si aucun jeu admissible n’est établi à cette échéance, le statut « Q4 non
+mesurable » est retenu pour la décision. Les 15, 16, 17 et 18 décembre sont
+réservés à la préparation et à la finalisation de la note.
+
 | Question | État observé | Limite pour la décision |
 | --- | --- | --- |
 | Q1 — Compatibilité | **Seuil atteint sur un cas synthétique.** Un VCF fictif a alimenté Ensembl VEP + AlphaMissense, puis l'identifiant HBB a alimenté Open Targets sans ressaisie. La jointure a aussi été rejouée sur PAH. | Deux gènes et un parcours synthétique vérifiés. La compatibilité des autres outils reste à établir. |
