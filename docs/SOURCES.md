@@ -66,6 +66,7 @@ l'export, sa version, sa licence et son empreinte avant usage.
 | VCF synthétique (généré ici) | — | ce dépôt | — | généré par script versionné |
 | VCF synthétique du contrôle HbS | GRCh38, un locus public et un génotype fictif | généré dans ce dépôt | 2026-12-08 | SHA-256 `9e59f3ce8b8cc5b02cdc2340611d5d447711388624e8f61914ea9170a8b4ee87` |
 | VCF synthétique HbS incomplet | GRCh38, même locus avec génotype manquant | généré dans ce dépôt | 2026-12-09 | SHA-256 `6afa038dd08c2a2e5c90a29f0ffbd07e9ce469350bb86bda8dcdbaebea04f65b` |
+| Observation biologique fictive HbS | schéma 1, fraction HbS fictive en pourcentage | généré dans ce dépôt | 2026-12-09 | SHA-256 `dcef0a5abd67c0345b189b523b3ad84bcf29253ff358ca538e34ab8700a8eeb6` |
 | [scPerturb](https://www.nature.com/articles/s41592-023-02144-y) | catalogue candidat, jeu source à sélectionner | à vérifier pour le jeu retenu | 2026-12-08 | aucun fichier sélectionné |
 | [AissaBenevolenskaya2021](https://www.ncbi.nlm.nih.gov/bioproject/628589) | GEO GSE149383 / PRJNA628589, candidate Q4 | conditions de réutilisation du fichier à vérifier | 2026-12-08 | métadonnées consultées, aucun fichier récupéré |
 

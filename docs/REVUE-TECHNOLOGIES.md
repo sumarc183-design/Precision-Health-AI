@@ -185,6 +185,24 @@ Les taux d'erreur et la généralisation restent à mesurer sur un jeu indépend
 intéresse le plus le projet. Mais deux des quatre sont écartées ou contraintes, ce qui
 réduit le choix réel à AlphaMissense et, sous conditions, Exomiser et DeepRare.
 
+## Q5 — Benchmarks publiés et portée
+
+| Outil | Résultat publié | Ce que la mesure couvre | Limite pour le sprint |
+| --- | --- | --- | --- |
+| AlphaMissense | AUROC **0,940** contre **0,911** pour EVE sur **18 924** variants ClinVar, avec équilibrage des classes par gène. [Cheng et al., Science](https://doi.org/10.1126/science.adg7492) | Capacité à classer des variants faux-sens bénins et pathogènes dans ce benchmark. | Une AUROC agrégée ne donne pas le taux d'erreur à un seuil donné ni la fiabilité pour un allèle précis. HbS reste un contre-exemple local documenté. |
+| Exomiser | Sur **62** dossiers déjà résolus, Genomics England rapporte **44/62** résultats retrouvés au premier rang et **57/62** dans les cinq premiers. [Validation Genomics England](https://re-docs.genomicsengland.co.uk/exomiser/) | Rang des variants déjà identifiés dans ce parcours de priorisation. | La cohorte et le parcours diffèrent du nôtre. Aucun essai Exomiser n'a été exécuté dans le sprint. |
+| DeepRare | Le classement en première position atteint **70,0 %** sur RareBench-MME et **72,6 %** sur RareBench-RAMEDIS, dans l'étude des auteurs. [Zhao et al., Nature](https://www.nature.com/articles/s41586-025-10097-9) | Capacité à placer la réponse attendue au premier rang dans les jeux étudiés. | Le rang ne valide pas individuellement le raisonnement ou les sources invoquées. |
+| CellGemma | En moyenne sur **32 configurations**, le rapport estime **48,9 %** du signal atteignable récupéré par CellGemma contre **32,7 %** pour la réponse moyenne, selon Pearson Δ. [Rapport technique, section 4 et table A.9](https://storage.googleapis.com/deepmind-media/gemma/cellgemma-report.pdf#page=6) | Accord entre les changements d'expression prédits et observés, rapporté au signal atteignable dans le benchmark. | Ces pourcentages utilisent l'échelle normalisée des auteurs. Les configurations internes ne satisfont pas le critère de jeu externe de Q4. |
+| Open Targets | La plateforme calcule un score d'association et expose ses contributions par source. [Documentation des preuves](https://platform-docs.opentargets.org/evidence) | Hiérarchisation des associations cible–maladie selon les preuves agrégées. | Le score ne mesure ni la classification d'un allèle ni la contribution de notre annotation AlphaMissense. |
+
+Les chiffres sont issus de leurs évaluations respectives. Ils sont conservés
+comme points de comparaison. Les seules mesures produites localement sont
+les essais et les contrôles décrits dans le [point de sprint](plans/POINT-SPRINT.md).
+CellGemma figure ici pour la question Q4. AlphaGenome 2 est traité dans la
+revue de faisabilité, son évaluation publiée portant sur des effets
+régulateurs hors des essais retenus. GenoSiS est écarté de ce tableau car ses
+mesures portent sur la comparaison de cohortes biobanques, hors périmètre du sprint.
+
 ## Prochaine étape proposée
 
 Vérifier la jointure **Ensembl VEP + AlphaMissense → Open Targets** à partir d'un
@@ -223,15 +241,16 @@ score AlphaMissense au classement des pistes reste à évaluer.
 (26.09) ainsi que les identifiants et scores des sources composant chacune
 des trois associations affichées. Les trois lignes comportent respectivement
 10, 7 et 6 sources. Le rejeu de la requête a produit la même empreinte.
-Le contrôle échoue si une association affichée n'a aucune source.
+Le contrôle renvoie `{"statut": "données insuffisantes"}` si une association
+affichée n'a aucune source. Ce statut est une réponse JSON normale.
 Ces scores documentent des associations agrégées cible–maladie.
 Une preuve rattachée à l'allèle HbS se vérifie séparément, comme pour ClinVar.
 
-Les fichiers Open Targets de `data/` conservent les réponses des essais
-séparés. La réponse initiale HBB et les variantes `-automatique` et
-`-synthetique` ont le même SHA-256. La réponse avec scores par source
-et son fichier `-rejeu` partagent une seconde empreinte. Les empreintes
-égales confirment la reproduction octet pour octet lors de ces essais.
+Les réponses HBB initiale, automatique et synthétique ont donné le même
+SHA-256. Les rejeux des requêtes avec scores par source pour HBB et PAH ont
+aussi retrouvé les empreintes des réponses initiales. Une copie par contenu
+est conservée dans `data/`. Les empreintes dans le registre documentent
+la reproduction octet pour octet lors de ces essais.
 
 Pour rejouer ce parcours sur un poste disposant de PowerShell :
 
@@ -239,7 +258,7 @@ Pour rejouer ce parcours sur un poste disposant de PowerShell :
 $vepQuery = python -m src.check_annotation_demo --vep-query
 Invoke-WebRequest -Method Post -Uri 'https://rest.ensembl.org/vep/human/region?AlphaMissense=1' -ContentType 'application/json' -Headers @{Accept='application/json'} -Body ($vepQuery -join "`n") -OutFile data/ensembl116-hbs-synthetique.json
 $targetQuery = python -m src.check_annotation_demo --synthetic --target-query
-Invoke-WebRequest -Method Post -Uri 'https://api.platform.opentargets.org/api/v4/graphql' -ContentType 'application/json' -Body ($targetQuery -join "`n") -OutFile data/opentargets2609-hbb-synthetique.json
+Invoke-WebRequest -Method Post -Uri 'https://api.platform.opentargets.org/api/v4/graphql' -ContentType 'application/json' -Body ($targetQuery -join "`n") -OutFile data/opentargets2609-hbb.json
 python -m src.check_annotation_demo --synthetic
 ```
 

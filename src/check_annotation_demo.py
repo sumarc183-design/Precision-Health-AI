@@ -35,13 +35,24 @@ PAH_CLINVAR_SOURCE = (
     "a187393397c39801201711907dfad36744645bebe274712b22eb0253aa0f22ab",
 )
 HBS_VCF_FIELDS = ("11", "5227002", ".", "T", "A", ".", "PASS", ".")
+SYNTHETIC_LAB_FILE = "annotation_synthetique_hbs_bio.json"
 SYNTHETIC_VCF_HEADER = (
     "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tSYNTHETIQUE"
 )
+BENIGN_CLASSES = {"benign", "likely benign", "benign/likely benign"}
+PATHOGENIC_CLASSES = {"pathogenic", "likely pathogenic", "pathogenic/likely pathogenic"}
+
+
+class InsufficientData(ValueError):
+    """Une preuve ou une entrée requise manque."""
+
+
+def normalize_classification(label: str) -> str:
+    return label.strip().casefold().replace("_", " ")
 
 
 def write_synthetic_vep_query() -> dict:
-    """Crée un VCF fictif et prépare une requête sans colonnes d'échantillon."""
+    """Crée les entrées fictives et prépare la requête VEP sans échantillon."""
     header = [
         "##fileformat=VCFv4.2",
         "##reference=GRCh38",
@@ -55,6 +66,17 @@ def write_synthetic_vep_query() -> dict:
         (DATA_DIR / f"annotation_synthetique_hbs{suffix}.vcf").write_text(
             "\n".join([*header, record]) + "\n", encoding="utf-8", newline="\n"
         )
+    lab = {
+        "echantillon": "SYNTHETIQUE",
+        "synthetique": True,
+        "observation": "fraction HbS",
+        "valeur": 40.0,
+        "unite": "%",
+        "version": "1",
+    }
+    (DATA_DIR / SYNTHETIC_LAB_FILE).write_text(
+        json.dumps(lab, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
+    )
     return {"variants": [" ".join(HBS_VCF_FIELDS)]}
 
 
@@ -68,6 +90,27 @@ def has_synthetic_hbs_call(vcf: Path) -> bool:
         and SYNTHETIC_VCF_HEADER in lines
         and records == [(*HBS_VCF_FIELDS, "GT", "0/1")]
     )
+
+
+def load_synthetic_lab(sample_id: str) -> dict | None:
+    try:
+        lab = json.loads((DATA_DIR / SYNTHETIC_LAB_FILE).read_bytes())
+    except (FileNotFoundError, UnicodeDecodeError, json.JSONDecodeError):
+        return None
+    if not isinstance(lab, dict):
+        return None
+    value = lab.get("valeur")
+    if (
+        lab.get("echantillon") != sample_id
+        or lab.get("synthetique") is not True
+        or lab.get("observation") != "fraction HbS"
+        or lab.get("unite") != "%"
+        or lab.get("version") != "1"
+        or type(value) not in (int, float)
+        or not 0 <= value <= 100
+    ):
+        return None
+    return lab
 
 
 def load_verified_response(filename: str, expected_hash: str) -> object:
@@ -117,19 +160,17 @@ def compare_variant_evidence(
     prediction = matches[0]
     if "am_pathogenicity" not in prediction or not prediction.get("am_class"):
         return insufficient
-    benign = {"benign", "likely benign", "benign/likely benign"}
-    pathogenic = {"pathogenic", "likely pathogenic", "pathogenic/likely pathogenic"}
-    predicted_class = prediction["am_class"].strip().casefold().replace("_", " ")
-    clinical_class = classification.strip().casefold().replace("_", " ")
+    predicted_class = normalize_classification(prediction["am_class"])
+    clinical_class = normalize_classification(classification)
     discordance = (
-        predicted_class in benign and clinical_class in pathogenic
+        predicted_class in BENIGN_CLASSES and clinical_class in PATHOGENIC_CLASSES
     ) or (
-        predicted_class in pathogenic and clinical_class in benign
+        predicted_class in PATHOGENIC_CLASSES and clinical_class in BENIGN_CLASSES
     )
     concordance = (
-        predicted_class in benign and clinical_class in benign
+        predicted_class in BENIGN_CLASSES and clinical_class in BENIGN_CLASSES
     ) or (
-        predicted_class in pathogenic and clinical_class in pathogenic
+        predicted_class in PATHOGENIC_CLASSES and clinical_class in PATHOGENIC_CLASSES
     )
     status = "preuves à examiner"
     if discordance:
@@ -157,19 +198,19 @@ def document_associations(platform: dict) -> dict:
     data = platform.get("data") or {}
     version = (data.get("meta") or {}).get("dataVersion") or {}
     if not version.get("year") or not version.get("month"):
-        raise ValueError("données insuffisantes : version Open Targets manquante.")
+        raise InsufficientData("version Open Targets manquante.")
 
     associations = (data.get("target") or {}).get("associatedDiseases") or {}
     rows = associations.get("rows")
     if not rows:
-        raise ValueError("données insuffisantes : aucune association à documenter.")
+        raise InsufficientData("aucune association à documenter.")
     for row in rows:
         disease = row.get("disease") or {}
         if not disease.get("id") or not disease.get("name") or row.get("score") is None:
-            raise ValueError("données insuffisantes : association Open Targets incomplète.")
+            raise InsufficientData("association Open Targets incomplète.")
         sources = row.get("datasourceScores") or []
         if not sources or any(not item.get("id") or item.get("score") is None for item in sources):
-            raise ValueError("données insuffisantes : sources Open Targets incomplètes.")
+            raise InsufficientData("sources Open Targets incomplètes.")
 
     return {"version_opentargets": version, "associations_documentees": rows}
 
@@ -183,7 +224,7 @@ def build_hbs_hypothesis(variant: dict, associations: dict) -> dict:
     )
     if (
         variant.get("spdi") != HBS.spdi
-        or clinvar.get("classification") != "Pathogenic"
+        or normalize_classification(clinvar.get("classification") or "") not in PATHOGENIC_CLASSES
         or not clinvar.get("statut_de_revue")
         or association is None
     ):
@@ -224,7 +265,10 @@ def main(argv: list[str] | None = None) -> None:
     cases.add_argument("--synthetic", action="store_true")
     cases.add_argument("--pah", action="store_true")
     parser.add_argument("--source-scores", action="store_true")
+    parser.add_argument("--include-synthetic-lab", action="store_true")
     args = parser.parse_args(argv)
+    if args.include_synthetic_lab and not args.hypothesis:
+        parser.error("--include-synthetic-lab exige --hypothesis")
     source_scores = args.source_scores or args.pah or bool(args.hypothesis)
     try:
         if args.vep_query:
@@ -236,8 +280,12 @@ def main(argv: list[str] | None = None) -> None:
             suffix = "_incomplet" if args.hypothesis == "incomplet" else ""
             vcf = DATA_DIR / f"annotation_synthetique_hbs{suffix}.vcf"
             if not has_synthetic_hbs_call(vcf):
-                print(json.dumps({"statut": "données insuffisantes"}, ensure_ascii=False))
-                return
+                raise InsufficientData("génotype synthétique HbS manquant ou non reconnu.")
+            lab = None
+            if args.include_synthetic_lab:
+                lab = load_synthetic_lab(SYNTHETIC_VCF_HEADER.split("\t")[-1])
+                if lab is None:
+                    raise InsufficientData("observation biologique synthétique manquante ou non appariée.")
         if args.pah_evidence or args.pah:
             vep = load_verified_response(
                 "ensembl116-rs5030858.json",
@@ -292,13 +340,17 @@ def main(argv: list[str] | None = None) -> None:
             )
         else:
             platform = load_verified_response(
-                "opentargets2609-hbb-synthetique.json" if args.synthetic else "opentargets2609-hbb.json",
+                "opentargets2609-hbb.json",
                 "306f8d30fd1705d5413b10a1b70b49589a9bdf06c86c0406ed5d500395a8332e",
             )
-        target = platform["data"]["target"]
+        target = (platform.get("data") or {}).get("target") or {}
+        if not target.get("id") or not target.get("approvedSymbol"):
+            raise InsufficientData("cible Open Targets incomplète.")
         if gene_id != target["id"]:
             raise ValueError("Les annotations et la cible ne partagent pas un gène unique.")
-        associations = target["associatedDiseases"]
+        associations = target.get("associatedDiseases") or {}
+        if associations.get("count") is None or associations.get("rows") is None:
+            raise InsufficientData("liste des associations Open Targets incomplète.")
         allele = PAH if args.pah else HBS
         clinvar_source = PAH_CLINVAR_SOURCE if args.pah else HBS_CLINVAR_SOURCE
         try:
@@ -308,11 +360,14 @@ def main(argv: list[str] | None = None) -> None:
         variant_evidence = compare_variant_evidence(vep, clinvar, allele)
         association_evidence = document_associations(platform) if source_scores else {}
         if args.hypothesis:
-            print(json.dumps(
-                build_hbs_hypothesis(variant_evidence, association_evidence),
-                ensure_ascii=False,
-            ))
+            hypothesis = build_hbs_hypothesis(variant_evidence, association_evidence)
+            if lab is not None and hypothesis["statut"] == "piste de recherche":
+                hypothesis["contexte_biologique_synthetique"] = lab
+            print(json.dumps(hypothesis, ensure_ascii=False))
             return
+    except (InsufficientData, FileNotFoundError):
+        print(json.dumps({"statut": "données insuffisantes"}, ensure_ascii=False))
+        return
     except (OSError, KeyError, TypeError, ValueError) as error:
         raise SystemExit(f"Jointure non vérifiée : {error}") from error
 

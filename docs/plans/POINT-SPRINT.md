@@ -6,9 +6,9 @@
 | --- | --- | --- |
 | Q1 — Compatibilité | **Seuil atteint sur un cas synthétique.** Un VCF fictif a alimenté Ensembl VEP + AlphaMissense, puis l'identifiant HBB a alimenté Open Targets sans ressaisie. La jointure a aussi été rejouée sur PAH. | Deux gènes et un parcours synthétique vérifiés. La compatibilité des autres outils reste à établir. |
 | Q2 — Données minimales | **Documentées pour les contrôles exécutés.** Retrait champ par champ sur HbS pour le moteur 1 et sur les réponses HBB/PAH pour le moteur 2. Les données indispensables manquantes déclenchent l'abstention. | Les contrôles portent sur deux exemples et ce format de sortie. Ils restent à étendre à une chaîne générale. |
-| Q3 — Intégration de données | **Partielle.** PharmCAT a distingué le cas référence, le cas non-référence et le cas sans appel. Le diplotype CYP3A5 `*1/*3` est resté stable avec un million de lignes de charge hors panneau. | Ces lignes servent à exercer la lecture du fichier. La validation sur un génome complet et le croisement avec des analyses biologiques restent ouverts. |
+| Q3 — Intégration de données | **Partielle.** Le diplotype CYP3A5 `*1/*3` est resté stable avec un million de lignes de charge hors panneau. Sur HbS, une observation biologique fictive a pu être jointe au même échantillon synthétique. Un identifiant différent déclenche l'abstention. | Les lignes de charge exercent la lecture du fichier. Le rapprochement biologique vérifie le contrat d'entrée et la provenance pour un seul champ. Le génome complet et l'interprétation conjointe restent ouverts. |
 | Q4 — Prédiction expérimentale | **Non mesurable à ce stade.** La révision CellGemma est fixée. Les études recoupant l'entraînement sont exclues et la recherche postérieure à la publication n'a pas retenu de jeu compatible avec le protocole. | Aucun jeu de test admis ni calcul effectué. L'indépendance du jeu, les répétitions et le protocole doivent être établis avant le passage unique. |
-| Q5 — Comparaisons et limites | AlphaMissense est discordant avec ClinVar sur HbS et concordant en catégorie sur PAH. La référence « gène seul » produit la même requête Open Targets que le parcours enrichi. | Ces exemples vérifient les contrôles de sources. Ils ne mesurent ni un taux d'erreur ni un gain de classement attribuable au score. |
+| Q5 — Comparaisons et limites | Le [tableau des benchmarks publiés](../REVUE-TECHNOLOGIES.md#q5--benchmarks-publiés-et-portée) indique ce qui a été mesuré par les sources. Localement, AlphaMissense est discordant avec ClinVar sur HbS et concordant en catégorie sur PAH. La référence « gène seul » produit la même requête Open Targets que le parcours enrichi. | Ces exemples vérifient les contrôles de sources. Ils ne mesurent ni un taux d'erreur ni un gain de classement attribuable au score. |
 | Q6 — Ressources | Le matcher traite un million de lignes supplémentaires en 39,52 s sur le poste, avec un pic résident observé de 1 392,9 Mio. | Un seul lancement par taille pour cet essai. Les besoins de simulation et le coût distant restent indéterminés. |
 | Q7 — Prototype | **Deux cas de développement vérifiés et mesurés.** Le VCF synthétique HbS complet produit une piste de recherche avec la classification et le statut de revue ClinVar, la discordance AlphaMissense et le contexte Open Targets versionné. Le même point d'entrée renvoie « données insuffisantes » si le génotype manque. | Le parcours se limite à HbS et à des réponses archivées. Le verdict de fin de sprint reste à établir. |
 
@@ -27,6 +27,13 @@ Le niveau de preuve est le statut de revue déclaré dans ClinVar
 (`VCV000015333.185`), avec plusieurs soumissions sans conflit. Le score
 Open Targets décrit l'association gène–maladie et reste distinct de la
 preuve sur l'allèle.
+
+Pour vérifier le rapprochement avec une observation biologique fictive,
+lancer `python -m src.check_annotation_demo --hypothesis complet --include-synthetic-lab`.
+Le générateur `--vep-query` crée aussi le fichier JSON de l'observation. Le
+parcours vérifie l'identifiant de l'échantillon et l'unité, puis restitue
+l'observation dans un champ distinct. Le niveau de preuve reste identique
+à celui du parcours génomique seul.
 
 Trois exécutions locales par cas, démarrage Python inclus. Les valeurs sont
 les plages observées. La mémoire résidente a été échantillonnée toutes les

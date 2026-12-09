@@ -2,7 +2,7 @@ import io
 import json
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
@@ -10,6 +10,25 @@ from src import check_annotation_demo
 
 
 class AnnotationDemoTests(unittest.TestCase):
+    def test_synthetic_lab_with_wrong_sample_abstains_before_loading_references(self):
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.object(check_annotation_demo, "load_verified_response") as load,
+            redirect_stdout(io.StringIO()) as stdout,
+        ):
+            data_dir = Path(directory)
+            with patch.object(check_annotation_demo, "DATA_DIR", data_dir):
+                check_annotation_demo.write_synthetic_vep_query()
+                lab = check_annotation_demo.load_synthetic_lab("SYNTHETIQUE")
+                self.assertEqual(lab["observation"], "fraction HbS")
+                lab["echantillon"] = "AUTRE_SYNTHETIQUE"
+                (data_dir / check_annotation_demo.SYNTHETIC_LAB_FILE).write_text(
+                    json.dumps(lab), encoding="utf-8"
+                )
+                check_annotation_demo.main(["--hypothesis", "complet", "--include-synthetic-lab"])
+        load.assert_not_called()
+        self.assertEqual(json.loads(stdout.getvalue()), {"statut": "données insuffisantes"})
+
     def test_association_provenance_requires_release_and_source_identifiers(self):
         release = {"year": "26", "month": "09"}
         source = {"id": "source_demo", "score": 0}
@@ -30,7 +49,7 @@ class AnnotationDemoTests(unittest.TestCase):
             with self.subTest(field=field):
                 original = mapping.pop(field)
                 try:
-                    with self.assertRaisesRegex(ValueError, "données insuffisantes"):
+                    with self.assertRaises(check_annotation_demo.InsufficientData):
                         check_annotation_demo.document_associations(platform)
                 finally:
                     mapping[field] = original
@@ -108,12 +127,14 @@ class AnnotationDemoTests(unittest.TestCase):
                 if not with_sources:
                     row.pop("datasourceScores")
                 stdout = io.StringIO()
+                stderr = io.StringIO()
                 with (
                     patch.object(
                         check_annotation_demo, "load_verified_response",
                         side_effect=(vep, platform, None),
                     ),
                     redirect_stdout(stdout),
+                    redirect_stderr(stderr),
                 ):
                     if with_sources:
                         check_annotation_demo.main(["--source-scores"])
@@ -121,8 +142,12 @@ class AnnotationDemoTests(unittest.TestCase):
                         self.assertEqual(output["version_opentargets"], version)
                         self.assertEqual(output["associations_documentees"], [row])
                     else:
-                        with self.assertRaisesRegex(SystemExit, "sources Open Targets incomplètes"):
-                            check_annotation_demo.main(["--source-scores"])
+                        check_annotation_demo.main(["--source-scores"])
+                        self.assertEqual(
+                            json.loads(stdout.getvalue()),
+                            {"statut": "données insuffisantes"},
+                        )
+                        self.assertEqual(stderr.getvalue(), "")
 
     def test_synthetic_vep_query_omits_sample_name_and_genotype(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -174,6 +199,12 @@ class AnnotationDemoTests(unittest.TestCase):
         self.assertEqual(result["statut"], "piste de recherche")
         self.assertEqual(result["niveau_de_preuve"]["version"], "VCV000015333.185")
         self.assertEqual(result["comparaison_des_sources"], "discordance")
+        for label in ("Likely pathogenic", "Pathogenic/Likely pathogenic"):
+            with self.subTest(classification=label):
+                variant["clinvar"]["classification"] = label
+                result = check_annotation_demo.build_hbs_hypothesis(variant, associations)
+                self.assertEqual(result["statut"], "piste de recherche")
+                self.assertEqual(result["niveau_de_preuve"]["classification"], label)
         variant["clinvar"].pop("statut_de_revue")
         self.assertEqual(
             check_annotation_demo.build_hbs_hypothesis(variant, associations),
