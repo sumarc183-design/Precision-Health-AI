@@ -270,27 +270,50 @@ entre les classes bénignes et pathogènes, y compris les classes probables.
 Une classification incertaine reste à examiner. En l'absence de preuve
 pour le même allèle, le contrôle renvoie « données insuffisantes ».
 
-**Q2 (champs minimaux, cas HbS).** Sur les réponses archivées, le retrait
-d'un champ à la fois donne les résultats suivants pour le contrôle HbS.
+## Q2 — Champs minimaux par moteur
 
-| Réponse | Champs dont l'absence entraîne « données insuffisantes » |
-| --- | --- |
-| Ensembl VEP, variant | Assemblage, chromosome, début, fin et allèle de référence. |
-| Ensembl VEP, annotation | Identifiant du transcrit, allèle alternatif, substitution, position de la protéine et annotation AlphaMissense. |
-| ClinVar | Identifiant SPDI, classification germinale et accession versionnée. |
+### Moteur 1 — Comprendre
 
-Le retrait du rsID conserve le résultat puisque la comparaison repose sur
-l'allèle normalisé. L'absence de version ClinVar déclenchait une erreur lors
-du premier essai. Après correction, elle déclenche l'abstention et fait
-l'objet d'un test. Ce relevé porte sur le contrôle HbS. Les champs nécessaires
-à une chaîne générale variant–gène–piste restent à établir.
+Les retraits ont été effectués sur les réponses archivées de HbS. Chaque
+champ d’une ligne est requis individuellement, sauf indication contraire.
 
-**Q2 (moteur 2).** Le retrait d'un champ à la fois sur les réponses HBB et
-PAH a donné le même résultat. Il faut l'année et le mois de la version
-Open Targets, au moins une association avec identifiant, nom et score, et
-au moins une source avec identifiant et score pour chaque association
-affichée. L'absence de l'un de ces champs renvoie « données insuffisantes ».
-L'itération de version est facultative.
+| Champ | Source | Effet de l’absence | Abstention |
+| --- | --- | --- | --- |
+| Assemblage, chromosome, début, fin, allèle de référence | Ensembl VEP | Le locus de l’allèle ne peut plus être confirmé. | Oui |
+| Identifiant du transcrit, allèle alternatif, substitution, position protéique | Ensembl VEP | La conséquence correspondant au même allèle ne peut plus être confirmée. | Oui |
+| Annotation AlphaMissense, catégorie et score | Ensembl VEP + AlphaMissense | La prédiction ne peut plus être comparée et restituée. | Oui |
+| SPDI canonique | ClinVar | La preuve ne peut plus être rattachée au même allèle. | Oui |
+| Classification germinale, accession versionnée | ClinVar | La classification ou sa version ne peut plus être restituée. | Oui |
+| Statut de revue | ClinVar | La piste Q7 ne peut plus fournir le niveau de preuve. | Oui à la sortie Q7 |
+| rsID | Ensembl VEP, réponse par région HbS | La comparaison reste disponible grâce à l’allèle normalisé. | Non pour ce contrôle |
+
+L’absence de version ClinVar déclenchait une erreur lors du premier essai.
+Après correction, elle déclenche l’abstention et fait l’objet d’un test.
+Les champs requis pour une chaîne variant–gène–piste générale restent à établir.
+
+### Moteur 2 — Sélectionner
+
+Les retraits sur les réponses HBB et PAH ont donné le même résultat.
+
+| Champ | Source | Effet de l’absence | Abstention |
+| --- | --- | --- | --- |
+| Année et mois de version | Open Targets | La version du contexte gène–maladie ne peut plus être établie. | Oui |
+| Au moins une association | Open Targets | Aucun contexte gène–maladie ne peut être restitué. | Oui |
+| Identifiant, nom et score de l’association | Open Targets | L’association est incomplète. | Oui |
+| Au moins une source par association, avec identifiant et score | Open Targets | La provenance de l’association est incomplète. | Oui |
+| Itération de version | Open Targets | L’année et le mois suffisent au contrôle de version. | Non |
+
+### Moteur 3 — Simuler
+
+| Champ | Source | Effet de l’absence | Abstention |
+| --- | --- | --- | --- |
+| Non établi | CellGemma | Non établi | Non établi |
+
+### Moteur 4 — Optimiser
+
+| Champ | Source | Effet de l’absence | Abstention |
+| --- | --- | --- | --- |
+| Non établi | PharmCAT et modèles PK/PD/PBPK | Non établi pour le moteur complet | Non établi |
 
 ## Références
 
