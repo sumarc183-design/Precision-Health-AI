@@ -195,3 +195,19 @@ inclut des cellules issues de patients et est exclue. Les deux notices de
 l’autre étude ne documentent pas, au niveau des métadonnées consultées,
 de contraste admissible sur lignées avec des répétitions indépendantes.
 Q4 reste non mesurable. Aucun fichier de mesures n’a été téléchargé.
+
+### Vérification d’un atlas A549 hors de la fenêtre de décembre — 9 décembre 2026
+
+[GSE345058](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE345058)
+(PRJNA1483600, public le 26 août 2026) déclare quatre lots biologiques
+traités à des moments distincts et des témoins non ciblants sur la lignée
+A549. Les 32 entrées correspondent aux voies de séquençage de ces quatre
+lots. Le lot est l’unité indépendante à vérifier pour le découpage.
+
+Le [dépôt Zenodo v2](https://zenodo.org/records/21970895) est sous CC BY 4.0
+et couvre des tables préparées pour reproduire les figures. Les droits de
+réutilisation des matrices de comptage GEO restent à établir séparément.
+La publication avant la révision CellGemma et l’absence de preuve
+d’indépendance vis-à-vis des corpus d’entraînement empêchent l’admission.
+Les matrices et leurs empreintes restent à vérifier si ces points sont
+résolus. Aucun fichier de mesures n’a été téléchargé.
