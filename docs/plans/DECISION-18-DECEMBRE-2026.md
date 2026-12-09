@@ -1,0 +1,35 @@
+# Décision du 18 décembre 2026
+
+**Verdict** ____________________________________
+
+Precision Health AI est une collaboration autour d’une plateforme de médecine
+de précision. Le sprint évalue la faisabilité du rapprochement des données
+génomiques et biologiques avec des preuves versionnées.
+
+| Question | Résultat et limite |
+| --- | --- |
+| Q1 — Compatibilité | Le VCF synthétique HbS alimente VEP, puis l’identifiant HBB alimente Open Targets sans ressaisie. Ce parcours atteint le seuil du sprint. |
+| Q2 — Données minimales | Les retraits champ par champ documentent les entrées requises pour HbS et pour le contexte HBB/PAH. La couverture se limite aux formats et cas vérifiés. |
+| Q3 — Intégration | CYP3A5 conserve son appel avec un million de lignes hors panneau. CYP2C19 reste sans appel dans les cas partiel, intermédiaire et en phase opposée. Une observation biologique fictive a été rattachée à l’échantillon HbS. |
+| Q4 — Prédiction expérimentale | Aucun jeu admissible et aucun calcul à la date du 9 décembre. Le criblage GEO a examiné 38 titres. Les sous-séries PC9 n’ont pas établi de contraste traitement–témoin apparié et répété. Le criblage s’arrête le 11 décembre au soir. |
+| Q5 — Références | AlphaMissense et ClinVar divergent pour HbS et concordent en catégorie pour PAH. La référence « gène seul » produit la même requête Open Targets. Le gain de classement reste à mesurer. |
+| Q6 — Ressources | PharmCAT traite un million de lignes supplémentaires en 39,52 s et atteint un pic de 1 392,9 Mio. CellGemma se charge sur CPU en 23,39 s avec un pic de 14,81 Gio. Les ressources d’inférence et le coût distant restent à établir. |
+| Q7 — Prototype | HbS passe de bout en bout avec sources, versions et statut de revue. PAH utilise une réponse VEP par rsID. Les deux génotypes manquants produisent le JSON « données insuffisantes » et le code 0. |
+
+Tahoe-100M et LINCS L1000 sont exclus du test puisqu’ils ont servi au réglage fin
+de CellGemma. Exomiser est écarté de l’intégration à ce stade en raison des
+conditions de sa licence AGPL-3.0. GenoSiS est écarté faute de licence déclarée.
+
+La [règle du sprint](SPRINT-10J.md#q4--quelle-est-la-capacité-réelle-de-prédiction)
+prévoit un go si les moteurs 1 et 2 passent et que la borne basse de l’intervalle
+de confiance à 95 % de l’écart à la référence est positive sur un jeu admissible.
+Elle prévoit un pivot si les deux moteurs passent et que Q4 est non mesurable
+ou sous le seuil, et un stop si les deux moteurs échouent aux critères.
+
+En cas de pivot, le périmètre proposé jusqu’au 31 janvier 2027 couvre les
+moteurs 1 et 2, l’alignement du parcours PAH sur les coordonnées du VCF et
+les règles d’abstention. Les essais synthétiques existants tournent localement.
+La charge de travail pour élargir la couverture reste à chiffrer.
+
+[Point de sprint](POINT-SPRINT.md) · [Audit CellGemma](../CONTAMINATION.md) ·
+[Revue des technologies](../REVUE-TECHNOLOGIES.md)
