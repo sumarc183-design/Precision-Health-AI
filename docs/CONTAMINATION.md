@@ -283,3 +283,12 @@ métadonnées publiques ont été consultées.
 La requête `single-cell perturbation` a ensuite été paginée. Elle renvoie
 37 notices distinctes dans la fenêtre, dont sept en deuxième page. Leurs
 titres n’ont révélé aucune série de mesures répondant aux critères du test.
+
+Le relevé des versions confirme que le dépôt Figshare 32743536 était déjà
+public le 19 juin 2026. La version 4 de décembre liste trois fichiers
+complémentaires et aucune matrice d’expression par cellule. La notice 35217133
+liste un seul classeur de tables supplémentaires, sans accession source dans
+ses références. La publication en décembre de ces compléments n’établit
+pas l’indépendance des mesures. Aucun fichier n’a été téléchargé.
+[Figshare 32743536 v1](https://api.figshare.com/v2/articles/32743536/versions/1) ·
+[Figshare 35217133 v1](https://doi.org/10.6084/m9.figshare.35217133.v1)
