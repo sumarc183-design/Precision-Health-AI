@@ -90,7 +90,35 @@ Le 9 décembre, le modèle s’est chargé en **23,39 s** avec PyTorch
 Le pic de mémoire résidente Windows du processus était de **15 163,5 Mio**
 (14,81 Gio), imports compris. Le chronomètre du chargement exclut le
 téléchargement, les empreintes et les imports. Le chargement n’a signalé
-aucun poids manquant ni incompatible. L’inférence reste à mesurer.
+aucun poids manquant ni incompatible.
+
+## Protocole de mesure de l’inférence CellGemma pour Q6
+
+Protocole fixé le 9 décembre 2026, avant tout appel au modèle, pour l’essai
+d’inférence autorisé le même jour. L’essai reste local, sur CPU, en bfloat16,
+hors réseau, avec les poids de la révision enregistrée dont les trois SHA-256
+ont été vérifiés.
+
+**Ce que la mesure établit** : le coût en temps et en mémoire d’une inférence
+sur ce poste. Trois grandeurs sont relevées, la durée du passage avant sur la
+séquence d’entrée, la durée moyenne d’un jeton généré ensuite, et le pic de
+mémoire résidente du processus. La mesure principale est la durée du passage
+avant.
+
+**Ce que la mesure n’établit pas** : aucune capacité prédictive. Le snapshot
+vérifié ne contient pas de tokenizer. Les identifiants de jetons sont donc
+tirés au hasard avec la graine 42, dans l’intervalle autorisé par le
+vocabulaire du modèle. Le coût d’un passage avant dépend de la longueur de la
+séquence et non du contenu, ce qui rend la mesure de ressources valable, mais
+la sortie du modèle n’a aucun sens biologique et ne sera pas interprétée.
+Aucune donnée d’évaluation n’est utilisée, donc l’essai n’entame pas le
+passage unique prévu pour Q4.
+
+**Exécution** : `python -m src.measure_cellgemma --snapshot <chemin>` avec
+`--prompt-tokens 64` puis `--prompt-tokens 256`, et quatre jetons générés dans
+les deux cas. Le circuit du poste n’offre que l’AVX2, sans bfloat16 natif, donc
+les durées relevées valent pour ce matériel et ne constituent pas une borne
+optimiste. Le script est commité ; les poids restent hors du dépôt.
 
 ## Comparaisons à conserver dans la note de décision
 
