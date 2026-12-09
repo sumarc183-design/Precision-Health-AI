@@ -226,3 +226,22 @@ métadonnées d’accession, mais un relevé de son état courant ne suffit pas
 pour reconstituer la sélection utilisée par CellGemma. Le recoupement des
 deux candidates reste indéterminé et leur statut ne change pas.
 [Documentation scBaseCount](https://github.com/ArcInstitute/arc-virtual-cell-atlas/blob/main/scBaseCount/README.md)
+
+### Criblage ArrayExpress hors GEO — 9 décembre 2026
+
+L’API de la collection ArrayExpress a été interrogée par date de publication,
+du 2 au 9 décembre inclus, sans filtre de mots-clés
+(`/biostudies/api/v1/ArrayExpress/search?release_date=AAAA-MM-JJ`).
+Elle a fourni 24 notices, réparties par jour en 6, 2, 3, 1, 0, 3, 6 et 3
+résultats. Les titres ont été examinés et les métadonnées des deux études
+de réponse transcriptionnelle les plus proches ont été contrôlées.
+[Collection ArrayExpress](https://www.ebi.ac.uk/biostudies/arrayexpress)
+
+- E-MTAB-15424 déclare du RNA-seq en masse.
+  [Notice ArrayExpress](https://www.ebi.ac.uk/biostudies/ArrayExpress/studies/E-MTAB-15424)
+- E-MTAB-15088 déclare du RNA-seq à lectures longues. La notice ne
+  documente pas de mesure d’expression à l’échelle de la cellule.
+  [Notice ArrayExpress](https://www.ebi.ac.uk/biostudies/ArrayExpress/studies/E-MTAB-15088)
+
+Aucune nouvelle piste admissible n’a été identifiée dans cette fenêtre.
+Seules les métadonnées publiques ont été consultées.
