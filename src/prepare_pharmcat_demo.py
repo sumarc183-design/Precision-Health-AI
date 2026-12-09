@@ -73,6 +73,11 @@ def main(load_rows: int = 0, *, multigene: bool = False) -> None:
                 VARIANT_LOCUS: "0/1",
                 SECOND_VARIANT_LOCUS: "0|1",
             }),
+            ("multigene_intermediaire", combined_loci, "0/0", {
+                VARIANT_LOCUS: "0/1",
+                SECOND_VARIANT_LOCUS: "0|1",
+                SECOND_LINKED_LOCUS: "0|1",
+            }),
             ("multigene", combined_loci, "0/0", phased_calls),
             ("multigene_phase_opposee", combined_loci, "0/0", {
                 **phased_calls,

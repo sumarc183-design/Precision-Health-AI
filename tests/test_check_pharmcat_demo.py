@@ -46,10 +46,13 @@ class PharmcatContrastTests(unittest.TestCase):
         }
         complete = {"results": [cyp3a5, cyp2c19]}
         partial = {"results": [cyp3a5, {**cyp2c19, "diplotypes": []}]}
+        intermediate = {"results": [cyp3a5, {**cyp2c19, "diplotypes": []}]}
 
-        check_multigene(partial, complete)
+        check_multigene(partial, intermediate, complete)
         with self.assertRaisesRegex(ValueError, "contraste partiel"):
-            check_multigene(complete, complete)
+            check_multigene(partial, complete, complete)
+        with self.assertRaisesRegex(ValueError, "contraste partiel"):
+            check_multigene(complete, intermediate, complete)
 
     def test_clinpgx_requires_matching_reference_assembly_and_alleles(self):
         location = {

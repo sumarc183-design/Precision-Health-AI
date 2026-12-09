@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import sys
 from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path
@@ -12,19 +13,27 @@ DATA_DIR = Path(__file__).resolve().parents[1] / "data"
 
 @dataclass(frozen=True)
 class ReferenceAllele:
+    case_id: str
     clinvar_id: str
     spdi: str
     chromosome: str
     transcript: str
     amino_acids: str
     protein_position: int
+    contig_length: int
+    disease_id: str
+    hypothesis: str
 
 
 HBS = ReferenceAllele(
-    "15333", "NC_000011.10:5227001:T:A", "11", "ENST00000335295", "E/V", 7
+    "hbs", "15333", "NC_000011.10:5227001:T:A", "11", "ENST00000335295", "E/V", 7,
+    135086622, "MONDO_0011382",
+    "Examiner le mécanisme reliant l'allèle HbS à la drépanocytose.",
 )
 PAH = ReferenceAllele(
-    "577", "NC_000012.12:102840492:G:A", "12", "ENST00000553106", "R/W", 408
+    "pah", "577", "NC_000012.12:102840492:G:A", "12", "ENST00000553106", "R/W", 408,
+    133275309, "MONDO_0009861",
+    "Examiner les preuves reliant le variant PAH p.Arg408Trp à la phénylcétonurie.",
 )
 HBS_CLINVAR_SOURCE = (
     "clinvar-15333.json",
@@ -34,7 +43,6 @@ PAH_CLINVAR_SOURCE = (
     "clinvar-577.json",
     "a187393397c39801201711907dfad36744645bebe274712b22eb0253aa0f22ab",
 )
-HBS_VCF_FIELDS = ("11", "5227002", ".", "T", "A", ".", "PASS", ".")
 SYNTHETIC_LAB_FILE = "annotation_synthetique_hbs_bio.json"
 SYNTHETIC_VCF_HEADER = (
     "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tSYNTHETIQUE"
@@ -51,21 +59,34 @@ def normalize_classification(label: str) -> str:
     return label.strip().casefold().replace("_", " ")
 
 
-def write_synthetic_vep_query() -> dict:
+def vcf_variant_fields(allele: ReferenceAllele) -> tuple[str, ...]:
+    _, interbase_position, reference, alternate = allele.spdi.split(":")
+    return (allele.chromosome, str(int(interbase_position) + 1), ".", reference, alternate,
+            ".", "PASS", ".")
+
+
+def write_synthetic_vep_query(allele: ReferenceAllele = HBS) -> dict:
     """Crée les entrées fictives et prépare la requête VEP sans échantillon."""
     header = [
         "##fileformat=VCFv4.2",
         "##reference=GRCh38",
-        "##contig=<ID=11,length=135086622>",
+        f"##contig=<ID={allele.chromosome},length={allele.contig_length}>",
         '##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">',
         SYNTHETIC_VCF_HEADER,
     ]
     DATA_DIR.mkdir(exist_ok=True)
+    fields = vcf_variant_fields(allele)
     for suffix, genotype in (("", "0/1"), ("_incomplet", "./.")):
-        record = "\t".join((*HBS_VCF_FIELDS, "GT", genotype))
-        (DATA_DIR / f"annotation_synthetique_hbs{suffix}.vcf").write_text(
+        record = "\t".join((*fields, "GT", genotype))
+        (DATA_DIR / f"annotation_synthetique_{allele.case_id}{suffix}.vcf").write_text(
             "\n".join([*header, record]) + "\n", encoding="utf-8", newline="\n"
         )
+    if allele == HBS:
+        write_synthetic_lab()
+    return {"variants": [" ".join(fields)]}
+
+
+def write_synthetic_lab() -> None:
     lab = {
         "echantillon": "SYNTHETIQUE",
         "synthetique": True,
@@ -77,10 +98,9 @@ def write_synthetic_vep_query() -> dict:
     (DATA_DIR / SYNTHETIC_LAB_FILE).write_text(
         json.dumps(lab, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
     )
-    return {"variants": [" ".join(HBS_VCF_FIELDS)]}
 
 
-def has_synthetic_hbs_call(vcf: Path) -> bool:
+def has_synthetic_call(vcf: Path, allele: ReferenceAllele) -> bool:
     if not vcf.is_file():
         return False
     lines = vcf.read_text(encoding="utf-8").splitlines()
@@ -88,7 +108,7 @@ def has_synthetic_hbs_call(vcf: Path) -> bool:
     return (
         "##reference=GRCh38" in lines
         and SYNTHETIC_VCF_HEADER in lines
-        and records == [(*HBS_VCF_FIELDS, "GT", "0/1")]
+        and records == [(*vcf_variant_fields(allele), "GT", "0/1")]
     )
 
 
@@ -117,14 +137,23 @@ def load_verified_response(
     filename: str, expected_hash: str, canonical_hash: str | None = None
 ) -> object:
     content = (DATA_DIR / filename).read_bytes()
-    if sha256(content).hexdigest() == expected_hash:
-        return json.loads(content)
+    observed_hash = sha256(content).hexdigest()
+    if observed_hash == expected_hash:
+        response = json.loads(content)
+        if canonical_hash is not None:
+            print(f"{filename} : empreinte brute SHA-256 vérifiée ({observed_hash}).", file=sys.stderr)
+        return response
     if canonical_hash is not None:
         response = json.loads(content)
         canonical = json.dumps(
             response, sort_keys=True, separators=(",", ":"), ensure_ascii=False
         ).encode("utf-8")
         if sha256(canonical).hexdigest() == canonical_hash:
+            print(
+                f"{filename} : empreinte normalisée SHA-256 vérifiée ({canonical_hash}), "
+                f"empreinte brute différente ({observed_hash}).",
+                file=sys.stderr,
+            )
             return response
     raise ValueError(f"Empreinte incorrecte : {filename}")
 
@@ -224,15 +253,15 @@ def document_associations(platform: dict) -> dict:
     return {"version_opentargets": version, "associations_documentees": rows}
 
 
-def build_hbs_hypothesis(variant: dict, associations: dict) -> dict:
+def build_hypothesis(variant: dict, associations: dict, allele: ReferenceAllele) -> dict:
     clinvar = variant.get("clinvar", {})
     association = next(
         (row for row in associations["associations_documentees"]
-         if row["disease"]["id"] == "MONDO_0011382"),
+         if row["disease"]["id"] == allele.disease_id),
         None,
     )
     if (
-        variant.get("spdi") != HBS.spdi
+        variant.get("spdi") != allele.spdi
         or normalize_classification(clinvar.get("classification") or "") not in PATHOGENIC_CLASSES
         or not clinvar.get("statut_de_revue")
         or association is None
@@ -241,8 +270,8 @@ def build_hbs_hypothesis(variant: dict, associations: dict) -> dict:
 
     return {
         "statut": "piste de recherche",
-        "piste": "Examiner le mécanisme reliant l'allèle HbS à la drépanocytose.",
-        "allele": HBS.spdi,
+        "piste": allele.hypothesis,
+        "allele": allele.spdi,
         "niveau_de_preuve": {
             "source": "ClinVar",
             "version": clinvar["accession"],
@@ -276,20 +305,21 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--source-scores", action="store_true")
     parser.add_argument("--include-synthetic-lab", action="store_true")
     args = parser.parse_args(argv)
+    allele = PAH if args.pah else HBS
     if args.include_synthetic_lab and not args.hypothesis:
         parser.error("--include-synthetic-lab exige --hypothesis")
+    if args.include_synthetic_lab and allele != HBS:
+        parser.error("--include-synthetic-lab utilise uniquement le cas synthétique HbS")
     source_scores = args.source_scores or args.pah or bool(args.hypothesis)
     try:
         if args.vep_query:
-            print(json.dumps(write_synthetic_vep_query()))
+            print(json.dumps(write_synthetic_vep_query(allele)))
             return
         if args.hypothesis:
-            if args.pah:
-                parser.error("--hypothesis utilise uniquement le cas synthétique HbS")
             suffix = "_incomplet" if args.hypothesis == "incomplet" else ""
-            vcf = DATA_DIR / f"annotation_synthetique_hbs{suffix}.vcf"
-            if not has_synthetic_hbs_call(vcf):
-                raise InsufficientData("génotype synthétique HbS manquant ou non reconnu.")
+            vcf = DATA_DIR / f"annotation_synthetique_{allele.case_id}{suffix}.vcf"
+            if not has_synthetic_call(vcf, allele):
+                raise InsufficientData("génotype synthétique manquant ou non reconnu.")
             lab = None
             if args.include_synthetic_lab:
                 lab = load_synthetic_lab(SYNTHETIC_VCF_HEADER.split("\t")[-1])
@@ -363,7 +393,6 @@ def main(argv: list[str] | None = None) -> None:
         associations = target.get("associatedDiseases") or {}
         if associations.get("count") is None or associations.get("rows") is None:
             raise InsufficientData("liste des associations Open Targets incomplète.")
-        allele = PAH if args.pah else HBS
         clinvar_source = PAH_CLINVAR_SOURCE if args.pah else HBS_CLINVAR_SOURCE
         try:
             clinvar = load_verified_response(*clinvar_source)
@@ -372,7 +401,7 @@ def main(argv: list[str] | None = None) -> None:
         variant_evidence = compare_variant_evidence(vep, clinvar, allele)
         association_evidence = document_associations(platform) if source_scores else {}
         if args.hypothesis:
-            hypothesis = build_hbs_hypothesis(variant_evidence, association_evidence)
+            hypothesis = build_hypothesis(variant_evidence, association_evidence, allele)
             if lab is not None and hypothesis["statut"] == "piste de recherche":
                 hypothesis["contexte_biologique_synthetique"] = lab
             print(json.dumps(hypothesis, ensure_ascii=False))

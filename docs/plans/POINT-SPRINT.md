@@ -6,11 +6,11 @@
 | --- | --- | --- |
 | Q1 — Compatibilité | **Seuil atteint sur un cas synthétique.** Un VCF fictif a alimenté Ensembl VEP + AlphaMissense, puis l'identifiant HBB a alimenté Open Targets sans ressaisie. La jointure a aussi été rejouée sur PAH. | Deux gènes et un parcours synthétique vérifiés. La compatibilité des autres outils reste à établir. |
 | Q2 — Données minimales | **Documentées pour les contrôles exécutés.** Retrait champ par champ sur HbS pour le moteur 1 et sur les réponses HBB/PAH pour le moteur 2. Les données indispensables manquantes déclenchent l'abstention. | Les contrôles portent sur deux exemples et ce format de sortie. Ils restent à étendre à une chaîne générale. |
-| Q3 — Intégration de données | **Partielle.** Le diplotype CYP3A5 `*1/*3` est resté stable avec un million de lignes hors panneau et avec l'ajout d'un second gène au VCF. CYP2C19 donne `*2/*38` avec l'haplotype complet et aucun appel avec le variant isolé. Sur HbS, une observation biologique fictive a pu être jointe au même échantillon synthétique. | Les lignes de charge exercent la lecture du fichier. Les appels concernent deux gènes, et le rapprochement biologique un champ fictif. Le génome complet et l'interprétation conjointe restent ouverts. |
+| Q3 — Intégration de données | **Partielle.** CYP3A5 `*1/*3` reste stable avec un million de lignes hors panneau et avec l'ajout d'un second gène. Pour CYP2C19, le matcher renvoie `*2/*38` quand `rs3758581:G` est en phase avec les deux autres variants. Les cas partiel et intermédiaire ont zéro position manquante et aucun appel. Sur HbS, une observation biologique fictive est rattachée au même échantillon synthétique. | Dans le cas partiel, PharmCAT ne renvoie ni diplotype, ni position manquante, ni avertissement. En aval, le code doit traiter cette sortie comme « données insuffisantes », sans inférer une cause que le matcher ne fournit pas. Les essais couvrent deux gènes et un champ biologique fictif. |
 | Q4 — Prédiction expérimentale | **Non mesurable au 9 décembre.** La révision CellGemma est fixée. Le criblage GEO élargi a examiné 38 titres, et l'examen des sous-séries PC9 n'a pas établi de contraste traitement–témoin apparié et répété. | Aucun jeu de test admis ni calcul effectué. L'indépendance du jeu, les répétitions et le protocole doivent être établis avant le passage unique. |
 | Q5 — Comparaisons et limites | Le [tableau des benchmarks publiés](../REVUE-TECHNOLOGIES.md#q5--benchmarks-publiés-et-portée) indique ce qui a été mesuré par les sources. Localement, AlphaMissense est discordant avec ClinVar sur HbS et concordant en catégorie sur PAH. La référence « gène seul » produit la même requête Open Targets que le parcours enrichi. La fiche ClinPGx confirme l'identité GRCh38 du locus de l'essai PharmCAT. | Ces exemples vérifient les contrôles de sources. Ils ne mesurent ni un taux d'erreur ni un gain de classement attribuable au score. |
 | Q6 — Ressources | Le matcher traite un million de lignes supplémentaires en 39,52 s sur le poste, avec un pic résident observé de 1 392,9 Mio. | Un seul lancement par taille pour cet essai. Les besoins de simulation et le coût distant restent indéterminés. |
-| Q7 — Prototype | **Deux cas de développement vérifiés et mesurés.** Le VCF synthétique HbS complet produit une piste de recherche avec la classification et le statut de revue ClinVar, la discordance AlphaMissense et le contexte Open Targets versionné. Le même point d'entrée renvoie « données insuffisantes » si le génotype manque. | Le parcours se limite à HbS et à des réponses archivées. Le verdict de fin de sprint reste à établir. |
+| Q7 — Prototype | **Deux gènes vérifiés.** Le point d'entrée produit une piste de recherche pour HbS et pour PAH, avec la classification et le statut de revue ClinVar ainsi qu'un contexte Open Targets versionné. Il renvoie « données insuffisantes » pour les deux génotypes manquants. | Le parcours accepte deux allèles configurés et utilise des réponses archivées. Seul HbS part des coordonnées du VCF synthétique ; pour PAH, le VCF ne sert que de contrôle d'entrée. Les mesures de temps et de mémoire portent sur HbS. Le verdict du sprint reste à établir. |
 
 ## Vérification du cas synthétique Q7
 
@@ -27,6 +27,26 @@ Le niveau de preuve est le statut de revue déclaré dans ClinVar
 (`VCV000015333.185`), avec plusieurs soumissions sans conflit. Le score
 Open Targets décrit l'association gène–maladie et reste distinct de la
 preuve sur l'allèle.
+
+Le parcours PAH réutilise le même contrôle du VCF. Les réponses déjà
+archivées sur `rs5030858` donnent une concordance de catégorie avec ClinVar
+`VCV000000577.156`, revu par un panel d'experts, et un contexte Open Targets
+`MONDO_0009861`. Le VCF incomplet provoque l'abstention avant le chargement
+des archives.
+
+Les deux cas ne couvrent pas la même longueur de chaîne. Pour HbS,
+l'annotation vient d'une requête VEP par région, construite sur les
+coordonnées du VCF synthétique. Pour PAH, elle vient d'une requête par
+identifiant `rs5030858` : le VCF sert alors de contrôle d'entrée et
+d'abstention, sans alimenter l'annotation. Aligner les deux parcours
+demanderait une requête VEP par région sur `rs5030858`, à enregistrer dans
+le [registre](../SOURCES.md) avant usage.
+
+```powershell
+python -m src.check_annotation_demo --pah --vep-query
+python -m src.check_annotation_demo --pah --hypothesis complet
+python -m src.check_annotation_demo --pah --hypothesis incomplet
+```
 
 Pour vérifier le rapprochement avec une observation biologique fictive,
 lancer `python -m src.check_annotation_demo --hypothesis complet --include-synthetic-lab`.

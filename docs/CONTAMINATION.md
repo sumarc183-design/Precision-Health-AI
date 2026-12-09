@@ -129,6 +129,9 @@ AND gse[ETYP]
 ```
 
 Le relevé des plans et titres d'échantillons a permis de préciser quatre pistes.
+Les trois sous-séries PC9 ci-dessous viennent du suivi de la candidate
+AissaBenevolenskaya2021 dans scPerturb. Elles sont distinctes du criblage GEO
+du 2 au 9 décembre.
 
 | Série | Observation sur les métadonnées | Conséquence |
 | --- | --- | --- |

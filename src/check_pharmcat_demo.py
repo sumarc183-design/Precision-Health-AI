@@ -50,13 +50,14 @@ def require_call(output: dict, gene_symbol: str, expected: str) -> None:
         raise ValueError(f"{gene_symbol} : diplotype attendu {expected}.")
 
 
-def check_multigene(partial: dict, complete: dict) -> None:
-    for output in (partial, complete):
+def check_multigene(partial: dict, intermediate: dict, complete: dict) -> None:
+    for output in (partial, intermediate, complete):
         require_call(output, TARGET_GENE, "*1/*3")
     require_call(complete, SECOND_GENE, "*2/*38")
-    partial_gene = target_result(partial, SECOND_GENE)
-    if partial_gene["diplotypes"] or partial_gene["matchData"]["missingPositions"]:
-        raise ValueError(f"{SECOND_GENE} : contraste partiel non démontré.")
+    for output in (partial, intermediate):
+        incomplete_gene = target_result(output, SECOND_GENE)
+        if incomplete_gene["diplotypes"] or incomplete_gene["matchData"]["missingPositions"]:
+            raise ValueError(f"{SECOND_GENE} : contraste partiel ou intermédiaire non démontré.")
 
 
 def check_phase(opposite: dict, unphased: dict) -> None:
@@ -97,14 +98,14 @@ def main(argv: list[str] | None = None) -> None:
         )
         check_contrast(called, missing, variant)
         if args.multigene:
-            partial, complete, opposite, unphased = (
+            partial, intermediate, complete, opposite, unphased = (
                 json.loads((DATA_DIR / f"pharmcat_synthetique_{case}.match.json").read_bytes())
                 for case in (
-                    "multigene_partiel", "multigene",
+                    "multigene_partiel", "multigene_intermediaire", "multigene",
                     "multigene_phase_opposee", "multigene_non_phase",
                 )
             )
-            check_multigene(partial, complete)
+            check_multigene(partial, intermediate, complete)
             check_phase(opposite, unphased)
         if args.clinpgx:
             response = (DATA_DIR / CLINPGX_FILENAME).read_bytes()
@@ -117,8 +118,8 @@ def main(argv: list[str] | None = None) -> None:
     if args.clinpgx:
         print("ClinPGx PA166157267 v7 : même locus rs776746 GRCh38 et mêmes allèles T>C.")
     if args.multigene:
-        print("CYP2C19 : aucun appel avec le variant isolé, *2/*38 avec l'haplotype complet.")
-        print("CYP3A5 : *1/*3 dans les deux cas.")
+        print("CYP2C19 : aucun appel dans les cas partiel et intermédiaire, *2/*38 avec rs3758581 ajouté.")
+        print("CYP3A5 : *1/*3 dans tous les cas multigènes.")
         print("CYP2C19 : aucun appel en phase opposée, *2/*38 proposé sans phase explicite.")
 
 

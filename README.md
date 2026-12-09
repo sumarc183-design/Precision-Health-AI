@@ -135,13 +135,14 @@ biologiques restent à évaluer pour Q3.
 
 ### Essai sur deux gènes
 
-L'option `--multigene` produit quatre VCF de 42 positions sur `chr7` et
+L'option `--multigene` produit cinq VCF de 42 positions sur `chr7` et
 `chr10`, avec les 7 positions CYP3A5 et les 35 positions CYP2C19 du panneau.
 
 ```powershell
 python src/prepare_pharmcat_demo.py --multigene
 Push-Location data
 java -jar pharmcat-3.4.0-all.jar -matcher -vcf pharmcat_synthetique_multigene_partiel.vcf
+java -jar pharmcat-3.4.0-all.jar -matcher -vcf pharmcat_synthetique_multigene_intermediaire.vcf
 java -jar pharmcat-3.4.0-all.jar -matcher -vcf pharmcat_synthetique_multigene.vcf
 java -jar pharmcat-3.4.0-all.jar -matcher -vcf pharmcat_synthetique_multigene_phase_opposee.vcf
 java -jar pharmcat-3.4.0-all.jar -matcher -vcf pharmcat_synthetique_multigene_non_phase.vcf
@@ -149,19 +150,27 @@ Pop-Location
 python -m src.check_pharmcat_demo --multigene
 ```
 
-Le 9 décembre 2026, le matcher a renvoyé **CYP3A5 `*1/*3`** dans les deux
-cas. CYP2C19 est resté sans appel avec `rs4244285` seul, puis avec
-`rs12769205` ajouté, malgré la couverture complète des positions. Avec
-`rs3758581` ajouté sur le même haplotype, il a renvoyé **CYP2C19
-`*2/*38`**, sans position manquante. Les définitions incluses dans
-PharmCAT 3.4.0 désignent `*38` comme allèle de référence CYP2C19 pour ce
-panneau.
+Le 9 décembre 2026, CYP2C19 est resté sans appel avec `rs4244285` seul,
+puis avec `rs12769205` ajouté. Avec `G` à `rs3758581` sur la même copie
+que ces deux variants, le matcher a renvoyé **`*2/*38`**. Dans les
+définitions embarquées par PharmCAT 3.4.0, `rs3758581` est une position
+de fond. À cette position, `*2` porte `G` et `*38` porte `A`, la base
+de référence du panneau.
+
+Dans le cas partiel, le JSON CYP2C19 a des listes de diplotypes, de
+positions manquantes et de correspondances d'haplotypes vides. Les
+avertissements VCF sont vides et aucun haplotype non appelable n'est
+signalé. Le contrôle vérifie cette absence d'appel malgré la couverture
+des positions. En aval, une liste de diplotypes vide doit déclencher
+l'abstention. La sortie ne permet pas à elle seule d'attribuer une cause.
 
 À génotypes identiques, changer seulement la phase de `rs3758581` de
 `0|1` à `1|0` supprime l'appel CYP2C19, sans position manquante. Sans
-phase fournie, PharmCAT propose `*2/*38` et indique que le cas est non
-phasé. L'appel CYP3A5 reste `*1/*3` dans les quatre cas. Le diplotype proposé
-sans phase reste une combinaison compatible avec les entrées synthétiques.
+phase fournie, PharmCAT propose `*2/*38`. Le champ global `phased` vaut
+`false` dans les trois cas. Les champs `matchData.phaseSets` et
+`matchData.effectivelyPhased` distinguent les entrées avec phase partielle
+du cas non phasé. Le résultat change quand seule la phase de `rs3758581`
+est inversée. CYP3A5 reste à `*1/*3` dans les cinq cas.
 
 Sur une autre machine, récupérer le JAR, le panneau et le runtime Java depuis
 les sources versionnées dans le registre, vérifier leurs empreintes, puis

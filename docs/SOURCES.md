@@ -49,9 +49,9 @@ Notes PharmCAT :
 | Open Targets Platform | 26.09 | conditions par source selon le [catalogue](https://platform-docs.opentargets.org/licence) | 2026-12-08 | Réponses HBB pour les deux parcours, SHA-256 identique `306f8d30fd1705d5413b10a1b70b49589a9bdf06c86c0406ed5d500395a8332e` |
 | [Open Targets Platform, scores par source](https://platform-docs.opentargets.org/data-access/graphql-api) | 26.09, version renvoyée par l'API | conditions par source selon le [catalogue](https://platform-docs.opentargets.org/licence) | 2026-12-08 | Réponse HBB, SHA-256 `3338d575605a36c80a8266907f803cdd4a4fe3f4287c64af166e0f11f8a8798a` |
 | Open Targets Platform, cas PAH | 26.09, version renvoyée par l'API | conditions par source selon le [catalogue](https://platform-docs.opentargets.org/licence) | 2026-12-08 | Réponse PAH, SHA-256 `afadf0d69644f4a266b454115459e40e01657ccfdc205d1e34d5bc44466c433a` |
-| [Ensembl VEP + prédictions AlphaMissense](https://rest.ensembl.org/documentation/info/vep_id_get) | Ensembl 116 ; révision du fichier AlphaMissense servi non exposée par le point d'accès | prédictions CC BY 4.0 | 2026-12-08 | Réponse rs334, SHA-256 `f40aab25ac6ac2bec47f649a8d77bd219968c4e7f7db5da6c1806c24794d5ab0` |
-| Ensembl VEP + AlphaMissense, cas PAH | Ensembl 116 ; option `AlphaMissense=1` | prédictions CC BY 4.0 | 2026-12-08 | Réponse rs5030858, SHA-256 `cbd3d1d26e893028c1b3f882eb57585f480114ea52353b3eb8f0a0b6638078ae` |
-| [Ensembl VEP, cas synthétique HbS](https://rest.ensembl.org/documentation/info/vep_region_post) | Ensembl 116 ; option `AlphaMissense=1` | prédictions CC BY 4.0 | 2026-12-08 | Réponse sur l'allèle GRCh38 11:5227002 T>A, SHA-256 `8c2717e7cc1aa8eabc5c091042af1c33e2ffe7d2f5a637222241a6546de59d10` |
+| [Ensembl VEP + prédictions AlphaMissense](https://rest.ensembl.org/documentation/info/vep_id_get) | Ensembl 116 ; révision du fichier AlphaMissense servi non exposée par le point d'accès | prédictions CC BY 4.0 | 2026-12-08 | Réponse rs334, SHA-256 brut `f40aab25ac6ac2bec47f649a8d77bd219968c4e7f7db5da6c1806c24794d5ab0`. [Empreinte normalisée](#contrôle-de-récupération-du-9-décembre-2026) |
+| Ensembl VEP + AlphaMissense, cas PAH | Ensembl 116 ; option `AlphaMissense=1` | prédictions CC BY 4.0 | 2026-12-08 | Réponse rs5030858, SHA-256 brut `cbd3d1d26e893028c1b3f882eb57585f480114ea52353b3eb8f0a0b6638078ae`. [Empreinte normalisée](#contrôle-de-récupération-du-9-décembre-2026) |
+| [Ensembl VEP, cas synthétique HbS](https://rest.ensembl.org/documentation/info/vep_region_post) | Ensembl 116 ; option `AlphaMissense=1` | prédictions CC BY 4.0 | 2026-12-08 | Réponse GRCh38 11:5227002 T>A, SHA-256 brut `8c2717e7cc1aa8eabc5c091042af1c33e2ffe7d2f5a637222241a6546de59d10`. [Empreinte normalisée](#contrôle-de-récupération-du-9-décembre-2026) |
 
 ClinPGx est recensé pour la pharmacogénomique. Le sprint a utilisé le matcher
 de PharmCAT pour vérifier les appels CYP3A5, puis consulté une fiche variant
@@ -83,8 +83,9 @@ bruts et restent vérifiés octet pour octet.
 | VCF synthétique (généré ici) | — | ce dépôt | — | généré par script versionné |
 | VCF synthétique du contrôle HbS | GRCh38, un locus public et un génotype fictif | généré dans ce dépôt | 2026-12-08 | SHA-256 `9e59f3ce8b8cc5b02cdc2340611d5d447711388624e8f61914ea9170a8b4ee87` |
 | VCF synthétique HbS incomplet | GRCh38, même locus avec génotype manquant | généré dans ce dépôt | 2026-12-09 | SHA-256 `6afa038dd08c2a2e5c90a29f0ffbd07e9ce469350bb86bda8dcdbaebea04f65b` |
+| VCF synthétiques PAH | GRCh38, `rs5030858`, génotype fictif complet ou manquant | généré dans ce dépôt | 2026-12-09 | SHA-256 complet `cc68752c262785e58758a77907fd72156d5da0c40d5b4da9a711b445d8f12673`, incomplet `45bf32de766c797fcb119b6d279c57aa07372984ed739847fad95f3263eea484` |
 | Observation biologique fictive HbS | schéma 1, fraction HbS fictive en pourcentage | généré dans ce dépôt | 2026-12-09 | SHA-256 `dcef0a5abd67c0345b189b523b3ad84bcf29253ff358ca538e34ab8700a8eeb6` |
-| VCF synthétiques CYP3A5 / CYP2C19 | GRCh38, panneau PharmCAT 3.4.0 ; définitions CYP2C19 embarquées CLINPGX `2026-07-13-11-40` | VCF générés dans ce dépôt | 2026-12-09 | Partiel `217fc71f0b5a550f895167b5f1ceb913b9a77e54adb225605877133025b65cd1`, complet `8a1e57c80239fa4a5950878ab8a536423e568facb20595c36578ecfd844e3f36` (SHA-256) |
+| VCF synthétiques CYP3A5 / CYP2C19 | GRCh38, panneau PharmCAT 3.4.0 ; définitions CYP2C19 embarquées CLINPGX `2026-07-13-11-40` | VCF générés dans ce dépôt | 2026-12-09 | Partiel `217fc71f0b5a550f895167b5f1ceb913b9a77e54adb225605877133025b65cd1`, intermédiaire `87d85ce3f61d5247593ca86839c0be5c837882ce6c0b6c3ef995cb44aecebfba`, complet `8a1e57c80239fa4a5950878ab8a536423e568facb20595c36578ecfd844e3f36` (SHA-256) |
 | VCF synthétiques de contrôle de phase | mêmes loci et génotypes que le cas complet ci-dessus | VCF générés dans ce dépôt | 2026-12-09 | Phase opposée `4b11c07fa30038d2133e9721e538cc3e907b3c772547cd80d9a311a10a08e96a`, non phasé `d05f44de159df7563853c6611fcfa54a03de5c37c2d3bf045787fab7ae686544` (SHA-256) |
 | [scPerturb](https://www.nature.com/articles/s41592-023-02144-y) | catalogue candidat, jeu source à sélectionner | à vérifier pour le jeu retenu | 2026-12-08 | aucun fichier sélectionné |
 | [AissaBenevolenskaya2021](https://www.ncbi.nlm.nih.gov/bioproject/628589) | GEO GSE149383 / PRJNA628589, candidate Q4 | conditions de réutilisation du fichier à vérifier | 2026-12-08 | métadonnées consultées, aucun fichier récupéré |
@@ -93,6 +94,10 @@ bruts et restent vérifiés octet pour octet.
 
 1. Pas de compte, pas de signature, pas de formulaire d'accès sans accord explicite
    de Marc. Les sources en accès libre uniquement.
-2. L'empreinte est calculée à la récupération et ne change plus. Si elle change, la
-   source est considérée comme une nouvelle version.
+2. À la récupération, consigner le SHA-256 brut et vérifier l'empreinte attendue.
+   Pour les réponses VEP avec une empreinte normalisée de référence, un écart brut
+   est accepté seulement si le SHA-256 du JSON normalisé correspond. L'ordre des
+   listes et les valeurs restent contrôlés. Pour ces réponses, le mode de
+   vérification retenu est indiqué sur stderr. Un contenu différent doit être
+   enregistré et vérifié avant usage. Les sources sans empreinte normalisée restent contrôlées octet pour octet.
 3. Les jetons d'accès ne sont jamais écrits dans ce dépôt.

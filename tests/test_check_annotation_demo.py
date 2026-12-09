@@ -19,7 +19,13 @@ class AnnotationDemoTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             data_dir = Path(directory)
             path = data_dir / "vep.json"
-            with patch.object(check_annotation_demo, "DATA_DIR", data_dir):
+            with (
+                patch.object(check_annotation_demo, "DATA_DIR", data_dir),
+                redirect_stderr(io.StringIO()) as trace,
+            ):
+                path.write_bytes(original)
+                check_annotation_demo.load_verified_response(path.name, raw_hash, canonical_hash)
+                self.assertIn("empreinte brute SHA-256 vérifiée", trace.getvalue())
                 path.write_bytes(b'{ "a": [1,2], "b": 2 }')
                 self.assertEqual(
                     check_annotation_demo.load_verified_response(
@@ -27,6 +33,7 @@ class AnnotationDemoTests(unittest.TestCase):
                     ),
                     {"a": [1, 2], "b": 2},
                 )
+                self.assertIn("empreinte normalisée SHA-256 vérifiée", trace.getvalue())
                 path.write_bytes(b'{"a":[2,1],"b":2}')
                 with self.assertRaisesRegex(ValueError, "Empreinte incorrecte"):
                     check_annotation_demo.load_verified_response(
@@ -95,7 +102,10 @@ class AnnotationDemoTests(unittest.TestCase):
         }]
         clinvar = {"result": {"577": {
             "accession_version": "VCV000000577.156",
-            "germline_classification": {"description": "Pathogenic"},
+            "germline_classification": {
+                "description": "Pathogenic",
+                "review_status": "reviewed by expert panel",
+            },
             "variation_set": [{"canonical_spdi": "NC_000012.12:102840492:G:A"}],
         }}}
 
@@ -105,6 +115,39 @@ class AnnotationDemoTests(unittest.TestCase):
         ):
             check_annotation_demo.main(["--pah-evidence"])
         self.assertEqual(json.loads(stdout.getvalue())["statut"], "concordance de catégorie")
+
+        annotation["gene_id"] = "GENE_DEMO_PAH"
+        platform = {"data": {
+            "meta": {"dataVersion": {"year": "26", "month": "09"}},
+            "target": {
+                "id": "GENE_DEMO_PAH",
+                "approvedSymbol": "PAH",
+                "associatedDiseases": {"count": 1, "rows": [{
+                    "disease": {"id": "MONDO_0009861", "name": "phenylketonuria"},
+                    "score": 0.8,
+                    "datasourceScores": [{"id": "source_demo", "score": 0.8}],
+                }]},
+            },
+        }}
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.object(check_annotation_demo, "load_verified_response",
+                         side_effect=(vep, platform, clinvar)) as load,
+            redirect_stdout(io.StringIO()) as complete_stdout,
+        ):
+            with patch.object(check_annotation_demo, "DATA_DIR", Path(directory)):
+                check_annotation_demo.write_synthetic_vep_query(check_annotation_demo.PAH)
+                check_annotation_demo.main(["--pah", "--hypothesis", "complet"])
+                with redirect_stdout(io.StringIO()) as incomplete_stdout:
+                    check_annotation_demo.main(["--pah", "--hypothesis", "incomplet"])
+
+        self.assertEqual(load.call_count, 3)
+        hypothesis = json.loads(complete_stdout.getvalue())
+        self.assertEqual(hypothesis["statut"], "piste de recherche")
+        self.assertEqual(hypothesis["niveau_de_preuve"]["statut_de_revue"], "reviewed by expert panel")
+        self.assertEqual(
+            json.loads(incomplete_stdout.getvalue()), {"statut": "données insuffisantes"}
+        )
 
         annotation["transcript_id"] = "ENST00000307000"
         result = check_annotation_demo.compare_variant_evidence(
@@ -195,8 +238,8 @@ class AnnotationDemoTests(unittest.TestCase):
             data_dir = Path(directory)
             with patch.object(check_annotation_demo, "DATA_DIR", data_dir):
                 check_annotation_demo.write_synthetic_vep_query()
-                self.assertTrue(check_annotation_demo.has_synthetic_hbs_call(
-                    data_dir / "annotation_synthetique_hbs.vcf"
+                self.assertTrue(check_annotation_demo.has_synthetic_call(
+                    data_dir / "annotation_synthetique_hbs.vcf", check_annotation_demo.HBS
                 ))
                 check_annotation_demo.main(["--hypothesis", "incomplet"])
 
@@ -218,19 +261,19 @@ class AnnotationDemoTests(unittest.TestCase):
             "version_opentargets": {"year": "26", "month": "09"},
             "associations_documentees": [{"disease": {"id": "MONDO_0011382"}}],
         }
-        result = check_annotation_demo.build_hbs_hypothesis(variant, associations)
+        result = check_annotation_demo.build_hypothesis(variant, associations, check_annotation_demo.HBS)
         self.assertEqual(result["statut"], "piste de recherche")
         self.assertEqual(result["niveau_de_preuve"]["version"], "VCV000015333.185")
         self.assertEqual(result["comparaison_des_sources"], "discordance")
         for label in ("Likely pathogenic", "Pathogenic/Likely pathogenic"):
             with self.subTest(classification=label):
                 variant["clinvar"]["classification"] = label
-                result = check_annotation_demo.build_hbs_hypothesis(variant, associations)
+                result = check_annotation_demo.build_hypothesis(variant, associations, check_annotation_demo.HBS)
                 self.assertEqual(result["statut"], "piste de recherche")
                 self.assertEqual(result["niveau_de_preuve"]["classification"], label)
         variant["clinvar"].pop("statut_de_revue")
         self.assertEqual(
-            check_annotation_demo.build_hbs_hypothesis(variant, associations),
+            check_annotation_demo.build_hypothesis(variant, associations, check_annotation_demo.HBS),
             {"statut": "données insuffisantes"},
         )
 
