@@ -245,3 +245,19 @@ de réponse transcriptionnelle les plus proches ont été contrôlées.
 
 Aucune nouvelle piste admissible n’a été identifiée dans cette fenêtre.
 Seules les métadonnées publiques ont été consultées.
+
+### Criblage Zenodo hors GEO — 9 décembre 2026
+
+L’API publique Zenodo a été interrogée sur les jeux publiés du 2 au 9 décembre
+avec les termes `Perturb-seq`, `CROP-seq`, `single-cell perturbation`
+ou `scRNA-seq` associé à `cell line` ou `drug treatment`. La requête
+renvoie quatre notices.
+
+| Notice | Conclusion du criblage |
+| --- | --- |
+| [24800660](https://zenodo.org/records/24800660) | Mesures sur organoïdes épidermiques, hors du périmètre des lignées retenu. |
+| [24780440](https://zenodo.org/records/24780440) | Archive de résultats CellDatum avec des témoins provenant du jeu d’entraînement Virtual Cell Challenge 2025, déjà exclu. |
+| [24950230](https://zenodo.org/records/24950230) | Audit secondaire fondé sur Tahoe-100M et des contrastes GEO préexistants. La date de publication de l’audit n’établit pas l’indépendance des mesures sources. |
+| [24874726](https://zenodo.org/records/24874726) | Archive de code et de résultats de modélisation. La notice ne documente pas de contraste admissible sur lignée. |
+
+Aucun jeu admis. Aucun fichier de mesures téléchargé.
