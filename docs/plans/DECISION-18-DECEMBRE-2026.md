@@ -6,6 +6,12 @@ Precision Health AI est une collaboration autour d’une plateforme de médecine
 de précision. Le sprint évalue la faisabilité du rapprochement des données
 génomiques et biologiques avec des preuves versionnées.
 
+L’[architecture cible](../../README.md#architecture-visée) conserve les
+quatre moteurs **Comprendre**, **Sélectionner**, **Simuler** et **Optimiser**.
+Le sprint a vérifié l’interopérabilité des outils sur cas synthétiques,
+la traçabilité des preuves, les contrastes PharmCAT et le chargement CPU de
+CellGemma. Le verdict fixe le périmètre à approfondir d’ici le 31 janvier.
+
 | Question | Résultat et limite |
 | --- | --- |
 | Q1 — Compatibilité | Le VCF synthétique HbS alimente VEP, puis l’identifiant HBB alimente Open Targets sans ressaisie. Ce parcours atteint le seuil du sprint. |

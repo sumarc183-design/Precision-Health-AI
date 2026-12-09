@@ -26,14 +26,12 @@ Le prototype actuel n’est pas un dispositif médical.
 
 ## Architecture visée
 
-Quatre moteurs, étudiés dans cet ordre :
-
-| Moteur | Rôle | Statut |
+| Moteur | Rôle dans l’architecture cible | Périmètre vérifié pendant le sprint |
 | --- | --- | --- |
-| 1 — Comprendre | Variants et mécanismes biologiques candidats | à l'étude |
-| 2 — Sélectionner | Cibles et pistes thérapeutiques, classées par niveau de preuve | à l'étude |
-| 3 — Simuler | Réponses transcriptionnelles prédites | à l'étude |
-| 4 — Optimiser | Facteurs pharmacogénomiques et interactions | à l'étude |
+| 1 — Comprendre | Rapprocher génome complet, données biologiques et cliniques pour formuler des hypothèses sur les mécanismes propres à un profil individuel. | Annotation d’allèles et comparaison de preuves sur des cas synthétiques. |
+| 2 — Sélectionner | Identifier et hiérarchiser des molécules candidates, explorer leur repositionnement et des combinaisons thérapeutiques. | Liaison gène–maladie avec Open Targets et restitution de pistes sourcées. |
+| 3 — Simuler | Prédire les réponses moléculaires, cellulaires et biologiques d’un profil individuel aux pistes retenues. | Chargement local de CellGemma mesuré. Performance prédictive externe non mesurable à ce stade. |
+| 4 — Optimiser | Étudier la personnalisation des traitements et des doses, ainsi que l’efficacité et la toxicité attendues, par la pharmacogénomique et les modèles PK/PD/PBPK. | Essais PharmCAT sur génotypes synthétiques. Les modèles PK/PD/PBPK restent à évaluer. |
 
 ## Méthode
 
