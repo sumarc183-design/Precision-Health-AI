@@ -297,3 +297,49 @@ Le [préprint HiGPA du 8 décembre](https://doi.org/10.64898/2026.12.07.771289)
 confirme une mesure d’expression ciblée en masse. Cette ressource reste hors
 du criblage unicellulaire retenu pour Q4. Sa date récente ne résout pas
 cette différence de mesure.
+
+### GSE345058 : absence vérifiée des corpus d’entraînement — 10 décembre 2026
+
+Le recoupement du 9 décembre restait indéterminé faute de manifeste. Il est
+repris ici par la voie inverse : vérifier que le jeu est absent de chaque
+corpus déclaré, plutôt que reconstituer la sélection de CellGemma.
+
+| Corpus | Vérification | Résultat |
+| --- | --- | --- |
+| Date de publication | Les 64 runs SRA de PRJNA1483600 (SRP713562) sont publics depuis le 1er juillet 2026, la série GEO depuis le 26 août 2026. | Postérieure à la dernière version publique de scBaseCount. |
+| scBaseCount | Deux versions publiées : 2025-02-25 et 2026-01-12. Catalogue humain de la version 2026-01-12, modifié le 26 juin 2026, 35 259 échantillons. | Aucune des 64 expériences SRX, ni le projet, ni la série. |
+| CZ CELLxGENE | Les 414 collections publiques de l’API de curation. | Aucune occurrence de l’accession ni du projet, aucune collection A549. |
+| Human Cell Atlas | Portail de données, recherche par accession GEO et par titre. | Aucun projet. |
+| Réglage fin | Les dix jeux nommés par le rapport CellGemma. | GSE345058 n’en fait pas partie. |
+
+La fiche du modèle décrit le pré-entraînement comme portant sur des profils
+non perturbés. Cette affirmation n’est pas retenue comme preuve : le rapport
+ne décrit aucun filtrage de scBaseCount, et le catalogue de scBaseCount
+renseigne le champ `perturbation` pour 32 271 échantillons humains, dont des
+cribles CRISPR. La conclusion repose donc sur l’absence vérifiée, pas sur
+cette description.
+
+**Risque résiduel** : CellGemma pourrait avoir utilisé une copie interne de
+scBaseCount plus récente que la version publique. Le rapport cite la
+ressource publique et ne mentionne pas de copie interne. Ce risque ne peut
+pas être exclu et sera rappelé avec tout résultat Q4.
+
+**Statut de GSE345058 : admissible sous réserve.** L’indépendance vis-à-vis
+du développement de CellGemma est documentée. L’usage pour Q4 dépend encore
+de la licence des matrices GEO, du nombre de lots et de témoins, et de la
+lecture de la sortie du modèle, à vérifier avant le protocole.
+
+Empreintes SHA-256 des fichiers consultés, conservés hors du dépôt :
+- rapport CellGemma (PDF du 1er décembre 2026) :
+  `2f2e085527f7a0a925aa0cc0222b9aecd1cfa3628cf0afda2b332fe3b2c801ff`
+- catalogue humain scBaseCount 2026-01-12 (`sample_metadata.parquet`) :
+  `0f2531e3243d5b31d00b6b8138164cffc8ce3eba63799dcdaee33a3d032991e4`
+- liste des runs SRA de PRJNA1483600 :
+  `f59e5620d7a4550f700242120166fe0192dd8c02e1b3fdb88bd4b47174a2cb82`
+- liste des collections CZ CELLxGENE :
+  `ca68527332e21628ac5d2fa4814b7c7250929f7bb42f1f0bce0ded5f3ca29ff1`
+
+[Catalogue scBaseCount](https://storage.googleapis.com/storage/v1/b/arc-institute-virtual-cell-atlas/o?prefix=scbasecount/&delimiter=/) ·
+[Runs SRA](https://www.ncbi.nlm.nih.gov/sra?term=PRJNA1483600) ·
+[API CZ CELLxGENE](https://api.cellxgene.cziscience.com/curation/v1/collections) ·
+[Rapport CellGemma, section M.2.1](https://storage.googleapis.com/deepmind-media/gemma/cellgemma-report.pdf)
