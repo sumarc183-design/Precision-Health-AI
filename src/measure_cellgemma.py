@@ -39,6 +39,32 @@ def median(values: list[float]) -> float:
     return (ordered[middle - 1] + ordered[middle]) / 2
 
 
+def derive_timings(
+    single_times: list[float],
+    full_times: list[float],
+    decode_steps: list[float],
+    new_tokens: int,
+) -> dict[str, float]:
+    """Déduit les durées publiées des relevés bruts, en secondes.
+
+    Le décodage est la médiane des pas mesurés avec le cache. Le passage avant
+    utile est le premier jeton moins un pas de décodage. Le décodage déduit de
+    generate n'est qu'un point de comparaison.
+    """
+    if new_tokens < 2:
+        raise ValueError("Il faut au moins deux jetons générés.")
+    if not single_times or not full_times or not decode_steps:
+        raise ValueError("Chaque série de relevés doit contenir au moins une valeur.")
+    decode_seconds = median(decode_steps)
+    return {
+        "premier_jeton_s": median(single_times),
+        "decodage_s_par_jeton": decode_seconds,
+        "passage_avant_s": median(single_times) - decode_seconds,
+        "decodage_par_generate_s_par_jeton": (median(full_times) - median(single_times))
+        / (new_tokens - 1),
+    }
+
+
 def main() -> None:
     arguments = parse_arguments()
     if arguments.prompt_tokens < 1 or arguments.new_tokens < 2:
@@ -136,15 +162,16 @@ def main() -> None:
 
     # Point de comparaison : le même décodage piloté par generate.
     full_times = [generate_run(arguments.new_tokens) for _ in range(arguments.repeats)]
-    decode_by_generate = (median(full_times) - median(single_times)) / (arguments.new_tokens - 1)
 
     # Le passage avant direct calcule les logits sur toutes les positions, ce
     # dont une inférence n'a pas besoin. Relevé à part, jamais confondu avec
     # le coût d'une inférence.
     all_logits_times = [forward_pass(input_ids) for _ in range(arguments.repeats)]
 
-    decode_seconds = median(decode_steps)
-    prefill_seconds = median(single_times) - decode_seconds
+    timings = derive_timings(single_times, full_times, decode_steps, arguments.new_tokens)
+    decode_seconds = timings["decodage_s_par_jeton"]
+    prefill_seconds = timings["passage_avant_s"]
+    decode_by_generate = timings["decodage_par_generate_s_par_jeton"]
 
     memory = psutil.Process().memory_info()
     print(json.dumps({
