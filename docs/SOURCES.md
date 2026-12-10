@@ -36,7 +36,13 @@ l’empreinte annoncée par l’API du dépôt.
 | `tokenizer_config.json` | `089594a3924fcfd4cb1c596a7906fbf476193519e5198f780912eed02b177e42` |
 | `generation_config.json` | `d3624decedd1d0d6eb94a14435aec476554266ab65672a5b9eff1c03920ec072` |
 | `README.md` (fiche du modèle) | `e78ea820377cfb6546257212ff3fbdad346fdb17fe35ede575d5e2573e489663` |
-| `decoders/k562/config.json` | `d424d3f4e6637258a8dc82788c0d508d5cda845ce1c8eb2e77f368205a9714ce` |
+| `decoders/<nom>/config.json`, identique pour les six décodeurs génétiques | `d424d3f4e6637258a8dc82788c0d508d5cda845ce1c8eb2e77f368205a9714ce` |
+| `decoders/k562/model.safetensors` | `1e1b1eb065444018a47fad38250bac63d53dce702c07e5893fd8bd10d2791b67` (LFS, concordant) |
+| `decoders/rpe1/model.safetensors` | `6c04c412989662fe90b385107e3dc8e949a7f21e42d9c7f8be5abb7d51686061` (LFS, concordant) |
+| `decoders/hepg2/model.safetensors` | `7ff107be9436426fe3ccd0c30aa08a8964ae292b5043cb00d63ac17e8426a7ae` (LFS, concordant) |
+| `decoders/jurkat/model.safetensors` | `864dcab3d313cba95322fcf98a1f3f08b1e661ffdb894a7770edfc2ec74034ae` (LFS, concordant) |
+| `decoders/norman/model.safetensors` | `62db24f80bdbce448273bd8d7bde81b95b4b26db0e37c8e40189379bb253146c` (LFS, concordant) |
+| `decoders/vcc/model.safetensors` | `932aa16f3afadb9a5498d41fb8b4b87f398cfa9750488df62916e4657bfc4036` (LFS, concordant) |
 
 Empreintes Git des deux fichiers de métadonnées, vérifiées sur les octets
 d’origine avec `git hash-object --no-filters` le 9 décembre.
@@ -123,6 +129,7 @@ bruts et restent vérifiés octet pour octet.
 | [scPerturb](https://www.nature.com/articles/s41592-023-02144-y) | catalogue candidat, jeu source à sélectionner | à vérifier pour le jeu retenu | 2026-12-08 | aucun fichier sélectionné |
 | [AissaBenevolenskaya2021](https://www.ncbi.nlm.nih.gov/bioproject/628589) | GEO GSE149383 / PRJNA628589, candidate Q4 | conditions de réutilisation du fichier à vérifier | 2026-12-08 | métadonnées consultées, aucun fichier récupéré |
 | [GSE345058](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE345058) | GEO public le 2026-08-26, PRJNA1483600 / SRP713562, runs SRA publics le 2026-07-01, candidate Q4 | politique NCBI : aucune restriction posée par NCBI sur l’usage ou la diffusion, et pas de dépôt accepté avec restriction de réutilisation ; aucune restriction déclarée par les déposants dans la notice ; tables Zenodo v2 sous CC BY 4.0 | 2026-12-10 | liste des 64 runs SRA, SHA-256 `f59e5620d7a4550f700242120166fe0192dd8c02e1b3fdb88bd4b47174a2cb82` ; aucune matrice de comptage récupérée |
+| Matrice brute GSE345058 (fichier supplémentaire GEO) | `GSE345058_raw_counts.mtx.gz`, 10 956 707 618 octets, déposée le 25 août 2026 ; taille conforme à l’en-tête du serveur | politique NCBI ci-dessus | 2026-12-10, enregistrée avant toute lecture du contenu | SHA-256 `abbcdd70f7de6f726c5ef6e0f63d28104f4a383fcda7502ff06d481287352189` |
 | Annotations GSE345058 (fichiers supplémentaires GEO) | `cell_annotations.csv.gz` (38 Mo), `sgRNA.csv.gz`, `gene_annotations.csv.gz`, déposés les 25 et 26 août 2026 | politique NCBI ci-dessus | 2026-12-10, enregistrés après une première lecture le même jour | SHA-256 cellules `5561c19d1020b6bcb7bf7e9a6f7a875df00097d9674723063eb0928cbe849fdf`, guides `ec973d729a75407a091a5b363ebb8b286ef5acebfe421ede7dc042a469b4a72d`, gènes `7cbed598dcda0125bcc7aad1dbb79c23ac17f296368d2d4f2873535acf54d0e9` |
 | [Catalogue scBaseCount](https://github.com/ArcInstitute/arc-virtual-cell-atlas/blob/main/scBaseCount/README.md) | version 2026-01-12, catalogue humain `sample_metadata.parquet` modifié le 2026-06-26 | non déclarée dans le README ; métadonnées consultées pour le contrôle de contamination, non redistribuées | 2026-12-10 | SHA-256 `0f2531e3243d5b31d00b6b8138164cffc8ce3eba63799dcdaee33a3d032991e4` |
 | [Collections CZ CELLxGENE](https://api.cellxgene.cziscience.com/curation/v1/collections) | état de l’API de curation au 2026-12-10, 414 collections | métadonnées publiques, non redistribuées | 2026-12-10 | SHA-256 `ca68527332e21628ac5d2fa4814b7c7250929f7bb42f1f0bce0ded5f3ca29ff1` |
