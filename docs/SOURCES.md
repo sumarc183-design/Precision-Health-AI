@@ -24,6 +24,20 @@ brutes ont été vérifiées avant chargement.
 | `model-00002-of-00003.safetensors` | `1169c1e380b2058920ef491f7d2ce07349d29ff0d7e8b7d628b65a287eeed088` |
 | `model-00003-of-00003.safetensors` | `8ca25d2f8050af10a6837ff7b281f2e7a890b800f39284ec2c50687eeb5bae37` |
 
+Fichiers annexes récupérés le 10 décembre 2026 à la même révision, conservés
+hors du dépôt dans le dossier du snapshot. Ils ont été enregistrés ici après
+une première lecture le même jour. Les deux fichiers LFS concordent avec
+l’empreinte annoncée par l’API du dépôt.
+
+| Fichier | SHA-256 |
+| --- | --- |
+| `tokenizer.json` | `5a30584f1062c75d8817ebf2abc46f94293ecd38d0ad2de2b6a8fc9df8879bfe` (LFS, concordant) |
+| `kg_sentences.json` | `789851c4a58e60f2affce93b10bcafddb6b30000aeba1f62714a02afd1e697d3` (LFS, concordant) |
+| `tokenizer_config.json` | `089594a3924fcfd4cb1c596a7906fbf476193519e5198f780912eed02b177e42` |
+| `generation_config.json` | `d3624decedd1d0d6eb94a14435aec476554266ab65672a5b9eff1c03920ec072` |
+| `README.md` (fiche du modèle) | `e78ea820377cfb6546257212ff3fbdad346fdb17fe35ede575d5e2573e489663` |
+| `decoders/k562/config.json` | `d424d3f4e6637258a8dc82788c0d508d5cda845ce1c8eb2e77f368205a9714ce` |
+
 Empreintes Git des deux fichiers de métadonnées, vérifiées sur les octets
 d’origine avec `git hash-object --no-filters` le 9 décembre.
 
@@ -108,7 +122,8 @@ bruts et restent vérifiés octet pour octet.
 | VCF synthétiques de contrôle de phase | mêmes loci et génotypes que le cas complet ci-dessus | VCF générés dans ce dépôt | 2026-12-09 | Phase opposée `4b11c07fa30038d2133e9721e538cc3e907b3c772547cd80d9a311a10a08e96a`, non phasé `d05f44de159df7563853c6611fcfa54a03de5c37c2d3bf045787fab7ae686544` (SHA-256) |
 | [scPerturb](https://www.nature.com/articles/s41592-023-02144-y) | catalogue candidat, jeu source à sélectionner | à vérifier pour le jeu retenu | 2026-12-08 | aucun fichier sélectionné |
 | [AissaBenevolenskaya2021](https://www.ncbi.nlm.nih.gov/bioproject/628589) | GEO GSE149383 / PRJNA628589, candidate Q4 | conditions de réutilisation du fichier à vérifier | 2026-12-08 | métadonnées consultées, aucun fichier récupéré |
-| [GSE345058](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE345058) | GEO public le 2026-08-26, PRJNA1483600 / SRP713562, runs SRA publics le 2026-07-01, candidate Q4 | conditions de réutilisation des matrices GEO à vérifier ; tables Zenodo v2 sous CC BY 4.0 | 2026-12-10 | liste des 64 runs SRA, SHA-256 `f59e5620d7a4550f700242120166fe0192dd8c02e1b3fdb88bd4b47174a2cb82` ; aucune matrice récupérée |
+| [GSE345058](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE345058) | GEO public le 2026-08-26, PRJNA1483600 / SRP713562, runs SRA publics le 2026-07-01, candidate Q4 | politique NCBI : aucune restriction posée par NCBI sur l’usage ou la diffusion, et pas de dépôt accepté avec restriction de réutilisation ; aucune restriction déclarée par les déposants dans la notice ; tables Zenodo v2 sous CC BY 4.0 | 2026-12-10 | liste des 64 runs SRA, SHA-256 `f59e5620d7a4550f700242120166fe0192dd8c02e1b3fdb88bd4b47174a2cb82` ; aucune matrice de comptage récupérée |
+| Annotations GSE345058 (fichiers supplémentaires GEO) | `cell_annotations.csv.gz` (38 Mo), `sgRNA.csv.gz`, `gene_annotations.csv.gz`, déposés les 25 et 26 août 2026 | politique NCBI ci-dessus | 2026-12-10, enregistrés après une première lecture le même jour | SHA-256 cellules `5561c19d1020b6bcb7bf7e9a6f7a875df00097d9674723063eb0928cbe849fdf`, guides `ec973d729a75407a091a5b363ebb8b286ef5acebfe421ede7dc042a469b4a72d`, gènes `7cbed598dcda0125bcc7aad1dbb79c23ac17f296368d2d4f2873535acf54d0e9` |
 | [Catalogue scBaseCount](https://github.com/ArcInstitute/arc-virtual-cell-atlas/blob/main/scBaseCount/README.md) | version 2026-01-12, catalogue humain `sample_metadata.parquet` modifié le 2026-06-26 | non déclarée dans le README ; métadonnées consultées pour le contrôle de contamination, non redistribuées | 2026-12-10 | SHA-256 `0f2531e3243d5b31d00b6b8138164cffc8ce3eba63799dcdaee33a3d032991e4` |
 | [Collections CZ CELLxGENE](https://api.cellxgene.cziscience.com/curation/v1/collections) | état de l’API de curation au 2026-12-10, 414 collections | métadonnées publiques, non redistribuées | 2026-12-10 | SHA-256 `ca68527332e21628ac5d2fa4814b7c7250929f7bb42f1f0bce0ded5f3ca29ff1` |
 | [Rapport CellGemma](https://storage.googleapis.com/deepmind-media/gemma/cellgemma-report.pdf) | PDF du 2026-12-01 | lecture seule, non redistribué | 2026-12-10 | SHA-256 `2f2e085527f7a0a925aa0cc0222b9aecd1cfa3628cf0afda2b332fe3b2c801ff` |
