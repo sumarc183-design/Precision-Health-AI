@@ -137,12 +137,14 @@ deux générations a donné des valeurs incompatibles entre elles, 0,34 s puis
 0,46 s par jeton sur quatre jetons, puis 3,05 s sur seize, dans la même
 configuration à 256 jetons de contexte. Le chronométrage pas à pas a tranché :
 le décodage est **plat**, seize pas entre 0,795 s et 0,898 s à 256 jetons de
-contexte. L’écart ne vient donc pas du modèle mais de `generate`, qui coûte
-environ 3,7 fois plus par jeton que la réutilisation directe du cache. La
-cause n’est pas établie et n’a pas été cherchée plus loin ; l’hypothèse
-plausible est la gestion du masque et du cache pour une architecture à couches
-KV partagées. Le constat est conservé tel quel, parce qu’il signifie que le
-coût d’une inférence dépend autant de la manière de la piloter que du modèle.
+contexte. Ce relevé a d’abord été attribué à un surcoût de `generate`,
+estimé à environ 3,7 fois le décodage avec réutilisation directe du cache.
+**Ce constat est retiré** : il ne se reproduit pas. Dans la série suivante,
+`generate` décode à 0,48 s par jeton et le décodage pas à pas à 0,53 s. Les
+deux voies coûtent donc autant. Les écarts venaient de la machine : un
+portable sous charge continue sur quatorze threads voit ses durées varier
+d’un facteur proche de deux d’une série à l’autre, par limitation thermique.
+Les durées relevées sont des ordres de grandeur, pas un banc d’essai.
 La chauffe se fait désormais à la longueur réelle du prompt : un premier
 passage de 256 jetons après une chauffe de 8 jetons a coûté 110 s, soit cinq
 fois la durée mesurée ensuite, et cette valeur n’est pas une mesure. Le circuit du poste n’offre que
