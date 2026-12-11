@@ -247,6 +247,29 @@ ce ne sera pas le cas sur le test. La fiche du modèle prévient que les
 décodeurs se transfèrent mal d’une technique de mesure à l’autre, et aucun ne
 couvre A549.
 
+## Recouvrement des gènes de test avec les cribles du réglage fin, 11 décembre
+
+Analyse secondaire de la section 11 du [protocole Q4](PROTOCOLE-Q4.md), sans
+valeur de décision. Elle compte les gènes de test ciblés dans les cribles
+cités par CellGemma. Les fichiers sont dans le [registre](../SOURCES.md).
+
+| Crible | Gènes ciblés | Parmi les 40 gènes de test |
+| --- | ---: | ---: |
+| Replogle, K562, gènes essentiels | 2 058 | 26 |
+| Replogle, RPE1, gènes essentiels | 2 394 | 29 |
+| Les deux précédents réunis | | 29 |
+| Replogle, K562, échelle du génome | 9 867 | 38 |
+| Norman, K562, activation | 109 | 0 |
+
+**Lecture** : la plupart des gènes testés ont déjà été éteints dans un crible
+cité par CellGemma. Le test porte donc sur une lignée et une modalité
+inédites, pas sur des gènes inédits.
+
+**Limites** : le rapport ne publie pas la liste exacte des gènes
+d’entraînement et en réserve une partie pour son propre test. Ces nombres
+sont donc un maximum probable pour les cribles comptés. Les cribles HepG2,
+Jurkat et Virtual Cell Challenge ne sont pas comptés.
+
 ## Comparaisons à conserver dans la note de décision
 
 | Référence | Ce qu'elle vérifie | Portée du résultat |
