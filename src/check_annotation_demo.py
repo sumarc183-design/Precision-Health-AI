@@ -7,7 +7,6 @@ from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path
 
-
 DATA_DIR = Path(__file__).resolve().parents[1] / "data"
 
 
@@ -53,6 +52,11 @@ PATHOGENIC_CLASSES = {"pathogenic", "likely pathogenic", "pathogenic/likely path
 
 class InsufficientData(ValueError):
     """Une preuve ou une entrée requise manque."""
+
+
+def abstention(reason: str) -> dict[str, str]:
+    """Abstention avec son motif : donnée manquante ou installation incomplète."""
+    return {"statut": "données insuffisantes", "motif": reason}
 
 
 def normalize_classification(label: str) -> str:
@@ -318,6 +322,8 @@ def main(argv: list[str] | None = None) -> None:
         if args.hypothesis:
             suffix = "_incomplet" if args.hypothesis == "incomplet" else ""
             vcf = DATA_DIR / f"annotation_synthetique_{allele.case_id}{suffix}.vcf"
+            if not vcf.is_file():
+                raise FileNotFoundError(2, "VCF synthétique absent", vcf.name)
             if not has_synthetic_call(vcf, allele):
                 raise InsufficientData("génotype synthétique manquant ou non reconnu.")
             lab = None
@@ -397,6 +403,8 @@ def main(argv: list[str] | None = None) -> None:
         try:
             clinvar = load_verified_response(*clinvar_source)
         except FileNotFoundError:
+            if args.hypothesis:
+                raise
             clinvar = None
         variant_evidence = compare_variant_evidence(vep, clinvar, allele)
         association_evidence = document_associations(platform) if source_scores else {}
@@ -404,10 +412,18 @@ def main(argv: list[str] | None = None) -> None:
             hypothesis = build_hypothesis(variant_evidence, association_evidence, allele)
             if lab is not None and hypothesis["statut"] == "piste de recherche":
                 hypothesis["contexte_biologique_synthetique"] = lab
+            if hypothesis["statut"] == "données insuffisantes":
+                raise InsufficientData("preuves insuffisantes pour l'allèle attendu.")
             print(json.dumps(hypothesis, ensure_ascii=False))
             return
-    except (InsufficientData, FileNotFoundError):
-        print(json.dumps({"statut": "données insuffisantes"}, ensure_ascii=False))
+    except InsufficientData as error:
+        print(json.dumps(abstention(str(error)), ensure_ascii=False))
+        return
+    except FileNotFoundError as error:
+        name = Path(error.filename).name if error.filename else "inconnu"
+        print(json.dumps(
+            abstention(f"installation incomplète : fichier {name} absent de data/."), ensure_ascii=False
+        ))
         return
     except (OSError, KeyError, TypeError, ValueError) as error:
         raise SystemExit(f"Jointure non vérifiée : {error}") from error

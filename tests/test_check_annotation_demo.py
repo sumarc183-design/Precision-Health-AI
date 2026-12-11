@@ -57,7 +57,9 @@ class AnnotationDemoTests(unittest.TestCase):
                 )
                 check_annotation_demo.main(["--hypothesis", "complet", "--include-synthetic-lab"])
         load.assert_not_called()
-        self.assertEqual(json.loads(stdout.getvalue()), {"statut": "données insuffisantes"})
+        self.assertEqual(json.loads(stdout.getvalue()), check_annotation_demo.abstention(
+                "observation biologique synthétique manquante ou non appariée."
+            ))
 
     def test_association_provenance_requires_release_and_source_identifiers(self):
         release = {"year": "26", "month": "09"}
@@ -146,7 +148,9 @@ class AnnotationDemoTests(unittest.TestCase):
         self.assertEqual(hypothesis["statut"], "piste de recherche")
         self.assertEqual(hypothesis["niveau_de_preuve"]["statut_de_revue"], "reviewed by expert panel")
         self.assertEqual(
-            json.loads(incomplete_stdout.getvalue()), {"statut": "données insuffisantes"}
+            json.loads(incomplete_stdout.getvalue()), check_annotation_demo.abstention(
+                "génotype synthétique manquant ou non reconnu."
+            )
         )
 
         annotation["transcript_id"] = "ENST00000307000"
@@ -211,7 +215,9 @@ class AnnotationDemoTests(unittest.TestCase):
                         check_annotation_demo.main(["--source-scores"])
                         self.assertEqual(
                             json.loads(stdout.getvalue()),
-                            {"statut": "données insuffisantes"},
+                            check_annotation_demo.abstention(
+                "sources Open Targets incomplètes."
+            ),
                         )
                         self.assertEqual(stderr.getvalue(), "")
 
@@ -244,7 +250,23 @@ class AnnotationDemoTests(unittest.TestCase):
                 check_annotation_demo.main(["--hypothesis", "incomplet"])
 
         load.assert_not_called()
-        self.assertEqual(json.loads(stdout.getvalue()), {"statut": "données insuffisantes"})
+        self.assertEqual(json.loads(stdout.getvalue()), check_annotation_demo.abstention(
+                "génotype synthétique manquant ou non reconnu."
+            ))
+
+    def test_missing_installation_is_distinct_from_missing_data(self):
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.object(check_annotation_demo, "DATA_DIR", Path(directory)),
+        ):
+            for prepare in (False, True):
+                if prepare:
+                    check_annotation_demo.write_synthetic_vep_query()
+                with self.subTest(vcf_present=prepare), redirect_stdout(io.StringIO()) as stdout:
+                    check_annotation_demo.main(["--hypothesis", "complet"])
+                    output = json.loads(stdout.getvalue())
+                    self.assertEqual(output["statut"], "données insuffisantes")
+                    self.assertTrue(output["motif"].startswith("installation incomplète"))
 
     def test_hypothesis_preserves_clinvar_review_and_disagreement(self):
         variant = {
