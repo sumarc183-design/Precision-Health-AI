@@ -29,6 +29,7 @@ EVALUATED_GENES = 1_000
 PROMPT_GENES = 1_000
 BOOTSTRAP_RESAMPLES = 10_000
 BOOTSTRAP_SEED = 42
+MIN_UNITS = 20
 
 PREAMBLE = (
     "Examine how the single-cell sample, captured in 'Source:', responds "
@@ -221,7 +222,7 @@ def bootstrap_interval(
     return float(values.mean()), float(low), float(high)
 
 
-def decision(lower_bound: float, engines_1_2_pass: bool, units: int, min_units: int = 20) -> str:
+def decision(lower_bound: float, engines_1_2_pass: bool, units: int, min_units: int = MIN_UNITS) -> str:
     """Règle de SPRINT-10J appliquée telle quelle."""
     if not engines_1_2_pass:
         return "stop"

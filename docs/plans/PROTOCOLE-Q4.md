@@ -251,6 +251,26 @@ probant.
 - Repères sur le développement : −0,07 pour CellGemma sur l’essai à blanc,
   0,86 pour la liste parfaite de 1 000 gènes.
 
+### Verrou du calcul du score
+
+Ajout du 11 décembre, avant d’avoir reçu une sortie de test ou calculé un
+score. Le programme impose désormais ce que ce protocole fixait déjà ; la
+mesure et la décision ne changent pas.
+
+- Le décodeur `vcc` et le statut des moteurs 1 et 2 sont écrits dans le code
+  au lieu d’être choisis au lancement.
+- Les 80 requêtes doivent avoir l’empreinte SHA-256
+  `f087402843e91b1eea435001c86df4be95c405d9faf506fbee16b96286e8e764`.
+- Le calcul s’arrête si le fichier de score existe déjà, si une requête a deux
+  sorties finies, ou si la génération est incomplète avant l’échéance de la
+  section 10.
+- Sous 20 unités, aucune mesure n’est publiée, seulement « non mesurable ».
+- Le résultat enregistre le commit, les empreintes des fichiers utilisés et le
+  nombre de sorties coupées à 2 000 jetons.
+
+Ce verrou prévient une erreur ou un choix après coup. Il n’empêche pas
+quelqu’un de modifier le code : l’historique Git le montrerait.
+
 ## 13. Ce que le résultat ne dira pas
 
 Le résultat ne mesure ni une réponse clinique ni une réponse à un
