@@ -15,7 +15,7 @@ réservés à la préparation et à la finalisation de la note.
 | Q4 — Prédiction expérimentale | **Non mesurable au 9 décembre.** La révision CellGemma est fixée. Le criblage GEO élargi a examiné 38 titres, et l'examen des sous-séries PC9 n'a pas établi de contraste traitement–témoin apparié et répété. | Aucun jeu de test admis ni calcul effectué au 9 décembre. **Mise à jour du 10 décembre** : GSE345058 est admissible sous réserve ; son absence des corpus d’entraînement est vérifiée dans [CONTAMINATION.md](../CONTAMINATION.md). Il compte 4 lots, 1 000 perturbations et plus de 10 000 témoins par lot. Le protocole, l’échantillon et le décodeur sont fixés au 11 décembre ; le passage unique reste à faire. |
 | Q5 — Comparaisons et limites | Le [tableau des benchmarks publiés](../REVUE-TECHNOLOGIES.md#q5--benchmarks-publiés-et-portée) indique ce qui a été mesuré par les sources. Localement, AlphaMissense est discordant avec ClinVar sur HbS et concordant en catégorie sur PAH. La référence « gène seul » produit la même requête Open Targets que le parcours enrichi. La fiche ClinPGx confirme l'identité GRCh38 du locus de l'essai PharmCAT. | Ces exemples vérifient les contrôles de sources. Ils ne mesurent ni un taux d'erreur ni un gain de classement attribuable au score. |
 | Q6 — Ressources | Le matcher traite un million de lignes supplémentaires en 39,52 s, avec un pic résident de 1 392,9 Mio. CellGemma se charge sur CPU en 23,39 s, avec un pic résident de 14,81 Gio. | Une inférence tourne sur le poste sans GPU ni dépense. Pour 2 400 jetons d’entrée, mesurés le 10 décembre : premier jeton en 180 à 224 s, décodage de 0,29 s par jeton, pic de 18,0 Gio. Une requête Q4 réelle est deux fois plus longue et prend environ 40 min. Ordres de grandeur sur un portable, une série à 2 400 jetons. |
-| Q7 — Prototype | **Deux gènes vérifiés.** Le point d'entrée produit une piste de recherche pour HbS et pour PAH, avec la classification et le statut de revue ClinVar ainsi qu'un contexte Open Targets versionné. Il renvoie « données insuffisantes » pour les deux génotypes manquants. | Le parcours accepte deux allèles configurés et utilise des réponses archivées. Seul HbS part des coordonnées du VCF synthétique ; pour PAH, le VCF ne sert que de contrôle d'entrée. Les mesures de temps et de mémoire portent sur HbS. Le verdict du sprint reste à établir. |
+| Q7 — Prototype | **Deux gènes vérifiés.** Le point d'entrée produit une piste de recherche pour HbS et pour PAH, avec la classification et le statut de revue ClinVar ainsi qu'un contexte Open Targets versionné. Il renvoie « données insuffisantes » pour les deux génotypes manquants. | Le parcours accepte deux allèles configurés et utilise des réponses archivées. Seul HbS part des coordonnées du VCF synthétique ; pour PAH, le VCF ne sert que de contrôle d'entrée. Les mesures de temps et de mémoire portent sur HbS. Les moteurs 1 et 2 passent, avec la réserve écrite plus bas. |
 
 ## Vérification du cas synthétique Q7
 
@@ -269,6 +269,24 @@ inédites, pas sur des gènes inédits.
 d’entraînement et en réserve une partie pour son propre test. Ces nombres
 sont donc un maximum probable pour les cribles comptés. Les cribles HepG2,
 Jurkat et Virtual Cell Challenge ne sont pas comptés.
+
+## Statut des moteurs 1 et 2, 11 décembre
+
+**Les moteurs 1 et 2 passent** les critères de Q7 fixés dans le
+[plan du sprint](SPRINT-10J.md). Ce statut est arrêté avant de connaître le
+score de Q4.
+
+| Critère de Q7 | Constat du 11 décembre |
+| --- | --- |
+| Un VCF synthétique est traité de bout en bout | HbS : oui. PAH : le VCF sert de contrôle d’entrée, l’annotation vient d’une requête par identifiant. |
+| La piste donne la source, la version et le niveau de preuve | Oui pour les deux : ClinVar, Ensembl VEP et AlphaMissense, Open Targets. |
+| Un second cas renvoie « données insuffisantes » | Oui pour les deux VCF incomplets, avec le code 0. |
+| Entrées, sorties, temps, mémoire et limites consignés | Oui, plus haut dans ce document ; temps et mémoire mesurés sur HbS. |
+
+**Réserve** : deux variants connus, choisis d’avance, avec des réponses
+archivées et des pistes rédigées dans le code. Ce résultat montre que chaque
+preuve est traçable. Il ne montre pas que les moteurs trouvent des pistes
+nouvelles, ni qu’ils en classent.
 
 ## Comparaisons à conserver dans la note de décision
 
