@@ -165,6 +165,16 @@ def decoder_features(up: Sequence[str], down: Sequence[str]) -> list[tuple[str, 
     return rows
 
 
+def signature_scores(up: Sequence[str], down: Sequence[str], gene_symbols: Sequence[str]) -> np.ndarray:
+    """Score signé par gène, sans décodeur : de ±1 au premier rang vers 0 au dernier, 0 si absent."""
+    index = {symbol.upper(): i for i, symbol in enumerate(gene_symbols)}
+    scores = np.zeros(len(gene_symbols))
+    for sign, genes in ((1.0, up), (-1.0, down)):
+        for rank, gene in enumerate(genes):
+            scores[index[gene]] = sign * (1.0 - rank / len(genes))
+    return scores
+
+
 def pearson(a: np.ndarray, b: np.ndarray) -> float:
     """Corrélation de Pearson ; NaN si l'une des séries est constante."""
     a = np.asarray(a, dtype=np.float64)

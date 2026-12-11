@@ -157,7 +157,10 @@ La règle de SPRINT-10J s’applique telle quelle :
 
 ## 11. Analyses secondaires, sans valeur de décision
 
-- La corrélation de la référence « aucun effet » (réponse nulle).
+- La référence « aucun effet » (réponse nulle). Sa corrélation de Pearson
+  n’est pas définie, car une réponse nulle est constante : elle est signalée
+  comme telle.
+- La **signature sans décodeur**, ajoutée le 11 décembre (section 12).
 - Le recouvrement entre les 40 gènes testés et les gènes éteints dans les
   cribles du réglage fin (Nadig & Replogle, Norman, VCC). Les cribles à
   l’échelle du génome rendent ce recouvrement probablement élevé. La mesure
@@ -212,6 +215,41 @@ Le passage unique se fait donc sur Kaggle, gratuit, avec deux GPU T4 :
   282 s pour SRP19. Le passage unique se fait donc sur Kaggle, pour 6 h 30
   au plus si toutes les requêtes atteignent la limite.
 - Le décodeur reste choisi sur l’essai à blanc du CPU (section 7).
+
+### Limite de la mesure principale et signature sans décodeur
+
+Ajout du 11 décembre, pendant la génération du passage unique, avant d’avoir
+reçu une sortie de test ou calculé un score. Il ne s’appuie que sur le
+développement. La mesure principale et la décision ne changent pas.
+
+**Limite.** Le calcul du score a été répété avec des listes parfaites : les
+vrais gènes, dans l’ordre de leur écart réel à la référence, pour 40
+perturbations de développement sur deux lots, décodées par `vcc`.
+
+| Longueur de la liste parfaite | Écart moyen à la référence |
+| ---: | ---: |
+| 50 gènes | +0,01 |
+| 200 gènes | +0,04 |
+| 1 000 gènes | −0,15 |
+
+Or neuf des dix sorties de l’essai à blanc approchent 1 000 gènes. À cette
+longueur, même une prédiction parfaite reste sous la référence. Cause
+probable : les décodeurs sont appris sur des groupes de 3 à 20 cellules, aux
+effets plus amples que nos moyennes. **Un score négatif ne prouvera donc pas,
+à lui seul, que CellGemma prédit mal.** Un score positif, lui, resterait
+probant.
+
+**Signature sans décodeur**, secondaire, sans valeur de décision :
+
+- Score d’un gène : `+(1 − rang / n)` s’il est annoncé en hausse,
+  `−(1 − rang / n)` s’il est annoncé en baisse, 0 s’il est absent. Le rang
+  part de 0 et `n` est le nombre de gènes annoncés dans ce sens.
+- Mesure : corrélation de Pearson, sur les 1 000 gènes évalués, entre ce score
+  et l’écart réel à la référence, `réponse observée − réponse moyenne`. Une
+  corrélation non définie ou une requête en échec compte pour 0.
+- Agrégation et intervalle : comme en section 8.
+- Repères sur le développement : −0,07 pour CellGemma sur l’essai à blanc,
+  0,86 pour la liste parfaite de 1 000 gènes.
 
 ## 13. Ce que le résultat ne dira pas
 

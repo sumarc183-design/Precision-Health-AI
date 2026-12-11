@@ -164,5 +164,14 @@ class DevelopmentTests(unittest.TestCase):
             q4.group_means(self.sums, np.array([2, 0, 1, 3]), self.batches, self.perts)
 
 
+class TestSignatureScores(unittest.TestCase):
+    def test_signe_rang_et_absence(self):
+        scores = q4.signature_scores(["A", "B"], ["C"], ["a", "B", "C", "D"])
+        self.assertEqual(scores.tolist(), [1.0, 0.5, -1.0, 0.0])
+
+    def test_sortie_vide(self):
+        self.assertEqual(q4.signature_scores([], [], ["A", "B"]).tolist(), [0.0, 0.0])
+
+
 if __name__ == "__main__":
     unittest.main()

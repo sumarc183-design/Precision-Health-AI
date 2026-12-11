@@ -284,28 +284,37 @@ def score(arguments: argparse.Namespace) -> None:
         raise SystemExit("Les agrégats ne sont pas ceux des lots de test : arrêt.")
     records = [json.loads(line) for line in arguments.sorties.read_text(encoding="utf-8").splitlines() if line]
     sample = context["summary"]["echantillon_test"]
+    expected = {(p, batch): seed for p, batch, seed in test_requests(sample)}
+    if any(expected.get((r["perturbation"], r["lot"])) != r["graine"] for r in records):
+        raise SystemExit("Une sortie ne correspond pas aux requêtes du passage unique : arrêt.")
     units = complete_units(records, sample)
     decoder = ExpressionDecoder(arguments.snapshot / "decoders" / arguments.decodeur)
     reference, evaluated, symbols = context["reference"], context["evaluated"], context["symbols"]
 
     rows = []
     for perturbation, outputs in units:
-        observed, predicted = [], []
+        observed, predicted, signatures = [], [], []
         for batch in q4.TEST_BATCHES:
             control = context["means"][(batch, q4.CONTROL_LABEL)]
             observed_full = q4.observed_response(context["means"][(batch, perturbation)], control)
             text = outputs[batch]
             if text is None:
                 prediction = reference
+                signatures.append(0.0)
             else:
                 baseline = np.maximum(0.0, control + reference)
                 prediction = reference + residual(text, baseline, symbols, decoder)
+                known = {s.upper() for s in symbols}
+                signature = q4.signature_scores(*q4.parse_signed_genes(text, known), symbols)
+                r_signature = q4.pearson(signature[evaluated], (observed_full - reference)[evaluated])
+                signatures.append(0.0 if np.isnan(r_signature) else r_signature)
             observed.append(observed_full[evaluated])
             predicted.append(prediction[evaluated])
         gap = q4.perturbation_gap(observed, predicted, reference[evaluated])
         rows.append({
             "perturbation": perturbation,
             "ecart": gap,
+            "r_signature": float(np.mean(signatures)),
             "echecs": sum(text is None for text in outputs.values()),
             "r_reference": [q4.pearson(reference[evaluated], o) for o in observed],
         })
@@ -314,12 +323,16 @@ def score(arguments: argparse.Namespace) -> None:
     try:
         mean, low, high = q4.bootstrap_interval([row["ecart"] for row in rows])
         result.update({"ecart_moyen": mean, "ic95": [low, high]})
+        signature = q4.bootstrap_interval([row["r_signature"] for row in rows])
+        result["secondaire_signature"] = {"r_moyen": signature[0], "ic95": list(signature[1:])}
         result["decision"] = q4.decision(low, arguments.moteurs_1_2 == "oui", len(rows))
     except q4.InsufficientData:
         result["decision"] = q4.decision(float("nan"), arguments.moteurs_1_2 == "oui", 0)
         result["statut"] = "données insuffisantes"
     durations = [r["duree_s"] for r in records if r.get("statut") == "ok"]
     result["durees_s"] = {"n": len(durations), "mediane": float(np.median(durations)) if durations else None}
+    lengths = [r["jetons_generes"] for r in records if r.get("statut") == "ok" and "jetons_generes" in r]
+    result["jetons_generes"] = {"n": len(lengths), "mediane": float(np.median(lengths)) if lengths else None}
     arguments.output.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({k: v for k, v in result.items() if k != "par_perturbation"}, ensure_ascii=False))
 
