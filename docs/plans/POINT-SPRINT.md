@@ -14,7 +14,7 @@ réservés à la préparation et à la finalisation de la note.
 | Q3 — Intégration de données | **Partielle.** CYP3A5 `*1/*3` reste stable avec un million de lignes hors panneau et avec l'ajout d'un second gène. Pour CYP2C19, le matcher renvoie `*2/*38` quand `rs3758581:G` est en phase avec les deux autres variants. Les cas partiel et intermédiaire ont zéro position manquante et aucun appel. Sur HbS, une observation biologique fictive est rattachée au même échantillon synthétique. | Dans le cas partiel, PharmCAT ne renvoie ni diplotype, ni position manquante, ni avertissement. En aval, le code doit traiter cette sortie comme « données insuffisantes », sans inférer une cause que le matcher ne fournit pas. Les essais couvrent deux gènes et un champ biologique fictif. |
 | Q4 — Prédiction expérimentale | **Non mesurable au 9 décembre.** La révision CellGemma est fixée. Le criblage GEO élargi a examiné 38 titres, et l'examen des sous-séries PC9 n'a pas établi de contraste traitement–témoin apparié et répété. | Aucun jeu de test admis ni calcul effectué au 9 décembre. **Mise à jour du 10 décembre** : GSE345058 est admissible sous réserve ; son absence des corpus d’entraînement est vérifiée dans [CONTAMINATION.md](../CONTAMINATION.md). Il compte 4 lots, 1 000 perturbations et plus de 10 000 témoins par lot. Le protocole, le décodeur et l’échantillon restent à fixer avant le passage unique. |
 | Q5 — Comparaisons et limites | Le [tableau des benchmarks publiés](../REVUE-TECHNOLOGIES.md#q5--benchmarks-publiés-et-portée) indique ce qui a été mesuré par les sources. Localement, AlphaMissense est discordant avec ClinVar sur HbS et concordant en catégorie sur PAH. La référence « gène seul » produit la même requête Open Targets que le parcours enrichi. La fiche ClinPGx confirme l'identité GRCh38 du locus de l'essai PharmCAT. | Ces exemples vérifient les contrôles de sources. Ils ne mesurent ni un taux d'erreur ni un gain de classement attribuable au score. |
-| Q6 — Ressources | Le matcher traite un million de lignes supplémentaires en 39,52 s, avec un pic résident de 1 392,9 Mio. CellGemma se charge sur CPU en 23,39 s, avec un pic résident de 14,81 Gio. | Une inférence tourne sur le poste sans GPU ni dépense. À la longueur réelle de 2 400 jetons, mesurée le 10 décembre : premier jeton en 180 à 224 s, décodage de 0,29 s par jeton, pic de 18,0 Gio, soit 8 à 14 min par requête. Ordres de grandeur sur un portable, une série à cette longueur. |
+| Q6 — Ressources | Le matcher traite un million de lignes supplémentaires en 39,52 s, avec un pic résident de 1 392,9 Mio. CellGemma se charge sur CPU en 23,39 s, avec un pic résident de 14,81 Gio. | Une inférence tourne sur le poste sans GPU ni dépense. Pour 2 400 jetons d’entrée, mesurés le 10 décembre : premier jeton en 180 à 224 s, décodage de 0,29 s par jeton, pic de 18,0 Gio. Une requête Q4 réelle est deux fois plus longue et prend environ 40 min. Ordres de grandeur sur un portable, une série à 2 400 jetons. |
 | Q7 — Prototype | **Deux gènes vérifiés.** Le point d'entrée produit une piste de recherche pour HbS et pour PAH, avec la classification et le statut de revue ClinVar ainsi qu'un contexte Open Targets versionné. Il renvoie « données insuffisantes » pour les deux génotypes manquants. | Le parcours accepte deux allèles configurés et utilise des réponses archivées. Seul HbS part des coordonnées du VCF synthétique ; pour PAH, le VCF ne sert que de contrôle d'entrée. Les mesures de temps et de mémoire portent sur HbS. Le verdict du sprint reste à établir. |
 
 ## Vérification du cas synthétique Q7
@@ -184,18 +184,20 @@ distante n’est nécessaire pour cet ordre de grandeur.
 continue, avec une variation proche d’un facteur deux entre séries. Les
 entrées mesurées sont courtes. Une requête CellGemma réelle comporte une
 cellule de référence et une prédiction de base, chacune sous forme d’une
-liste classée de 1 000 gènes, soit environ 2 350 jetons en médiane avec la
-phrase de graphe de connaissances, et 2 900 au 90ᵉ centile. Cette longueur a
-été mesurée le 10 décembre à 2 400 jetons, sur une seule série.
+liste classée de 1 000 gènes, plus la phrase de graphe de connaissances.
+L’estimation de 2 350 jetons en médiane écrite le 10 décembre était fausse :
+elle comptait un jeton par gène, le tokenizer en compte deux. Les requêtes de
+l’essai à blanc vont d’environ 4 200 à 4 900 jetons. La mesure du 10 décembre,
+une seule série à 2 400 jetons, ne couvre donc pas cette longueur.
 
 **Budget d’une évaluation Q4 sur ce poste** : la sortie vise environ 1 000
-gènes signés, soit 1 000 à 2 000 jetons, avec `max_new_tokens=8192` dans la
-configuration d’évaluation du modèle. Une requête coûte donc de 8 à 14 min,
-et une nuit de 12 h couvre de 50 à 90 requêtes. Sans dépense, une évaluation
-Q4 porte donc sur un échantillon d’environ 40 perturbations par lot de test,
-tiré au hasard et fixé avant le test. Décision du 10 décembre : l’évaluation
-reste sur ce poste, sans GPU, avec cet échantillon. L’intervalle de
-confiance sera plus large qu’avec toutes les perturbations.
+gènes signés, soit 2 000 jetons, limite retenue le 10 décembre. Une requête
+prend environ 40 min sur le poste, et non 8 à 14 min comme estimé d’abord :
+80 requêtes demanderaient plus de 50 h. Décision du 10 décembre au soir : le
+passage unique se fait sur Kaggle, avec deux GPU T4 gratuits, en gardant
+l’échantillon de 40 perturbations. Le contrôle du 11 décembre y mesure 83 et
+282 s par requête. L’intervalle de confiance sera plus large qu’avec toutes
+les perturbations.
 
 ## Comparaisons à conserver dans la note de décision
 

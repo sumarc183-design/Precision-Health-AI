@@ -42,11 +42,13 @@ choix des gènes, à la normalisation ou au décodeur.
   de cellules, dont 925 ont une phrase, au 10 décembre.
 - Échantillon de test : **40 perturbations** tirées au hasard parmi les
   éligibles, avec `numpy.random.default_rng(42)`, la liste triée par nom
-  avant le tirage. Le budget du poste fixe cette taille : 8 à 14 min par
-  requête, soit 80 requêtes pour 40 perturbations sur deux lots de test.
+  avant le tirage. Le budget de calcul fixe cette taille : 40 perturbations
+  sur deux lots de test, 80 requêtes. Voir l’amendement de la section 12.
 - Échantillon de développement : 10 perturbations tirées de la même façon
   parmi les éligibles restantes, avec la graine 43, pour l’essai à blanc.
-- L’ordre d’exécution des requêtes de test est l’ordre du tirage.
+- L’ordre d’exécution des requêtes de test est l’ordre du tirage ; pour
+  chaque perturbation, la requête de `batch3` précède celle de `batch4`.
+  Le rang `i` de la section 6 compte les 80 requêtes dans cet ordre.
 
 ## 4. Réponse observée
 
@@ -81,7 +83,9 @@ Elle est calculée une fois sur le développement.
 ## 6. Simulation CellGemma
 
 - Modèle : `google/cellgemma-e4b`, révision
-  `6212145e0131d3744171739ea5232afc6aaa7c76`, sur CPU en bfloat16.
+  `6212145e0131d3744171739ea5232afc6aaa7c76`. Essai à blanc sur le CPU
+  du PC en bfloat16 ; passage unique sur Kaggle, deux GPU T4, en bfloat16
+  (section 12).
 - Une requête par perturbation et par lot de test.
 - Modèle de requête : celui de la fiche du modèle, sans modification.
   - `Source:` : les 1 000 gènes les plus exprimés dans la moyenne des
@@ -94,8 +98,10 @@ Elle est calculée une fois sur le développement.
     connaissances du gène dans `kg_sentences.json`. Le libellé
     « knockdown » est celui du modèle ; l’expérience est un knock-out, ce qui
     est déclaré comme écart de modalité.
-- Génération : `do_sample=True`, `temperature=0.7`, `max_new_tokens=8192`,
-  comme dans l’évaluation publiée. Graine `torch.manual_seed(1000 + i)` pour
+- Génération : `do_sample=True`, `temperature=0.7`, `max_new_tokens=2000`.
+  Le tokenizer compte deux jetons par gène, le gène et une espace, donc 2 000
+  jetons correspondent à environ 1 000 gènes générés, la convention du rapport
+  pour son coût d’inférence (tableau A.3). Voir la section 12. Graine `torch.manual_seed(1000 + i)` pour
   la requête de rang `i`. Un seul tirage par requête.
 - Prédiction : réponse moyenne de la section 5 plus le résidu décodé.
 
@@ -159,7 +165,55 @@ La règle de SPRINT-10J s’applique telle quelle :
   perturbation inédite.
 - Les longueurs de sortie et les durées réelles de chaque requête.
 
-## 12. Ce que le résultat ne dira pas
+## 12. Amendement des 10 et 11 décembre 2026
+
+La première requête de l’essai à blanc, sur MCRS1 avec `max_new_tokens=8192`,
+a compté 4 774 jetons d’entrée, a atteint la limite de 8 192 jetons sans
+s’arrêter et a duré 101 min. À ce coût, l’essai à blanc durerait environ 17 h
+et les 80 requêtes de test environ 135 h, hors du calendrier du sprint.
+
+La limite de génération passe donc à 2 000 jetons, soit environ 1 000 gènes,
+la convention du rapport. La raison est le coût, pas le résultat. Ce choix
+peut défavoriser le modèle si sa sortie utile dépasse 1 000 gènes. Il
+s’applique à l’essai à blanc, relancé depuis le début, et au passage unique.
+La requête écartée est conservée hors du dépôt et son résultat est publié avec
+celui de l’essai : r = 0,585 pour la référence, de 0,00 à 0,05 pour CellGemma
+selon le décodeur, sur une seule requête de développement.
+
+L’estimation de 2 350 jetons d’entrée écrite plus tôt le même jour était
+fausse : elle comptait un jeton par gène.
+
+### Machine du passage unique
+
+L’essai à blanc relancé mesure environ 42 min par requête sur le PC, pas
+17. Les 80 requêtes demanderaient environ 56 h, hors du calendrier.
+
+Le passage unique se fait donc sur Kaggle, gratuit, avec deux GPU T4 :
+
+- Les requêtes sont écrites sur le PC par `python -m src.q4_run requetes
+  --mode test --passage-unique` et déposées dans un jeu de données Kaggle
+  privé. Elles ne contiennent aucune réponse observée. Le score est calculé
+  sur le PC par `python -m src.q4_run score`.
+- La génération suit `kaggle/q4_generer.ipynb` : mêmes révision, modèle de
+  requête, température, limite et graines. Le jeton Hugging Face est un
+  secret Kaggle, jamais écrit.
+- Précision : bfloat16, comme sur le PC. Un premier contrôle en float16, le
+  11 décembre, a échoué dès la première requête de développement : les
+  probabilités contenaient des `inf` ou des `nan`. Même en bfloat16 et avec
+  la même graine, les sorties du GPU diffèrent de celles du CPU.
+- **Contrôle avant le test** : les deux premières requêtes de l’essai à
+  blanc (MCRS1, SRP19, mêmes graines 2000 et 2001, mêmes requêtes au jeton
+  près : 4 774 et 4 914 jetons) sont générées sur Kaggle. Le passage unique
+  n’est lancé que si les deux sorties sont lisibles et sans échec
+  numérique. Sinon, il se fait sur le PC, le calendrier de la section 10
+  restant le même.
+- **Résultat du contrôle, 11 décembre** : réussi en bfloat16. Les deux
+  sorties sont lisibles : 543 jetons en 83 s pour MCRS1, 2 000 jetons en
+  282 s pour SRP19. Le passage unique se fait donc sur Kaggle, pour 6 h 30
+  au plus si toutes les requêtes atteignent la limite.
+- Le décodeur reste choisi sur l’essai à blanc du CPU (section 7).
+
+## 13. Ce que le résultat ne dira pas
 
 Le résultat ne mesure ni une réponse clinique ni une réponse à un
 médicament. Il mesure la prédiction de la réponse transcriptionnelle à
