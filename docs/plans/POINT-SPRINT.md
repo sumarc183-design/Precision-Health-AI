@@ -12,7 +12,7 @@ réservés à la préparation et à la finalisation de la note.
 | Q1 — Compatibilité | **Seuil atteint sur un cas synthétique.** Un VCF fictif a alimenté Ensembl VEP + AlphaMissense, puis l'identifiant HBB a alimenté Open Targets sans ressaisie. La jointure a aussi été rejouée sur PAH. | Deux gènes et un parcours synthétique vérifiés. La compatibilité des autres outils reste à établir. |
 | Q2 — Données minimales | **Documentées pour les contrôles exécutés.** Retrait champ par champ sur HbS pour le moteur 1 et sur les réponses HBB/PAH pour le moteur 2. Les données indispensables manquantes déclenchent l'abstention. | Les contrôles portent sur deux exemples et ce format de sortie. Ils restent à étendre à une chaîne générale. |
 | Q3 — Intégration de données | **Partielle.** CYP3A5 `*1/*3` reste stable avec un million de lignes hors panneau et avec l'ajout d'un second gène. Pour CYP2C19, le matcher renvoie `*2/*38` quand `rs3758581:G` est en phase avec les deux autres variants. Les cas partiel et intermédiaire ont zéro position manquante et aucun appel. Sur HbS, une observation biologique fictive est rattachée au même échantillon synthétique. | Dans le cas partiel, PharmCAT ne renvoie ni diplotype, ni position manquante, ni avertissement. En aval, le code doit traiter cette sortie comme « données insuffisantes », sans inférer une cause que le matcher ne fournit pas. Les essais couvrent deux gènes et un champ biologique fictif. |
-| Q4 — Prédiction expérimentale | **Non mesurable au 9 décembre.** La révision CellGemma est fixée. Le criblage GEO élargi a examiné 38 titres, et l'examen des sous-séries PC9 n'a pas établi de contraste traitement–témoin apparié et répété. | Aucun jeu de test admis ni calcul effectué au 9 décembre. **Mise à jour du 10 décembre** : GSE345058 est admissible sous réserve ; son absence des corpus d’entraînement est vérifiée dans [CONTAMINATION.md](../CONTAMINATION.md). Il compte 4 lots, 1 000 perturbations et plus de 10 000 témoins par lot. Le protocole, le décodeur et l’échantillon restent à fixer avant le passage unique. |
+| Q4 — Prédiction expérimentale | **Non mesurable au 9 décembre.** La révision CellGemma est fixée. Le criblage GEO élargi a examiné 38 titres, et l'examen des sous-séries PC9 n'a pas établi de contraste traitement–témoin apparié et répété. | Aucun jeu de test admis ni calcul effectué au 9 décembre. **Mise à jour du 10 décembre** : GSE345058 est admissible sous réserve ; son absence des corpus d’entraînement est vérifiée dans [CONTAMINATION.md](../CONTAMINATION.md). Il compte 4 lots, 1 000 perturbations et plus de 10 000 témoins par lot. Le protocole, l’échantillon et le décodeur sont fixés au 11 décembre ; le passage unique reste à faire. |
 | Q5 — Comparaisons et limites | Le [tableau des benchmarks publiés](../REVUE-TECHNOLOGIES.md#q5--benchmarks-publiés-et-portée) indique ce qui a été mesuré par les sources. Localement, AlphaMissense est discordant avec ClinVar sur HbS et concordant en catégorie sur PAH. La référence « gène seul » produit la même requête Open Targets que le parcours enrichi. La fiche ClinPGx confirme l'identité GRCh38 du locus de l'essai PharmCAT. | Ces exemples vérifient les contrôles de sources. Ils ne mesurent ni un taux d'erreur ni un gain de classement attribuable au score. |
 | Q6 — Ressources | Le matcher traite un million de lignes supplémentaires en 39,52 s, avec un pic résident de 1 392,9 Mio. CellGemma se charge sur CPU en 23,39 s, avec un pic résident de 14,81 Gio. | Une inférence tourne sur le poste sans GPU ni dépense. Pour 2 400 jetons d’entrée, mesurés le 10 décembre : premier jeton en 180 à 224 s, décodage de 0,29 s par jeton, pic de 18,0 Gio. Une requête Q4 réelle est deux fois plus longue et prend environ 40 min. Ordres de grandeur sur un portable, une série à 2 400 jetons. |
 | Q7 — Prototype | **Deux gènes vérifiés.** Le point d'entrée produit une piste de recherche pour HbS et pour PAH, avec la classification et le statut de revue ClinVar ainsi qu'un contexte Open Targets versionné. Il renvoie « données insuffisantes » pour les deux génotypes manquants. | Le parcours accepte deux allèles configurés et utilise des réponses archivées. Seul HbS part des coordonnées du VCF synthétique ; pour PAH, le VCF ne sert que de contrôle d'entrée. Les mesures de temps et de mémoire portent sur HbS. Le verdict du sprint reste à établir. |
@@ -199,13 +199,61 @@ l’échantillon de 40 perturbations. Le contrôle du 11 décembre y mesure 83 e
 282 s par requête. L’intervalle de confiance sera plus large qu’avec toutes
 les perturbations.
 
+## Essai à blanc de Q4, 11 décembre
+
+Dix perturbations de développement sur `batch1`, une requête chacune, selon le
+[protocole Q4](PROTOCOLE-Q4.md). Les dix sorties sont lisibles : Q4 est donc
+mesurable à ce stade. Aucun lot de test n’a été lu.
+
+| Décodeur | Corrélation moyenne |
+| --- | --- |
+| `vcc` | **0,38** |
+| `k562` | 0,34 |
+| `rpe1` | 0,33 |
+| `hepg2` | 0,32 |
+| `jurkat` | 0,30 |
+| `norman` | 0,28 |
+| Référence simple | **0,80** |
+
+**Décodeur retenu pour le passage unique : `vcc`**, selon la section 7 du
+protocole.
+
+| Perturbation | Jetons générés | r référence | r CellGemma (`vcc`) |
+| --- | --- | --- | --- |
+| MCRS1 | 2000 | 0,59 | 0,14 |
+| SRP19 | 1103 | 0,81 | 0,52 |
+| ARNT2 | 2000 | 0,84 | 0,55 |
+| NR2F2 | 2000 | 0,84 | 0,38 |
+| PPAT | 2000 | 0,85 | 0,45 |
+| LARP7 | 2000 | 0,77 | 0,35 |
+| ALG12 | 2000 | 0,89 | 0,38 |
+| EIF2B2 | 2000 | 0,66 | 0,27 |
+| HMGCR | 2000 | 0,87 | 0,40 |
+| OR2T5 | 2000 | 0,89 | 0,32 |
+
+**Résultat négatif sur le développement** : CellGemma est sous la référence
+pour les dix perturbations.
+
+**Contrôle du décodage**, exploratoire et sans valeur de décision : notre code
+suit celui de la fiche du modèle. Le résidu prédit est environ trois fois trop
+ample, mais réduire son amplitude ne suffit pas. Multiplié par 1, 0,25, 0,10
+ou 0,05, il reste sous la référence pour les dix perturbations. Son signe est
+juste dans 45 % des cas et sa corrélation avec l’écart réel à la référence est
+de −0,04.
+
+**Limites** : dix perturbations, un seul tirage, un seul lot. La référence est
+avantagée ici, car elle est calculée avec le lot 1 et ces dix perturbations ;
+ce ne sera pas le cas sur le test. La fiche du modèle prévient que les
+décodeurs se transfèrent mal d’une technique de mesure à l’autre, et aucun ne
+couvre A549.
+
 ## Comparaisons à conserver dans la note de décision
 
 | Référence | Ce qu'elle vérifie | Portée du résultat |
 | --- | --- | --- |
 | ClinVar sur l'allèle normalisé | Concordance ou discordance d'une prédiction AlphaMissense avec la classification germinale archivée. | Deux variants publics choisis pour vérifier le contrôle des sources. |
 | Requête Open Targets à partir du gène seul | Contribution du score au résultat de la jointure actuelle. | Les requêtes sont identiques. La valeur ajoutée du score pour classer des pistes reste ouverte. |
-| Réponse moyenne pour CellGemma | Écart de performance expérimentale à une référence simple, selon le protocole de Q4. | Mesure en attente d'un jeu admissible et d'un protocole figé. |
+| Réponse moyenne pour CellGemma | Écart de performance expérimentale à une référence simple, selon le protocole de Q4. | Protocole figé. Essai à blanc fait ; passage unique sur le test à faire. |
 
 ## Preuves et résultats détaillés
 
