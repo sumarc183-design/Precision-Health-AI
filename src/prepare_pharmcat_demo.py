@@ -4,7 +4,6 @@ import argparse
 from hashlib import sha256
 from pathlib import Path
 
-
 DATA_DIR = Path(__file__).resolve().parents[1] / "data"
 PANEL_SHA256 = "63f49b9004b6a5ca921deebe8ec59f8e45f6990543e07b7890c0d6201f5e69fc"
 TARGET_GENE = "CYP3A5"

@@ -1,0 +1,7 @@
+# Evaluation Q4 de CellGemma et mesure Q6, sur le PC (Python 3.12)
+-r requirements.txt
+torch==2.15.0
+transformers==5.27.0
+safetensors==0.8.0
+pyarrow==26.0.1
+psutil==7.2.2

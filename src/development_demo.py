@@ -3,7 +3,6 @@
 import argparse
 import json
 
-
 SYNTHETIC_VCF = """##fileformat=VCFv4.2
 ##contig=<ID=FICTIF,length=100>
 ##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">

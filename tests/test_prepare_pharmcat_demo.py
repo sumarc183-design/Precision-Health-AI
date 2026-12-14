@@ -22,16 +22,16 @@ class PreparePharmcatDemoTests(unittest.TestCase):
 
     def test_writes_all_target_positions_and_the_expected_genotypes(self):
         panel_contents = (
-            "##contig=<ID=chr7,assembly=GRCh38.p14>\n"
-            "##contig=<ID=chr10,assembly=GRCh38.p14>\n"
-            "chr7\t101\t.\tT\tTA\t.\tPASS\tPX=CYP3A5\tGT\t0/0\n"
-            "chr7\t102\t.\tG\tA\t.\tPASS\tPX=CYP3A4\tGT\t0/0\n"
-            "chr7\t103\t.\tC\tT\t.\tPASS\tPX=CYP3A4,CYP3A5\tGT\t0/0\n"
-            "chr7\t99672916\trs776746\tT\tC\t.\tPASS\tPX=CYP3A5\tGT\t0/0\n"
-            "chr10\t94775367\trs12769205\tA\tG\t.\tPASS\tPX=CYP2C19\tGT\t0/0\n"
-            "chr10\t94781859\trs4244285\tG\tA\t.\tPASS\tPX=CYP2C19\tGT\t0/0\n"
-            "chr10\t94842866\trs3758581\tA\tG\t.\tPASS\tPX=CYP2C19\tGT\t0/0\n"
-        ).encode()
+            b"##contig=<ID=chr7,assembly=GRCh38.p14>\n"
+            b"##contig=<ID=chr10,assembly=GRCh38.p14>\n"
+            b"chr7\t101\t.\tT\tTA\t.\tPASS\tPX=CYP3A5\tGT\t0/0\n"
+            b"chr7\t102\t.\tG\tA\t.\tPASS\tPX=CYP3A4\tGT\t0/0\n"
+            b"chr7\t103\t.\tC\tT\t.\tPASS\tPX=CYP3A4,CYP3A5\tGT\t0/0\n"
+            b"chr7\t99672916\trs776746\tT\tC\t.\tPASS\tPX=CYP3A5\tGT\t0/0\n"
+            b"chr10\t94775367\trs12769205\tA\tG\t.\tPASS\tPX=CYP2C19\tGT\t0/0\n"
+            b"chr10\t94781859\trs4244285\tG\tA\t.\tPASS\tPX=CYP2C19\tGT\t0/0\n"
+            b"chr10\t94842866\trs3758581\tA\tG\t.\tPASS\tPX=CYP2C19\tGT\t0/0\n"
+        )
         with tempfile.TemporaryDirectory() as directory:
             data_dir = Path(directory)
             (data_dir / "pharmcat_positions_3.4.0.vcf").write_bytes(panel_contents)

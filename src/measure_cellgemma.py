@@ -101,7 +101,7 @@ def main() -> None:
     )
     attention_mask = torch.ones_like(input_ids)
 
-    def forward_pass(ids: "torch.Tensor") -> float:
+    def forward_pass(ids: torch.Tensor) -> float:
         start_run = perf_counter()
         with torch.inference_mode():
             model(input_ids=ids, attention_mask=torch.ones_like(ids), use_cache=False)

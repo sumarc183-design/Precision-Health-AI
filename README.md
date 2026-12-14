@@ -8,6 +8,14 @@ documenter des hypothèses et leurs sources.
 
 Le prototype actuel n’est pas un dispositif médical.
 
+| Pour voir | Lien |
+| --- | --- |
+| L’état de chaque question | [Point de sprint](docs/plans/POINT-SPRINT.md) |
+| Le plan et les critères | [Sprint de 10 jours](docs/plans/SPRINT-10J.md) |
+| L’évaluation de CellGemma | [Protocole Q4](docs/plans/PROTOCOLE-Q4.md) |
+| La décision, en préparation | [Note du 18 décembre](docs/plans/DECISION-18-DECEMBRE-2026.md) |
+| Une démonstration | [Démonstration locale](#démonstration-locale) |
+
 ## Périmètre actuel
 
 - Le sprint vérifie les chaînes d'analyse sur des cas synthétiques et documente
@@ -30,7 +38,7 @@ Le prototype actuel n’est pas un dispositif médical.
 | --- | --- | --- |
 | 1 — Comprendre | Rapprocher génome complet, données biologiques et cliniques pour formuler des hypothèses sur les mécanismes propres à un profil individuel. | Annotation d’allèles et comparaison de preuves sur des cas synthétiques. |
 | 2 — Sélectionner | Identifier et hiérarchiser des molécules candidates, explorer leur repositionnement et des combinaisons thérapeutiques. | Liaison gène–maladie avec Open Targets et restitution de pistes sourcées. |
-| 3 — Simuler | Prédire les réponses moléculaires, cellulaires et biologiques d’un profil individuel aux pistes retenues. | Chargement local de CellGemma mesuré. Performance prédictive externe non mesurable à ce stade. |
+| 3 — Simuler | Prédire les réponses moléculaires, cellulaires et biologiques d’un profil individuel aux pistes retenues. | Chargement local de CellGemma mesuré. Évaluation externe décrite dans le protocole Q4. |
 | 4 — Optimiser | Étudier la personnalisation des traitements et des doses, ainsi que l’efficacité et la toxicité attendues, par la pharmacogénomique et les modèles PK/PD/PBPK. | Essais PharmCAT sur génotypes synthétiques. Les modèles PK/PD/PBPK restent à évaluer. |
 
 ## Méthode
@@ -46,12 +54,17 @@ La démonstration locale du contrat de sortie utilise une règle fictive intégr
 code. Depuis la racine du dépôt, avec Python 3.12 :
 
 ```powershell
+python -m pip install -r requirements.txt
 python src/development_demo.py --synthetic-vcf appelé
 python src/development_demo.py --synthetic-vcf manquant
 python -m unittest discover -s tests -v
 ```
 
-Les deux premières commandes génèrent chacune un VCF synthétique en mémoire. Un génotype appelé
+Les tests et cette démonstration ne demandent ni donnée, ni modèle, ni clé.
+L’évaluation de CellGemma demande en plus `requirements-q4.txt` et les fichiers
+du [registre des sources](docs/SOURCES.md).
+
+Les deux commandes `development_demo.py` génèrent chacune un VCF synthétique en mémoire. Un génotype appelé
 produit une piste fictive documentée. Un génotype manquant déclenche l'abstention.
 La démonstration `development_demo.py` utilise le contig fictif `FICTIF`.
 
@@ -186,6 +199,9 @@ ignoré par Git.
 - [docs/CONTAMINATION.md](docs/CONTAMINATION.md) — jeux de données exclus du test
 - [docs/REVUE-TECHNOLOGIES.md](docs/REVUE-TECHNOLOGIES.md) — technologies candidates,
   licences et obstacles
+- [docs/plans/PROTOCOLE-Q4.md](docs/plans/PROTOCOLE-Q4.md) — évaluation de CellGemma, code dans `src/q4_*.py`
+- [docs/plans/DECISION-18-DECEMBRE-2026.md](docs/plans/DECISION-18-DECEMBRE-2026.md) — note de décision, en préparation
+- [kaggle/q4_generer.ipynb](kaggle/q4_generer.ipynb) — génération des sorties de CellGemma
 
 ## Licence
 

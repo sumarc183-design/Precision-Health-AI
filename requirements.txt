@@ -1,0 +1,3 @@
+# Demonstrations et tests
+numpy==2.5.5
+pytest
