@@ -1,6 +1,6 @@
 # Point d'avancement du sprint
 
-État au 11 décembre 2026, les constats plus anciens portant leur date. La décision go / pivot / stop est prévue le 18 décembre.
+État au 14 décembre 2026, les constats plus anciens portant leur date. La décision go / pivot / stop est prévue le 18 décembre.
 
 Le criblage Q4 s’achève le 11 décembre avec un jeu admissible sous réserve,
 GSE345058. Les 15, 16, 17 et 18 décembre sont
@@ -11,7 +11,7 @@ réservés à la préparation et à la finalisation de la note.
 | Q1 — Compatibilité | **Seuil atteint sur un cas synthétique.** Un VCF fictif a alimenté Ensembl VEP + AlphaMissense, puis l'identifiant HBB a alimenté Open Targets sans ressaisie. La jointure a aussi été rejouée sur PAH. | Deux gènes et un parcours synthétique vérifiés. La compatibilité des autres outils reste à établir. |
 | Q2 — Données minimales | **Documentées pour les contrôles exécutés.** Retrait champ par champ sur HbS pour le moteur 1 et sur les réponses HBB/PAH pour le moteur 2. Les données indispensables manquantes déclenchent l'abstention. | Les contrôles portent sur deux exemples et ce format de sortie. Ils restent à étendre à une chaîne générale. |
 | Q3 — Intégration de données | **Partielle.** CYP3A5 `*1/*3` reste stable avec un million de lignes hors panneau et avec l'ajout d'un second gène. Pour CYP2C19, le matcher renvoie `*2/*38` quand `rs3758581:G` est en phase avec les deux autres variants. Les cas partiel et intermédiaire ont zéro position manquante et aucun appel. Sur HbS, une observation biologique fictive est rattachée au même échantillon synthétique. | Dans le cas partiel, PharmCAT ne renvoie ni diplotype, ni position manquante, ni avertissement. En aval, le code doit traiter cette sortie comme « données insuffisantes », sans inférer une cause que le matcher ne fournit pas. Les essais couvrent deux gènes et un champ biologique fictif. |
-| Q4 — Prédiction expérimentale | **Évaluation en cours, aucun score au 11 décembre.** La génération du passage unique tourne sur Kaggle. Historique : au 9 décembre, Q4 était non mesurable. La révision CellGemma est fixée. Le criblage GEO élargi a examiné 38 titres, et l'examen des sous-séries PC9 n'a pas établi de contraste traitement–témoin apparié et répété. | Aucun jeu de test admis ni calcul effectué au 9 décembre. **Mise à jour du 10 décembre** : GSE345058 est admissible sous réserve ; son absence des corpus d’entraînement est vérifiée dans [CONTAMINATION.md](../CONTAMINATION.md). Il compte 4 lots, 1 000 perturbations et plus de 10 000 témoins par lot. Le protocole, l’échantillon et le décodeur sont fixés au 11 décembre ; le passage unique est engagé, son score reste à calculer. |
+| Q4 — Prédiction expérimentale | **Mesurée, sous le seuil.** Sur 40 perturbations, l’écart moyen à la référence est de −0,32 (IC à 95 % : −0,36 à −0,28). La règle du protocole donne **pivot**. [Détail](#résultat-de-q4-sur-le-test-13-décembre). Historique : au 9 décembre, Q4 était non mesurable. La révision CellGemma est fixée. Le criblage GEO élargi a examiné 38 titres, et l'examen des sous-séries PC9 n'a pas établi de contraste traitement–témoin apparié et répété. | Aucun jeu de test admis ni calcul effectué au 9 décembre. **Mise à jour du 10 décembre** : GSE345058 est admissible sous réserve ; son absence des corpus d’entraînement est vérifiée dans [CONTAMINATION.md](../CONTAMINATION.md). Il compte 4 lots, 1 000 perturbations et plus de 10 000 témoins par lot. Le protocole, l’échantillon et le décodeur sont fixés au 11 décembre ; le passage unique est terminé et son score calculé une fois, le 13 décembre. Le score porte sur le modèle et le décodeur ensemble. |
 | Q5 — Comparaisons et limites | Le [tableau des benchmarks publiés](../REVUE-TECHNOLOGIES.md#q5--benchmarks-publiés-et-portée) indique ce qui a été mesuré par les sources. Localement, AlphaMissense est discordant avec ClinVar sur HbS et concordant en catégorie sur PAH. La référence « gène seul » produit la même requête Open Targets que le parcours enrichi. La fiche ClinPGx confirme l'identité GRCh38 du locus de l'essai PharmCAT. | Ces exemples vérifient les contrôles de sources. Ils ne mesurent ni un taux d'erreur ni un gain de classement attribuable au score. |
 | Q6 — Ressources | Le matcher traite un million de lignes supplémentaires en 39,52 s, avec un pic résident de 1 392,9 Mio. CellGemma se charge sur CPU en 23,39 s, avec un pic résident de 14,81 Gio. | Une inférence tourne sur le poste sans GPU ni dépense. Pour 2 400 jetons d’entrée, mesurés le 10 décembre : premier jeton en 180 à 224 s, décodage de 0,29 s par jeton, pic de 18,0 Gio. Une requête Q4 réelle est deux fois plus longue et prend environ 40 min. Ordres de grandeur sur un portable, une série à 2 400 jetons. |
 | Q7 — Prototype | **Deux gènes vérifiés.** Le point d'entrée produit une piste de recherche pour HbS et pour PAH, avec la classification et le statut de revue ClinVar ainsi qu'un contexte Open Targets versionné. Il renvoie « données insuffisantes » pour les deux génotypes manquants. | Le parcours accepte deux allèles configurés et utilise des réponses archivées. Seul HbS part des coordonnées du VCF synthétique ; pour PAH, le VCF ne sert que de contrôle d'entrée. Les mesures de temps et de mémoire portent sur HbS. Les moteurs 1 et 2 passent, avec la réserve écrite plus bas. |
@@ -246,6 +246,41 @@ ce ne sera pas le cas sur le test. La fiche du modèle prévient que les
 décodeurs se transfèrent mal d’une technique de mesure à l’autre, et aucun ne
 couvre A549.
 
+## Résultat de Q4 sur le test, 13 décembre
+
+Passage unique selon le [protocole Q4](PROTOCOLE-Q4.md) : 40 perturbations, deux
+lots de test, 80 requêtes terminées sur 80, aucun échec. Le score a été calculé
+une fois.
+
+| Mesure | Valeur | IC à 95 % |
+| --- | ---: | ---: |
+| **Principale** : écart moyen de corrélation, CellGemma − référence | **−0,32** | −0,36 à −0,28 |
+| Secondaire : signature sans décodeur | 0,00 | −0,03 à 0,04 |
+
+La référence simple atteint une corrélation moyenne de 0,67, CellGemma environ
+0,35. CellGemma dépasse la référence pour une perturbation sur 40, SLU7 (+0,14).
+
+**Décision selon la section 9 du protocole : pivot.** Il aurait fallu une borne
+basse au-dessus de zéro. Les moteurs 1 et 2 passent.
+
+**Lecture** : la mesure principale a un biais connu. Sur le développement, une
+liste parfaite de 1 000 gènes donne déjà −0,15. Ce biais ne suffit pas à
+expliquer la signature, calculée sans décodeur : elle ne montre aucun lien
+détectable avec l’écart réel à la référence.
+
+**Limites** :
+
+- les 80 sorties sont coupées à la limite de 2 000 jetons fixée d’avance ;
+  toutes répètent au moins un gène et 13 contiennent des fragments isolés ;
+- un seul tirage par requête, une lignée, des extinctions de gènes ;
+- ce résultat ne dit rien d’une réponse clinique ou d’un médicament.
+
+Empreintes SHA-256, fichiers gardés hors du dépôt : sorties
+`63223cc5a650cf0372da2aef1c7d4434fb09545b7d1e5a8e7a01b510357f7e49`, requêtes
+`f087402843e91b1eea435001c86df4be95c405d9faf506fbee16b96286e8e764`. Code du
+score : commit `3554fb4`. Le fichier de score signale des modifications locales
+dans `src/` ; elles portaient sur d’autres scripts, pas sur ceux de Q4.
+
 ## Recouvrement des gènes de test avec les cribles du réglage fin, 11 décembre
 
 Analyse secondaire de la section 11 du [protocole Q4](PROTOCOLE-Q4.md), sans
@@ -293,7 +328,7 @@ nouvelles, ni qu’ils en classent.
 | --- | --- | --- |
 | ClinVar sur l'allèle normalisé | Concordance ou discordance d'une prédiction AlphaMissense avec la classification germinale archivée. | Deux variants publics choisis pour vérifier le contrôle des sources. |
 | Requête Open Targets à partir du gène seul | Contribution du score au résultat de la jointure actuelle. | Les requêtes sont identiques. La valeur ajoutée du score pour classer des pistes reste ouverte. |
-| Réponse moyenne pour CellGemma | Écart de performance expérimentale à une référence simple, selon le protocole de Q4. | Protocole figé. Essai à blanc fait ; passage unique engagé, score à calculer. |
+| Réponse moyenne pour CellGemma | Écart de performance expérimentale à une référence simple, selon le protocole de Q4. | Protocole figé. Passage unique fait : CellGemma est sous la référence, −0,32 en moyenne. |
 
 ## Preuves et résultats détaillés
 

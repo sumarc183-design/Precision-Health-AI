@@ -1,6 +1,6 @@
 # Décision du 18 décembre 2026
 
-**Brouillon, état au 11 décembre 2026.**
+**Brouillon, état au 14 décembre 2026.**
 
 **Verdict** ____________________________________
 
@@ -19,7 +19,7 @@ CellGemma. Le verdict fixe les priorités du prototype jusqu’au 31 janvier.
 | Q1 — Compatibilité | Le VCF synthétique HbS alimente VEP, puis l’identifiant HBB alimente Open Targets sans ressaisie. Ce parcours atteint le seuil du sprint. |
 | Q2 — Données minimales | Les retraits champ par champ documentent les entrées requises pour HbS et pour le contexte HBB/PAH. La couverture se limite aux formats et cas vérifiés. |
 | Q3 — Intégration | CYP3A5 conserve son appel avec un million de lignes hors panneau. CYP2C19 reste sans appel dans les cas partiel, intermédiaire et en phase opposée. Une observation biologique fictive a été rattachée à l’échantillon HbS. |
-| Q4 — Prédiction expérimentale | Résultat à renseigner. Le jeu GSE345058 est admissible sous réserve : son absence des corpus d’entraînement consultables est vérifiée. Le passage unique est engagé le 11 décembre. Le score portera sur la chaîne complète, modèle et décodeur : sur le développement, même une liste parfaite de 1 000 gènes passe sous la référence. Un score négatif ne prouvera donc pas, à lui seul, que CellGemma prédit mal. |
+| Q4 — Prédiction expérimentale | **Sous le seuil.** Sur 40 perturbations, la corrélation de CellGemma est inférieure de 0,32 en moyenne à celle de la référence simple (IC à 95 % : −0,36 à −0,28). La signature sans décodeur est nulle (0,00 ; −0,03 à 0,04). Le jeu GSE345058 est admissible sous réserve : son absence des corpus d’entraînement consultables est vérifiée. Le score porte sur la chaîne complète, modèle et décodeur : sur le développement, même une liste parfaite de 1 000 gènes passe sous la référence, à −0,15. Les 80 sorties sont coupées à 2 000 jetons. [Détail](POINT-SPRINT.md#résultat-de-q4-sur-le-test-13-décembre). |
 | Q5 — Références | AlphaMissense et ClinVar divergent pour HbS et concordent en catégorie pour PAH. La référence « gène seul » produit la même requête Open Targets. Le gain de classement reste à mesurer. |
 | Q6 — Ressources | PharmCAT traite un million de lignes supplémentaires en 39,52 s et atteint un pic de 1 392,9 Mio. CellGemma se charge sur CPU en 23,39 s avec un pic de 14,81 Gio. Une inférence tourne sur ce poste sans GPU ni dépense. Pour 2 400 jetons d’entrée : premier jeton en 180 à 224 s, décodage de 0,29 s par jeton, pic de 18,0 Gio. Une requête Q4 réelle compte 4 200 à 4 900 jetons d’entrée et prend environ 40 min sur le CPU, contre 1 à 5 min sur deux GPU T4 gratuits. |
 | Q7 — Prototype | HbS passe de bout en bout avec sources, versions et statut de revue. PAH utilise une réponse VEP par rsID. Les deux génotypes manquants produisent le JSON « données insuffisantes » et le code 0. **Les moteurs 1 et 2 passent**, statut fixé le 11 décembre avant le score de Q4. Réserve : deux variants connus, choisis d’avance ; la traçabilité est montrée, pas la découverte de pistes nouvelles. |
@@ -34,14 +34,16 @@ de confiance à 95 % de l’écart à la référence est positive sur un jeu adm
 Elle prévoit un pivot si les deux moteurs passent et que Q4 est non mesurable
 ou sous le seuil, et un stop si les deux moteurs échouent aux critères.
 
+**Application de la règle** : les moteurs 1 et 2 passent et Q4 est sous le seuil.
+La règle conduit à un **pivot**. Le verdict reste à arrêter le 18 décembre.
+
 En cas de pivot, la priorité jusqu’au 31 janvier 2027 va aux moteurs 1 et 2,
 à l’alignement du parcours PAH sur les coordonnées du VCF et aux règles
 d’abstention. Les quatre moteurs restent dans la feuille de route.
 Les essais synthétiques existants tournent localement. La charge de travail
 pour élargir la couverture reste à chiffrer.
 
-Si la performance de CellGemma reste non mesurable ou se situe sous le seuil
-sur un jeu admissible, le moteur 3 pourra être étudié avec d’autres modèles,
+La performance de CellGemma étant sous le seuil, le moteur 3 pourra être étudié avec d’autres modèles,
 architectures ou sources de données après la décision. Leur évaluation
 exigera une référence simple, un jeu indépendant et un protocole fixé avant
 le test.
@@ -59,7 +61,8 @@ le test.
 - Si les moteurs 1 et 2 trouvent ou classent des pistes nouvelles : seuls deux
   variants connus ont été essayés.
 - Si la chaîne tient sur un génome complet et plusieurs analyses biologiques.
-- Si un mauvais score de Q4 viendrait du modèle ou du décodeur.
+- Quelle part du mauvais score de Q4 vient du modèle, du décodeur ou de la
+  coupure des sorties.
 - Si CellGemma a pu voir une copie interne de GSE345058 pendant son entraînement.
 - Ce que donneraient les modèles PK/PD/PBPK du moteur 4, non essayés.
 - L’utilité pour un patient, que ce sprint ne mesure pas.
