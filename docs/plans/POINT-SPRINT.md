@@ -1,10 +1,9 @@
 # Point d'avancement du sprint
 
-État au 9 décembre 2026. La décision go / pivot / stop est prévue le 18 décembre.
+État au 11 décembre 2026, les constats plus anciens portant leur date. La décision go / pivot / stop est prévue le 18 décembre.
 
-Le criblage Q4 se termine le vendredi 11 décembre au soir, heure de Paris.
-Si aucun jeu admissible n’est établi à cette échéance, le statut « Q4 non
-mesurable » est retenu pour la décision. Les 15, 16, 17 et 18 décembre sont
+Le criblage Q4 s’achève le 11 décembre avec un jeu admissible sous réserve,
+GSE345058. Les 15, 16, 17 et 18 décembre sont
 réservés à la préparation et à la finalisation de la note.
 
 | Question | État observé | Limite pour la décision |
@@ -12,7 +11,7 @@ réservés à la préparation et à la finalisation de la note.
 | Q1 — Compatibilité | **Seuil atteint sur un cas synthétique.** Un VCF fictif a alimenté Ensembl VEP + AlphaMissense, puis l'identifiant HBB a alimenté Open Targets sans ressaisie. La jointure a aussi été rejouée sur PAH. | Deux gènes et un parcours synthétique vérifiés. La compatibilité des autres outils reste à établir. |
 | Q2 — Données minimales | **Documentées pour les contrôles exécutés.** Retrait champ par champ sur HbS pour le moteur 1 et sur les réponses HBB/PAH pour le moteur 2. Les données indispensables manquantes déclenchent l'abstention. | Les contrôles portent sur deux exemples et ce format de sortie. Ils restent à étendre à une chaîne générale. |
 | Q3 — Intégration de données | **Partielle.** CYP3A5 `*1/*3` reste stable avec un million de lignes hors panneau et avec l'ajout d'un second gène. Pour CYP2C19, le matcher renvoie `*2/*38` quand `rs3758581:G` est en phase avec les deux autres variants. Les cas partiel et intermédiaire ont zéro position manquante et aucun appel. Sur HbS, une observation biologique fictive est rattachée au même échantillon synthétique. | Dans le cas partiel, PharmCAT ne renvoie ni diplotype, ni position manquante, ni avertissement. En aval, le code doit traiter cette sortie comme « données insuffisantes », sans inférer une cause que le matcher ne fournit pas. Les essais couvrent deux gènes et un champ biologique fictif. |
-| Q4 — Prédiction expérimentale | **Non mesurable au 9 décembre.** La révision CellGemma est fixée. Le criblage GEO élargi a examiné 38 titres, et l'examen des sous-séries PC9 n'a pas établi de contraste traitement–témoin apparié et répété. | Aucun jeu de test admis ni calcul effectué au 9 décembre. **Mise à jour du 10 décembre** : GSE345058 est admissible sous réserve ; son absence des corpus d’entraînement est vérifiée dans [CONTAMINATION.md](../CONTAMINATION.md). Il compte 4 lots, 1 000 perturbations et plus de 10 000 témoins par lot. Le protocole, l’échantillon et le décodeur sont fixés au 11 décembre ; le passage unique reste à faire. |
+| Q4 — Prédiction expérimentale | **Évaluation en cours, aucun score au 11 décembre.** La génération du passage unique tourne sur Kaggle. Historique : au 9 décembre, Q4 était non mesurable. La révision CellGemma est fixée. Le criblage GEO élargi a examiné 38 titres, et l'examen des sous-séries PC9 n'a pas établi de contraste traitement–témoin apparié et répété. | Aucun jeu de test admis ni calcul effectué au 9 décembre. **Mise à jour du 10 décembre** : GSE345058 est admissible sous réserve ; son absence des corpus d’entraînement est vérifiée dans [CONTAMINATION.md](../CONTAMINATION.md). Il compte 4 lots, 1 000 perturbations et plus de 10 000 témoins par lot. Le protocole, l’échantillon et le décodeur sont fixés au 11 décembre ; le passage unique est engagé, son score reste à calculer. |
 | Q5 — Comparaisons et limites | Le [tableau des benchmarks publiés](../REVUE-TECHNOLOGIES.md#q5--benchmarks-publiés-et-portée) indique ce qui a été mesuré par les sources. Localement, AlphaMissense est discordant avec ClinVar sur HbS et concordant en catégorie sur PAH. La référence « gène seul » produit la même requête Open Targets que le parcours enrichi. La fiche ClinPGx confirme l'identité GRCh38 du locus de l'essai PharmCAT. | Ces exemples vérifient les contrôles de sources. Ils ne mesurent ni un taux d'erreur ni un gain de classement attribuable au score. |
 | Q6 — Ressources | Le matcher traite un million de lignes supplémentaires en 39,52 s, avec un pic résident de 1 392,9 Mio. CellGemma se charge sur CPU en 23,39 s, avec un pic résident de 14,81 Gio. | Une inférence tourne sur le poste sans GPU ni dépense. Pour 2 400 jetons d’entrée, mesurés le 10 décembre : premier jeton en 180 à 224 s, décodage de 0,29 s par jeton, pic de 18,0 Gio. Une requête Q4 réelle est deux fois plus longue et prend environ 40 min. Ordres de grandeur sur un portable, une série à 2 400 jetons. |
 | Q7 — Prototype | **Deux gènes vérifiés.** Le point d'entrée produit une piste de recherche pour HbS et pour PAH, avec la classification et le statut de revue ClinVar ainsi qu'un contexte Open Targets versionné. Il renvoie « données insuffisantes » pour les deux génotypes manquants. | Le parcours accepte deux allèles configurés et utilise des réponses archivées. Seul HbS part des coordonnées du VCF synthétique ; pour PAH, le VCF ne sert que de contrôle d'entrée. Les mesures de temps et de mémoire portent sur HbS. Les moteurs 1 et 2 passent, avec la réserve écrite plus bas. |
@@ -294,7 +293,7 @@ nouvelles, ni qu’ils en classent.
 | --- | --- | --- |
 | ClinVar sur l'allèle normalisé | Concordance ou discordance d'une prédiction AlphaMissense avec la classification germinale archivée. | Deux variants publics choisis pour vérifier le contrôle des sources. |
 | Requête Open Targets à partir du gène seul | Contribution du score au résultat de la jointure actuelle. | Les requêtes sont identiques. La valeur ajoutée du score pour classer des pistes reste ouverte. |
-| Réponse moyenne pour CellGemma | Écart de performance expérimentale à une référence simple, selon le protocole de Q4. | Protocole figé. Essai à blanc fait ; passage unique sur le test à faire. |
+| Réponse moyenne pour CellGemma | Écart de performance expérimentale à une référence simple, selon le protocole de Q4. | Protocole figé. Essai à blanc fait ; passage unique engagé, score à calculer. |
 
 ## Preuves et résultats détaillés
 

@@ -3,7 +3,7 @@
 Chaque source est enregistrée ici **avant** d'être utilisée : version, licence, date de
 récupération, empreinte. Une source sans ligne dans ce tableau ne doit pas servir.
 
-Vérifié le 8 décembre 2026.
+Registre ouvert le 8 décembre 2026 ; chaque ligne porte sa date de vérification.
 
 ## Modèles
 
@@ -128,7 +128,7 @@ bruts et restent vérifiés octet pour octet.
 | VCF synthétiques de contrôle de phase | mêmes loci et génotypes que le cas complet ci-dessus | VCF générés dans ce dépôt | 2026-12-09 | Phase opposée `4b11c07fa30038d2133e9721e538cc3e907b3c772547cd80d9a311a10a08e96a`, non phasé `d05f44de159df7563853c6611fcfa54a03de5c37c2d3bf045787fab7ae686544` (SHA-256) |
 | [scPerturb](https://www.nature.com/articles/s41592-023-02144-y) | catalogue candidat, jeu source à sélectionner | à vérifier pour le jeu retenu | 2026-12-08 | aucun fichier sélectionné |
 | [AissaBenevolenskaya2021](https://www.ncbi.nlm.nih.gov/bioproject/628589) | GEO GSE149383 / PRJNA628589, candidate Q4 | conditions de réutilisation du fichier à vérifier | 2026-12-08 | métadonnées consultées, aucun fichier récupéré |
-| [GSE345058](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE345058) | GEO public le 2026-08-26, PRJNA1483600 / SRP713562, runs SRA publics le 2026-07-01, candidate Q4 | politique NCBI : aucune restriction posée par NCBI sur l’usage ou la diffusion, et pas de dépôt accepté avec restriction de réutilisation ; aucune restriction déclarée par les déposants dans la notice ; tables Zenodo v2 sous CC BY 4.0 | 2026-12-10 | liste des 64 runs SRA, SHA-256 `f59e5620d7a4550f700242120166fe0192dd8c02e1b3fdb88bd4b47174a2cb82` ; aucune matrice de comptage récupérée |
+| [GSE345058](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE345058) | GEO public le 2026-08-26, PRJNA1483600 / SRP713562, runs SRA publics le 2026-07-01, candidate Q4 | politique NCBI : aucune restriction posée par NCBI sur l’usage ou la diffusion, et pas de dépôt accepté avec restriction de réutilisation ; aucune restriction déclarée par les déposants dans la notice ; tables Zenodo v2 sous CC BY 4.0 | 2026-12-10 | liste des 64 runs SRA, SHA-256 `f59e5620d7a4550f700242120166fe0192dd8c02e1b3fdb88bd4b47174a2cb82` ; matrice et annotations : lignes suivantes |
 | Matrice brute GSE345058 (fichier supplémentaire GEO) | `GSE345058_raw_counts.mtx.gz`, 10 956 707 618 octets, déposée le 25 août 2026 ; taille conforme à l’en-tête du serveur | politique NCBI ci-dessus | 2026-12-10, enregistrée avant toute lecture du contenu | SHA-256 `abbcdd70f7de6f726c5ef6e0f63d28104f4a383fcda7502ff06d481287352189` |
 | Annotations GSE345058 (fichiers supplémentaires GEO) | `cell_annotations.csv.gz` (38 Mo), `sgRNA.csv.gz`, `gene_annotations.csv.gz`, déposés les 25 et 26 août 2026 | politique NCBI ci-dessus | 2026-12-10, enregistrés après une première lecture le même jour | SHA-256 cellules `5561c19d1020b6bcb7bf7e9a6f7a875df00097d9674723063eb0928cbe849fdf`, guides `ec973d729a75407a091a5b363ebb8b286ef5acebfe421ede7dc042a469b4a72d`, gènes `7cbed598dcda0125bcc7aad1dbb79c23ac17f296368d2d4f2873535acf54d0e9` |
 | [Catalogue scBaseCount](https://github.com/ArcInstitute/arc-virtual-cell-atlas/blob/main/scBaseCount/README.md) | version 2026-01-12, catalogue humain `sample_metadata.parquet` modifié le 2026-06-26 | non déclarée dans le README ; métadonnées consultées pour le contrôle de contamination, non redistribuées | 2026-12-10 | SHA-256 `0f2531e3243d5b31d00b6b8138164cffc8ce3eba63799dcdaee33a3d032991e4` |

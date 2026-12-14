@@ -203,7 +203,7 @@ revue de faisabilité, son évaluation publiée portant sur des effets
 régulateurs hors des essais retenus. GenoSiS est écarté de ce tableau car ses
 mesures portent sur la comparaison de cohortes biobanques, hors périmètre du sprint.
 
-## Prochaine étape proposée
+## Étape proposée le 8 décembre, réalisée depuis
 
 Vérifier la jointure **Ensembl VEP + AlphaMissense → Open Targets** à partir d'un
 variant public utilisé comme cas de développement, sans donnée individuelle.
