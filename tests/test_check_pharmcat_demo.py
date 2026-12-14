@@ -5,7 +5,37 @@ from src.check_pharmcat_demo import (
     check_contrast,
     check_multigene,
     check_phase,
+    gene_result,
 )
+
+
+def gene(calls, missing=()):
+    return {"results": [{
+        "gene": "CYP2C19",
+        "diplotypes": [{"name": name} for name in calls],
+        "matchData": {"missingPositions": list(missing), "effectivelyPhased": True},
+    }]}
+
+
+class GeneResultTests(unittest.TestCase):
+    def test_appel_unique(self):
+        result = gene_result(gene(["*1/*2"]), "CYP2C19")
+        self.assertEqual((result["statut"], result["diplotype"]), ("appel documenté", "*1/*2"))
+
+    def test_abstentions(self):
+        cases = {
+            "aucun appel": gene([]),
+            "positions manquantes": gene([], [{"position": 1}]),
+            "positions manquantes ": gene(["*1/*1"], [{"position": 1}]),
+            "plusieurs diplotypes": gene(["*1/*1", "*1/*2"]),
+            "résultat PharmCAT absent": {"results": []},
+            "résultat PharmCAT absent,": {},
+        }
+        for reason, output in cases.items():
+            with self.subTest(reason=reason):
+                result = gene_result(output, "CYP2C19")
+                self.assertEqual(result["statut"], "données insuffisantes")
+                self.assertTrue(result["motif"].startswith(reason.strip()))
 
 
 class PharmcatContrastTests(unittest.TestCase):

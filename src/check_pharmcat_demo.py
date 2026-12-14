@@ -6,9 +6,12 @@ from hashlib import sha256
 
 from src.prepare_pharmcat_demo import DATA_DIR, SECOND_GENE, TARGET_GENE, VARIANT_LOCUS
 
-
 CLINPGX_FILENAME = "clinpgx-PA166157267.json"
 CLINPGX_SHA256 = "ce22592b8f837c8413964901bf6cf4f6ba1ca74ae847975d5d0d5ad9621bb5a8"
+CASES = (
+    "appele", "manquant", "variant", "multigene_partiel", "multigene_intermediaire",
+    "multigene", "multigene_phase_opposee", "multigene_non_phase",
+)
 
 
 def check_clinpgx_variant(response: dict) -> None:
@@ -75,6 +78,35 @@ def check_phase(opposite: dict, unphased: dict) -> None:
         raise ValueError(f"{SECOND_GENE} : le cas non phasé est déclaré phasé.")
 
 
+def gene_result(output: dict, gene_symbol: str) -> dict:
+    """Appel documenté d'un gène, ou « données insuffisantes » avec un motif.
+
+    Une liste de diplotypes vide sans position manquante n'a pas de cause
+    fournie par PharmCAT : elle est restituée comme telle. Aucune sortie n'est
+    une recommandation, une dose ou un diagnostic.
+    """
+    try:
+        gene = target_result(output, gene_symbol)
+        match = gene["matchData"]
+        calls = [call["name"] for call in gene["diplotypes"]]
+        missing = match["missingPositions"]
+    except (KeyError, TypeError, ValueError):
+        reason = "résultat PharmCAT absent, dupliqué ou incomplet"
+    else:
+        if missing:
+            reason = "positions manquantes dans le VCF"
+        elif not calls:
+            reason = "aucun appel renvoyé par PharmCAT, cause non fournie"
+        elif len(calls) > 1:
+            reason = "plusieurs diplotypes possibles"
+        else:
+            return {
+                "statut": "appel documenté", "gene": gene_symbol, "diplotype": calls[0],
+                "phase_etablie": match.get("effectivelyPhased"),
+            }
+    return {"statut": "données insuffisantes", "gene": gene_symbol, "motif": reason}
+
+
 def target_result(output: dict, gene_symbol: str = TARGET_GENE) -> dict:
     results = [entry for entry in output["results"] if entry["gene"] == gene_symbol]
     if len(results) != 1:
@@ -86,7 +118,24 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--clinpgx", action="store_true")
     parser.add_argument("--multigene", action="store_true")
+    parser.add_argument("--resultat", choices=CASES, metavar="CAS",
+                        help="Restitue les gènes d'un cas synthétique en JSON : " + ", ".join(CASES))
     args = parser.parse_args(argv)
+    if args.resultat:
+        path = DATA_DIR / f"pharmcat_synthetique_{args.resultat}.match.json"
+        genes = [TARGET_GENE] + ([SECOND_GENE] if "multigene" in args.resultat else [])
+        try:
+            output = json.loads(path.read_bytes())
+        except FileNotFoundError:
+            print(json.dumps({
+                "statut": "données insuffisantes",
+                "motif": f"installation incomplète : fichier {path.name} absent de data/.",
+            }, ensure_ascii=False))
+            return
+        except ValueError as error:
+            raise SystemExit(f"{path.name} illisible : {error}") from error
+        print(json.dumps([gene_result(output, gene) for gene in genes], ensure_ascii=False))
+        return
     try:
         called, missing, variant = (
             json.loads(
