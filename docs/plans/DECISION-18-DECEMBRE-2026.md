@@ -40,17 +40,22 @@ La règle conduit à un **pivot**. Le verdict reste à arrêter le 18 décembre.
 En cas de pivot, la priorité jusqu’au 31 janvier 2027 va aux moteurs 1 et 2.
 Les quatre moteurs restent dans la feuille de route et les essais synthétiques
 existants tournent localement, sans dépense. Les travaux ci-dessous reprennent
-les limites consignées plus haut. La colonne des jours reste à renseigner.
+les limites consignées plus haut. Du 21 décembre au 31 janvier, il reste
+22 jours d’entreprise, les lundis de formation, le 25 décembre et le 1er janvier
+déduits. Ces jours sont partagés avec les deux autres projets. Les quatre
+premiers travaux sont retenus pour le 31 janvier, les trois suivants viennent
+après.
 
-| Travail | Ce qui reste à faire | Jours |
-| --- | --- | --- |
-| Aligner le parcours PAH | Une requête VEP par région sur `rs5030858`, construite sur les coordonnées du VCF et enregistrée dans le [registre](../SOURCES.md) avant usage, pour que les deux parcours couvrent la même longueur de chaîne. | |
-| Traiter la sortie muette de PharmCAT | Dans le cas partiel, le matcher ne renvoie ni diplotype, ni position manquante, ni avertissement. Le code en aval doit produire « données insuffisantes » sans inférer de cause, avec un essai qui fixe ce comportement. | |
-| Généraliser les données minimales | Les retraits champ par champ portent sur deux exemples et un format de sortie. Les étendre à la chaîne elle-même. | |
-| Sortir des deux variants connus | HbS et PAH ont été choisis d’avance. Ajouter au moins un locus non préparé, pour vérifier que le parcours tient sans réglage. | |
-| Constituer le dossier de validation des moteurs 1 et 2 | Consigner les entrées, les sorties attendues et observées, le temps, la mémoire et les limites de couverture, comme le demande le [critère Q7](SPRINT-10J.md#q7--quels-critères-doit-franchir-le-prototype-au-31-janvier). | |
-| Mesurer un gain de classement | Q5 compare des exemples et ne mesure ni taux d’erreur ni gain. Fixer la référence simple et la mesure avant tout calcul. | |
-| Tenir sur un génome complet | La charge n’a été essayée que sur un million de lignes hors panneau et un champ biologique fictif. | |
+| Travail | Ce qui reste à faire | Jours | Échéance |
+| --- | --- | --- | --- |
+| Aligner le parcours PAH | Une requête VEP par région sur `rs5030858`, construite sur les coordonnées du VCF et enregistrée dans le [registre](../SOURCES.md) avant usage, pour que les deux parcours couvrent la même longueur de chaîne. | 1 | 31 janvier |
+| Traiter la sortie muette de PharmCAT | Dans le cas partiel, le matcher ne renvoie ni diplotype, ni position manquante, ni avertissement. Le code en aval doit produire « données insuffisantes » sans inférer de cause, avec un essai qui fixe ce comportement. | 1,5 | 31 janvier |
+| Sortir des deux variants connus | HbS et PAH ont été choisis d’avance. Ajouter au moins un locus non préparé, pour vérifier que le parcours tient sans réglage. Cette tâche est la seule qui porte sur la réserve centrale de la note. | 2 | 31 janvier |
+| Constituer le dossier de validation des moteurs 1 et 2 | Consigner les entrées, les sorties attendues et observées, le temps, la mémoire et les limites de couverture, comme le demande le [critère Q7](SPRINT-10J.md#q7--quels-critères-doit-franchir-le-prototype-au-31-janvier). Les mesures de temps et de mémoire de Q6 sont déjà faites. | 2 | 31 janvier |
+| Généraliser les données minimales | Les retraits champ par champ portent sur deux exemples et un format de sortie. Les étendre à la chaîne elle-même demande de déclarer les champs requis par moteur et de les valider à l’entrée. | 3 | après |
+| Mesurer un gain de classement | Q5 compare des exemples et ne mesure ni taux d’erreur ni gain. Fixer la référence simple et la mesure avant tout calcul. Ce chiffre ne suffira pas si aucun jeu d’évaluation admissible n’est trouvé, comme pour Q4. | 4 | après |
+| Tenir sur un génome complet | La charge n’a été essayée que sur un million de lignes hors panneau et un champ biologique fictif. | 2 | après |
+| **Total** | | **15,5** | dont **6,5** au 31 janvier |
 
 La performance de CellGemma étant sous le seuil, le moteur 3 pourra être étudié avec d’autres modèles,
 architectures ou sources de données après la décision. Leur évaluation
@@ -63,7 +68,7 @@ le test.
 | --- | --- |
 | Argent | Aucune dépense engagée. Les moteurs 1 et 2 tournent sur le PC. |
 | Calcul du moteur 3 | Environ 40 min par requête sur le PC, 5 min sur Kaggle, gratuit. |
-| Temps de travail | Somme des jours du tableau des travaux, à renseigner avec le verdict. |
+| Temps de travail | 6,5 jours jusqu’au 31 janvier, 9 jours ensuite, estimés travail par travail dans le tableau ci-dessus. |
 
 ## Ce que nous ne savons toujours pas
 
