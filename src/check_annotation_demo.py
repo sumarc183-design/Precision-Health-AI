@@ -429,9 +429,16 @@ def scored_annotations(vep: list[dict]) -> list[dict]:
 
 def unique_gene(annotations: list[dict]) -> str:
     """Identifiant du gène unique désigné par ces annotations."""
+    if not annotations:
+        raise InsufficientData(
+            "aucune annotation ne porte de prédiction AlphaMissense pour cet allèle."
+        )
     genes = {transcript.get("gene_id") for transcript in annotations}
     if len(genes) != 1 or not next(iter(genes)):
-        raise ValueError("Les annotations ne désignent pas un gène unique.")
+        raise InsufficientData(
+            f"les annotations avec score désignent {len(genes)} gènes, "
+            "la chaîne en exige un seul."
+        )
     return next(iter(genes))
 
 

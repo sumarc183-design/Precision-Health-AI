@@ -124,6 +124,62 @@ et l'ancien motif ne l'aurait pas permis.
 Aucun locus n'est encore déclaré : le manifeste est vide, et le tirage n'a pas
 eu lieu.
 
+## Contrat de sortie, établi le 15 décembre 2026
+
+Le point d'entrée mélangeait jusqu'ici trois sorties sans les distinguer par
+écrit. Elles sont fixées ici, parce qu'un appelant qui lit le code de retour
+doit pouvoir séparer « je ne sais pas » de « l'installation est cassée ».
+
+| Catégorie | Sortie | Code | Exemples |
+| --- | --- | ---: | --- |
+| **Lacune de preuve** — la chaîne a tout lu et ne peut pas conclure | JSON `{"statut": "données insuffisantes", "motif": …}` sur la sortie standard | 0 | génotype synthétique absent, classification hors des classes pathogènes, aucune maladie déclarée, aucun transcrit MANE Select, aucune prédiction AlphaMissense, annotations désignant plusieurs gènes, cible ou associations Open Targets incomplètes |
+| **Incohérence d'intégrité** — ce qui a été lu n'est pas ce qui était attendu | message sur la sortie d'erreur, rien sur la sortie standard | 1 | empreinte SHA-256 incorrecte, archive illisible, gène des annotations différent de celui de la cible Open Targets |
+| **Erreur d'usage** — la demande elle-même est mal formée | message d'`argparse` ou équivalent sur la sortie d'erreur | 2 | option inconnue, combinaison d'options refusée, locus non déclaré au manifeste |
+
+Une abstention est une réponse ; une empreinte fausse n'en est pas une. Les
+confondre laisserait un appelant traiter une archive corrompue comme un manque
+de données, c'est-à-dire continuer alors qu'il faut s'arrêter.
+
+### Table révisée le 15 décembre 2026, après exécution
+
+Une première version de cette table rangeait « annotations ne désignant pas un
+gène unique » dans les incohérences d'intégrité. L'exécution du second passage
+l'a démentie : sur un locus tiré au hasard, les annotations d'une même position
+portent couramment deux gènes, l'un faux-sens et l'autre intronique. C'est une
+situation biologique ordinaire, pas une archive corrompue. La ligne a été
+déplacée vers les lacunes de preuve, et la correction faite dans le code.
+
+**Troisième écart, celui-là corrigé.** Un allèle sans aucune prédiction
+AlphaMissense arrêtait la chaîne avec le code 1 et un message « jointure non
+vérifiée ». Le cas s'est présenté pour de bon : un des cinq loci tirés est un
+faux-sens annoté par Ensembl, avec un transcrit MANE Select correspondant à sa
+fiche ClinVar, pour lequel AlphaMissense n'a aucune prédiction. Une absence de
+prédiction est une lacune de preuve, pas une panne : elle renvoie désormais une
+abstention qui la nomme, avec le code 0.
+
+Cela élargit une limite déjà écrite à la section 8 du protocole du locus non
+préparé, qui ne prévoyait d'angle mort d'AlphaMissense que pour les variants
+autres que faux-sens. Il existe aussi des faux-sens sans prédiction.
+
+### Deux écarts constatés, pas encore corrigés
+
+Le code actuel ne tient pas ce contrat sur deux points, constatés en le
+rédigeant :
+
+1. **Un fichier absent de `data/` renvoie le code 0** avec le motif
+   « installation incomplète », alors qu'une empreinte fausse sur le même
+   fichier renvoie le code 1. Les deux décrivent pourtant une installation
+   inutilisable. Le code 0 est le moins prudent des deux.
+2. **Un locus non déclaré au manifeste renvoie le code 0**, alors que c'est une
+   demande mal formée : l'appelant a nommé un cas qui n'existe pas.
+
+Les deux sont des choix par défaut, pas des décisions : personne n'avait écrit
+le contrat. La correction change un comportement public, et le
+[point de sprint](plans/POINT-SPRINT.md) comme la note de décision affirment
+aujourd'hui que ces cas « renvoient une abstention motivée avec le code 0 ».
+Elle est donc faite avec son essai et sa mise à jour de la documentation, pas
+en passant.
+
 ## Limites de couverture
 
 1. **Deux allèles, choisis d'avance.** HbS et PAH sont des variants connus,

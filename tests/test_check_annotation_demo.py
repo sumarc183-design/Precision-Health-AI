@@ -374,8 +374,25 @@ class AnnotationDemoTests(unittest.TestCase):
             response[0]["transcript_consequences"].append({
                 **annotation, "gene_id": "GENE_DEMO_2",
             })
-            with self.assertRaisesRegex(SystemExit, "gène unique"):
-                check_annotation_demo.main(["--target-query"])
+            stdout.truncate(0)
+            stdout.seek(0)
+            check_annotation_demo.main(["--target-query"])
+        abstention = json.loads(stdout.getvalue())
+        self.assertEqual(abstention["statut"], "données insuffisantes")
+        self.assertIn("2 gènes", abstention["motif"])
+
+    def test_no_scored_annotation_abstains_instead_of_stopping(self):
+        """Un allèle hors du périmètre d'AlphaMissense est une lacune, pas une panne."""
+        response = [{"transcript_consequences": [{"gene_id": "GENE_DEMO_1"}]}]
+        stdout = io.StringIO()
+        with (
+            patch.object(check_annotation_demo, "load_verified_response", return_value=response),
+            redirect_stdout(stdout),
+        ):
+            check_annotation_demo.main(["--target-query"])
+        result = json.loads(stdout.getvalue())
+        self.assertEqual(result["statut"], "données insuffisantes")
+        self.assertIn("AlphaMissense", result["motif"])
 
     def test_hbs_discordance_requires_the_same_allele_and_clinical_evidence(self):
         prediction = {"am_class": "likely_benign", "am_pathogenicity": 0.2229}

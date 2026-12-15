@@ -127,9 +127,10 @@ class AnnotationOrderTests(unittest.TestCase):
         self.assertEqual(declared["chromosome"], "11")
         self.assertEqual(declared["contig_length"], 135086622)
 
-    def test_two_genes_stop_the_locus_instead_of_choosing(self):
+    def test_two_mane_genes_stop_the_locus_instead_of_choosing(self):
         divergent = json.loads(json.dumps(VEP))
         divergent[0]["transcript_consequences"][1]["gene_id"] = "ENSG00000999999"
+        divergent[0]["transcript_consequences"][1]["mane_select"] = "NM_000999.1"
         with (
             patch.object(annotate_locus, "DATA_DIR", self.folder),
             patch.object(annotate_locus, "request_json",
@@ -141,6 +142,7 @@ class AnnotationOrderTests(unittest.TestCase):
             with self.assertRaises(annotate_locus.Refused) as raised:
                 annotate_locus.annotate("tire-4825177", self.record, self.manifest)
         self.assertIn("2 gènes", str(raised.exception))
+        self.assertIn("MANE Select", str(raised.exception))
 
     def test_a_record_without_canonical_spdi_is_refused(self):
         mutilated = json.loads(json.dumps(FICHE))
@@ -149,6 +151,50 @@ class AnnotationOrderTests(unittest.TestCase):
         with self.assertRaises(annotate_locus.Refused) as raised:
             annotate_locus.annotate("tire-4825177", self.record, self.manifest)
         self.assertIn("SPDI", str(raised.exception))
+
+    def test_a_locus_without_alphamissense_is_still_declared(self):
+        """ABI2 : faux-sens annoté, MANE Select présent, aucune prédiction."""
+        muted = json.loads(json.dumps(VEP))
+        for annotation in muted[0]["transcript_consequences"]:
+            annotation.pop("alphamissense", None)
+        with (
+            patch.object(annotate_locus, "DATA_DIR", self.folder),
+            patch.object(annotate_locus, "request_json",
+                         side_effect=lambda url, body=None: self.answer(
+                             url, body) if "vep" not in url
+                         else json.dumps(muted).encode()),
+        ):
+            result = annotate_locus.annotate("tire-4825177", self.record, self.manifest)
+        self.assertEqual(result["annotations_alphamissense"], 0)
+        self.assertEqual(result["gene"], "ENSG00000110395")
+        declared = json.loads(self.manifest.read_bytes())["loci"]["tire-4825177"]
+        self.assertEqual(sorted(declared["reponses"]), ["clinvar", "opentargets", "vep"])
+
+    def test_the_tool_revision_is_recorded_with_the_locus(self):
+        self.run_annotation()
+        declared = json.loads(self.manifest.read_bytes())["loci"]["tire-4825177"]
+        self.assertIn("outil_commit", declared)
+        self.assertTrue(declared["outil_commit"])
+
+
+class BatchContainmentTests(unittest.TestCase):
+    def test_a_refused_locus_is_reported_and_the_batch_continues(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            (folder / annotate_locus.DRAW_FILE).write_text(json.dumps({"loci": [
+                {"clinvar_id": "1", "rang": 1}, {"clinvar_id": "2", "rang": 2},
+            ]}), encoding="utf-8")
+            mutilated = json.loads(json.dumps(FICHE))
+            del mutilated["result"]["4825177"]["variation_set"][0]["canonical_spdi"]
+            (folder / "clinvar-1.json").write_text(json.dumps(mutilated), encoding="utf-8")
+            (folder / "clinvar-2.json").write_text(json.dumps(mutilated), encoding="utf-8")
+            manifest = folder / "locus.json"
+            manifest.write_text(json.dumps({"version": 1, "loci": {}}), encoding="utf-8")
+            results = annotate_locus.annotate_all(folder, manifest)
+        self.assertEqual(len(results), 2, "le lot doit traiter les deux loci")
+        for result in results:
+            self.assertIn("annotation_impossible", result)
+            self.assertIn("SPDI", result["annotation_impossible"])
 
 
 if __name__ == "__main__":

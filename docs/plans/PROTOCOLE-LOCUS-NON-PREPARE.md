@@ -237,3 +237,43 @@ Les cinq loci du second passage sont **les mêmes cinq**. La section 7 prévoit
 une autre graine pour un second tirage ; ici il n'y a pas de second tirage, et
 reprendre les mêmes loci est plus contraignant que d'en tirer d'autres,
 puisque aucune sélection ne peut changer.
+
+## 11. Amendement du 15 décembre 2026, pendant le second passage
+
+La récupération des annotations s'est arrêtée au troisième locus. Trois
+corrections en découlent, écrites avant de la relancer. Comme celles de la
+section 10, aucune ne peut transformer une abstention en piste sourcée.
+
+**Le gène vient de l'annotation MANE Select, non d'AlphaMissense.** L'outil de
+récupération exigeait un gène unique parmi les annotations portant une
+prédiction AlphaMissense, pour construire la requête Open Targets. Or un des
+loci tirés n'en a aucune. Le gène est désormais celui que porte l'annotation
+MANE Select, c'est-à-dire la même règle que celle déjà adoptée pour le
+transcrit, appliquée au même objet. Elle est cohérente avec la règle A au lieu
+de la doubler.
+
+**Un locus qui ne mène à rien est rapporté, et le lot continue.** L'outil
+abandonnait le lot entier au premier refus, ce qui aurait obligé à le relancer
+en entier. La section 3 veut que chaque locus soit traité seul et qu'un locus
+sans suite soit rapporté comme tel : le motif est consigné et les loci suivants
+sont traités.
+
+**La révision de l'outil est inscrite avec chaque locus.** Le champ
+`outil_commit` du manifeste porte la révision du dépôt au moment de la
+récupération, suivie de `+modifié` si `src/` ne l'était pas. Le score de Q4
+n'avait enregistré qu'un commit et un indicateur binaire, ce qui ne permet pas
+de dire quel code a tourné ; la même faiblesse ne se reproduit pas ici.
+
+### Ce que cet arrêt a appris
+
+Le locus en cause, `NM_001375670.1(ABI2):c.1301C>T (p.Pro434Leu)`, est un
+faux-sens annoté par Ensembl, dont le transcrit MANE Select correspond
+exactement à sa fiche ClinVar. **AlphaMissense n'a simplement aucune prédiction
+pour lui.** La section 8 ne prévoyait d'angle mort d'AlphaMissense que pour les
+variants autres que faux-sens : il y a aussi des faux-sens sans prédiction, et
+un tirage uniforme en trouve un sur cinq.
+
+Les deux premiers loci avaient déjà été annotés par la révision `09721d9`. Ils
+le restent : leurs réponses sont scellées, et réenregistrer leurs empreintes
+pour aligner la version de l'outil serait écraser un enregistrement déjà fait.
+La révision est donc inscrite locus par locus, et deux révisions coexistent.

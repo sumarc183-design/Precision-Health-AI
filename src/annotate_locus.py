@@ -23,6 +23,7 @@ générique est transmis, sans adresse de contact.
 import argparse
 import json
 import re
+import subprocess
 import sys
 import time
 import urllib.error
@@ -94,6 +95,27 @@ def chromosome_of(spdi: str) -> str:
     if not 1 <= number <= 22:
         raise Refused(f"chromosome hors de l'assemblage nucléaire : {accession}.")
     return str(number)
+
+
+def tool_revision() -> str:
+    """Révision du dépôt au moment de la récupération, et son état.
+
+    Le score de Q4 n'avait enregistré qu'un commit et un indicateur binaire, ce
+    qui ne permet pas de dire quel code a tourné. Ici la révision est inscrite
+    locus par locus, avec la mention « modifié » si `src/` ne l'était pas.
+    """
+    try:
+        revision = subprocess.run(
+            ["git", "-C", str(ROOT), "rev-parse", "HEAD"],
+            capture_output=True, text=True, check=True, timeout=30,
+        ).stdout.strip()
+        dirty = subprocess.run(
+            ["git", "-C", str(ROOT), "status", "--porcelain", "src"],
+            capture_output=True, text=True, check=True, timeout=30,
+        ).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return "révision indéterminée"
+    return f"{revision}+modifié" if dirty else revision
 
 
 def read_record(path: Path) -> dict:
@@ -173,13 +195,13 @@ def annotate(case_id: str, record: Path, manifest: Path | None = None) -> dict:
         annotation
         for entry in json.loads(vep_content)
         for annotation in entry.get("transcript_consequences") or []
-        if annotation.get("alphamissense")
     ]
-    genes = {annotation.get("gene_id") for annotation in annotations}
-    genes.discard(None)
+    scored = [a for a in annotations if a.get("alphamissense")]
+    mane = [a for a in annotations if a.get("mane_select") and a.get("gene_id")]
+    genes = {annotation["gene_id"] for annotation in mane}
     if len(genes) != 1:
         raise Refused(
-            f"{case_id} : {len(genes)} gènes portent une prédiction AlphaMissense, "
+            f"{case_id} : {len(genes)} gènes portent une annotation MANE Select, "
             "la chaîne en exige un seul."
         )
     gene_id = genes.pop()
@@ -207,6 +229,7 @@ def annotate(case_id: str, record: Path, manifest: Path | None = None) -> dict:
         "chromosome": chromosome,
         "contig_length": contig_length(chromosome),
         "gene_ensembl": gene_id,
+        "outil_commit": tool_revision(),
         "variation_clinvar": fiche["nom"],
         "hypothese": f"Examiner le locus tiré {fiche['nom'] or case_id}.",
     })
@@ -218,7 +241,8 @@ def annotate(case_id: str, record: Path, manifest: Path | None = None) -> dict:
         "cas": case_id,
         "spdi": spdi,
         "gene": gene_id,
-        "annotations_alphamissense": len(annotations),
+        "annotations": len(annotations),
+        "annotations_alphamissense": len(scored),
         "sha256": {
             "vep": vep_fingerprint,
             "opentargets": platform_fingerprint,
@@ -237,7 +261,10 @@ def annotate_all(destination: Path | None = None, manifest: Path | None = None) 
         if not record.is_file():
             raise Refused(f"fiche {record.name} absente : lancer --fiches d'abord.")
         case_id = f"tire-{identifier}"
-        results.append(annotate(case_id, record, manifest))
+        try:
+            results.append(annotate(case_id, record, manifest))
+        except Refused as refusal:
+            results.append({"cas": case_id, "annotation_impossible": str(refusal)})
     return results
 
 
