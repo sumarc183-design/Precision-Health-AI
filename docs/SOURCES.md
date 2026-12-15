@@ -146,6 +146,28 @@ le même gène `ENSG00000171759`. Son empreinte normalisée sert de référence
 dès la première récupération, sans rejeu : un écart brut ultérieur ne sera
 accepté que si ce SHA-256 normalisé correspond.
 
+### Tirage du locus non préparé, 15 décembre 2026
+
+Enregistré avant toute lecture du contenu des fiches, selon la
+[section 5 du protocole](plans/PROTOCOLE-LOCUS-NON-PREPARE.md). Les réponses
+restent sous `data/`, hors du dépôt. ClinVar est dans le domaine public (NCBI).
+
+| Élément | Version | Vérifié le | Empreinte |
+| --- | --- | --- | --- |
+| Population admissible | requête E-utilities figée au protocole, 2 512 092 variants | 2026-12-15 | `clinvar-population-locus.json`, SHA-256 `2a38ec4e85c183cce775bb61c58174dd1bfb301a722bc842bc4e379c8c558c5e` |
+| Tirage, graine 42 | rangs 104 902, 466 956, 936 213, 1 027 150 et 1 153 556 | 2026-12-15 | `clinvar-tirage-locus.json`, SHA-256 `21796db9e525034ff958424a236593882fcb36a44fd92909d7a6baf9b2bb1c8d` |
+
+| Fiche ClinVar tirée | Rang | Octets | SHA-256 |
+| --- | ---: | ---: | --- |
+| `clinvar-4825177.json` | 104 902 | 2 180 | `7f8c37d8ce08e963ec304248cd1cb6a32663906c257b7fe84b1400462907503e` |
+| `clinvar-4104092.json` | 466 956 | 2 178 | `a88f08d5c1db0f733c62a6342d66588616e8c2033da9a382177b7b743bbe97d0` |
+| `clinvar-3432147.json` | 936 213 | 2 653 | `bd98bd03260a4d4f69a4c33e73e6b9b04ee34d19e4e2b4c74ee1e39dede10cbb` |
+| `clinvar-3313916.json` | 1 027 150 | 2 167 | `a5163add42479f3be32c095fbbd2a0d4419e8707354adf17b33c43cb5f4b5de7` |
+| `clinvar-3162691.json` | 1 153 556 | 2 273 | `e2dd389dbdac87b2976e163a6227d949de454a7dd1ca4c8d7771503054bffd2e` |
+
+Les réponses Ensembl VEP et Open Targets de ces loci seront enregistrées ici de
+la même façon, avant usage, au fur et à mesure.
+
 ## Règles
 
 1. Pas de compte, pas de signature, pas de formulaire d'accès sans accord explicite

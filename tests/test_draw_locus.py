@@ -9,6 +9,22 @@ from unittest.mock import patch
 from src import draw_locus
 
 
+class FakeResponse:
+    """Réponse HTTP minimale, utilisable comme gestionnaire de contexte."""
+
+    def __init__(self, body):
+        self.body = body.encode("utf-8")
+
+    def read(self):
+        return self.body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_exception):
+        return False
+
+
 class RanksTests(unittest.TestCase):
     def test_draw_is_reproducible_and_within_the_population(self):
         first = draw_locus.drawn_ranks(250_000)
@@ -25,6 +41,61 @@ class RanksTests(unittest.TestCase):
     def test_a_population_smaller_than_the_draw_is_refused(self):
         with self.assertRaisesRegex(ValueError, "population trop petite"):
             draw_locus.drawn_ranks(3)
+
+
+class RequestTests(unittest.TestCase):
+    def setUp(self):
+        draw_locus._last_request = 0.0
+
+    def test_requests_are_spaced_and_a_refusal_is_retried(self):
+        import urllib.error
+
+        pauses = []
+        answers = [
+            urllib.error.HTTPError("u", 429, "Too Many Requests", {}, None),
+            FakeResponse('{"esearchresult": {"count": "7", "idlist": ["42"]}}'),
+        ]
+
+        def opener(url, timeout=None):
+            answer = answers.pop(0)
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
+
+        with (
+            patch.object(draw_locus.urllib.request, "urlopen", opener),
+            patch.object(draw_locus.time, "sleep", pauses.append),
+        ):
+            result = draw_locus.request_ids(0, 1)
+
+        self.assertEqual(result, {"count": 7, "idlist": ["42"]})
+        self.assertTrue(pauses, "une attente doit séparer les requêtes")
+        self.assertGreaterEqual(
+            max(pauses), draw_locus.PAUSE_SECONDS,
+            "le refus 429 doit être suivi d'une attente plus longue",
+        )
+
+    def test_another_http_error_is_not_retried(self):
+        import urllib.error
+
+        def opener(url, timeout=None):
+            raise urllib.error.HTTPError("u", 500, "Server Error", {}, None)
+
+        with (
+            patch.object(draw_locus.urllib.request, "urlopen", opener),
+            patch.object(draw_locus.time, "sleep", lambda _seconds: None),
+        ):
+            with self.assertRaises(urllib.error.HTTPError):
+                draw_locus.request_ids(0, 1)
+
+    def test_an_unexpected_payload_is_refused(self):
+        with (
+            patch.object(draw_locus.urllib.request, "urlopen",
+                         lambda url, timeout=None: FakeResponse('{"erreur": "x"}')),
+            patch.object(draw_locus.time, "sleep", lambda _seconds: None),
+        ):
+            with self.assertRaisesRegex(ValueError, "réponse ClinVar inattendue"):
+                draw_locus.request_ids(0, 1)
 
 
 class PopulationTests(unittest.TestCase):

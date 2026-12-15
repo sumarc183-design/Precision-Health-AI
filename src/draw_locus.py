@@ -20,6 +20,8 @@ import argparse
 import json
 import random
 import sys
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from hashlib import sha256
@@ -27,6 +29,7 @@ from pathlib import Path
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "data"
 EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"
+ESUMMARY = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi"
 TOOL = "precision-health-ai"
 POPULATION_FILE = "clinvar-population-locus.json"
 DRAW_FILE = "clinvar-tirage-locus.json"
@@ -39,16 +42,49 @@ POPULATION_QUERY = (
 )
 SEED = 42
 DRAW_SIZE = 5
+# NCBI accepte trois requêtes par seconde sans clé d'accès. Une demie-seconde
+# entre deux requêtes laisse de la marge ; un refus 429 est réessayé en
+# attendant plus longtemps, plutôt que d'abandonner un tirage en cours.
+PAUSE_SECONDS = 0.5
+RETRIES = 4
+_last_request = 0.0
+
+
+def request_bytes(url: str) -> bytes:
+    """Appelle NCBI en tenant le débit, et réessaie un refus pour débit excessif.
+
+    Abandonner au milieu d'un tirage obligerait à le refaire, ce que le
+    protocole interdit.
+    """
+    global _last_request
+    for attempt in range(RETRIES):
+        waited = time.monotonic() - _last_request
+        if waited < PAUSE_SECONDS:
+            time.sleep(PAUSE_SECONDS - waited)
+        try:
+            with urllib.request.urlopen(url, timeout=60) as response:
+                return response.read()
+        except urllib.error.HTTPError as refusal:
+            if refusal.code != 429 or attempt == RETRIES - 1:
+                raise
+            time.sleep(PAUSE_SECONDS * 4 * (attempt + 1))
+        finally:
+            _last_request = time.monotonic()
+    raise RuntimeError("débit NCBI non résolu après plusieurs essais.")
 
 
 def request_ids(retstart: int, retmax: int) -> dict:
-    """Interroge ClinVar et rend le nombre total et les identifiants demandés."""
+    """Interroge ClinVar et rend le nombre total et les identifiants demandés.
+
+    Le débit est tenu en deçà de ce que NCBI accepte sans clé d'accès, et un
+    refus pour débit excessif est réessayé : abandonner au milieu d'un tirage
+    obligerait à le refaire, ce que le protocole interdit.
+    """
     query = urllib.parse.urlencode({
         "db": "clinvar", "term": POPULATION_QUERY, "retmode": "json",
         "retstart": retstart, "retmax": retmax, "tool": TOOL,
     })
-    with urllib.request.urlopen(f"{EUTILS}?{query}", timeout=60) as response:
-        payload = json.loads(response.read())
+    payload = json.loads(request_bytes(f"{EUTILS}?{query}"))
     result = payload.get("esearchresult") or {}
     if "count" not in result:
         raise ValueError(f"réponse ClinVar inattendue : {sorted(payload)}")
@@ -115,6 +151,31 @@ def draw(population_path: Path | None = None, destination: Path | None = None) -
     return result
 
 
+def fetch_records(destination: Path | None = None) -> list[dict]:
+    """Récupère la fiche ClinVar de chaque locus tiré et rend leurs empreintes.
+
+    Seules les empreintes sont rendues, pas le contenu : le registre doit être
+    rempli avant que la fiche serve à quoi que ce soit.
+    """
+    folder = destination or DATA_DIR
+    drawn = json.loads((folder / DRAW_FILE).read_bytes())
+    records = []
+    for locus in drawn["loci"]:
+        identifier = locus["clinvar_id"]
+        query = urllib.parse.urlencode({
+            "db": "clinvar", "id": identifier, "retmode": "json", "tool": TOOL,
+        })
+        content = request_bytes(f"{ESUMMARY}?{query}")
+        name = f"clinvar-{identifier}.json"
+        (folder / name).write_bytes(content)
+        records.append({
+            "clinvar_id": identifier, "rang": locus["rang"],
+            "fichier": name, "sha256": sha256(content).hexdigest(),
+            "octets": len(content),
+        })
+    return records
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_mutually_exclusive_group(required=True)
@@ -122,10 +183,15 @@ def main(argv: list[str] | None = None) -> None:
                          help="Fixe la population et l'enregistre, sans tirer.")
     actions.add_argument("--tirage", action="store_true",
                          help="Tire les loci dans la population déjà fixée.")
+    actions.add_argument("--fiches", action="store_true",
+                         help="Récupère la fiche ClinVar de chaque locus tiré.")
     args = parser.parse_args(argv)
     if args.population:
         population = record_population()
         print(json.dumps(population, ensure_ascii=False))
+        return
+    if args.fiches:
+        print(json.dumps(fetch_records(), ensure_ascii=False, indent=2))
         return
     source = DATA_DIR / POPULATION_FILE
     if not source.is_file():
