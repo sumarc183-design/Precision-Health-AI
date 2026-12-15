@@ -1,6 +1,6 @@
 # Décision du 18 décembre 2026
 
-**Brouillon, état au 14 décembre 2026.**
+**Brouillon, état au 15 décembre 2026.**
 
 **Verdict** ____________________________________
 
@@ -37,11 +37,20 @@ ou sous le seuil, et un stop si les deux moteurs échouent aux critères.
 **Application de la règle** : les moteurs 1 et 2 passent et Q4 est sous le seuil.
 La règle conduit à un **pivot**. Le verdict reste à arrêter le 18 décembre.
 
-En cas de pivot, la priorité jusqu’au 31 janvier 2027 va aux moteurs 1 et 2,
-à l’alignement du parcours PAH sur les coordonnées du VCF et aux règles
-d’abstention. Les quatre moteurs restent dans la feuille de route.
-Les essais synthétiques existants tournent localement. La charge de travail
-pour élargir la couverture reste à chiffrer.
+En cas de pivot, la priorité jusqu’au 31 janvier 2027 va aux moteurs 1 et 2.
+Les quatre moteurs restent dans la feuille de route et les essais synthétiques
+existants tournent localement, sans dépense. Les travaux ci-dessous reprennent
+les limites consignées plus haut. La colonne des jours reste à renseigner.
+
+| Travail | Ce qui reste à faire | Jours |
+| --- | --- | --- |
+| Aligner le parcours PAH | Une requête VEP par région sur `rs5030858`, construite sur les coordonnées du VCF et enregistrée dans le [registre](../SOURCES.md) avant usage, pour que les deux parcours couvrent la même longueur de chaîne. | |
+| Traiter la sortie muette de PharmCAT | Dans le cas partiel, le matcher ne renvoie ni diplotype, ni position manquante, ni avertissement. Le code en aval doit produire « données insuffisantes » sans inférer de cause, avec un essai qui fixe ce comportement. | |
+| Généraliser les données minimales | Les retraits champ par champ portent sur deux exemples et un format de sortie. Les étendre à la chaîne elle-même. | |
+| Sortir des deux variants connus | HbS et PAH ont été choisis d’avance. Ajouter au moins un locus non préparé, pour vérifier que le parcours tient sans réglage. | |
+| Constituer le dossier de validation des moteurs 1 et 2 | Consigner les entrées, les sorties attendues et observées, le temps, la mémoire et les limites de couverture, comme le demande le [critère Q7](SPRINT-10J.md#q7--quels-critères-doit-franchir-le-prototype-au-31-janvier). | |
+| Mesurer un gain de classement | Q5 compare des exemples et ne mesure ni taux d’erreur ni gain. Fixer la référence simple et la mesure avant tout calcul. | |
+| Tenir sur un génome complet | La charge n’a été essayée que sur un million de lignes hors panneau et un champ biologique fictif. | |
 
 La performance de CellGemma étant sous le seuil, le moteur 3 pourra être étudié avec d’autres modèles,
 architectures ou sources de données après la décision. Leur évaluation
@@ -54,7 +63,7 @@ le test.
 | --- | --- |
 | Argent | Aucune dépense engagée. Les moteurs 1 et 2 tournent sur le PC. |
 | Calcul du moteur 3 | Environ 40 min par requête sur le PC, 5 min sur Kaggle, gratuit. |
-| Temps de travail | À renseigner, en jours, une fois le verdict choisi. |
+| Temps de travail | Somme des jours du tableau des travaux, à renseigner avec le verdict. |
 
 ## Ce que nous ne savons toujours pas
 
