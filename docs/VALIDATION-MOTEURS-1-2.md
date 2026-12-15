@@ -90,6 +90,39 @@ Les requêtes réseau ne font pas partie de ces mesures. Les parcours lisent les
 réponses archivées. La récupération initiale d'une réponse VEP ou Open Targets
 dépend du service interrogé et n'a pas été chronométrée.
 
+## Chemin générique, préparé le 15 décembre 2026
+
+Les parcours ci-dessus connaissaient deux allèles écrits en dur. L'étape 4 du
+[protocole du locus non préparé](plans/PROTOCOLE-LOCUS-NON-PREPARE.md) demande
+que la chaîne accepte un allèle quelconque **avant** tout tirage, pour qu'elle
+ne puisse pas être ajustée aux loci tirés.
+
+L'option `--locus CAS` lit un allèle et les empreintes attendues de ses trois
+réponses dans [`docs/sources/locus-non-prepare.json`](sources/locus-non-prepare.json),
+versionné dans le dépôt. Les empreintes restent ainsi vérifiables dans
+l'historique, tandis que les réponses elles-mêmes restent sous `data/`, hors du
+dépôt. Un champ ou une empreinte absente arrête le parcours **avant tout
+chargement**, en nommant ce qui manque.
+
+Deux contrôles établissent que cette généralisation ne change rien :
+
+1. Les treize parcours de HbS et de PAH, sorties comprises, sont identiques
+   octet pour octet à ceux de la version précédente du module.
+2. Un essai rejoue HbS et PAH **par le manifeste** et compare la sortie à celle
+   du chemin écrit en dur, en vérifiant que les archives lues sont bien celles
+   du manifeste. Cassé volontairement, cet essai échoue : il porte donc.
+
+Le motif d'abstention d'une piste nomme désormais l'élément qui manque —
+allèle sans preuve ClinVar, statut de revue absent, classification hors des
+classes pathogènes, ou association Open Targets manquante — là où il annonçait
+« preuves insuffisantes pour l'allèle attendu ». Les sorties de HbS et de PAH
+ne changent pas : ces deux allèles produisent une piste, pas une abstention.
+Le critère d'échec du protocole exige qu'une abstention nomme ce qui manque,
+et l'ancien motif ne l'aurait pas permis.
+
+Aucun locus n'est encore déclaré : le manifeste est vide, et le tirage n'a pas
+eu lieu.
+
 ## Limites de couverture
 
 1. **Deux allèles, choisis d'avance.** HbS et PAH sont des variants connus,

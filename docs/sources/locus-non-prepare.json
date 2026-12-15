@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "protocole": "docs/plans/PROTOCOLE-LOCUS-NON-PREPARE.md",
+  "graine": 42,
+  "etat": "avant tirage",
+  "note": "Les loci tires sont ajoutes ici avec l'empreinte de chaque reponse publique, enregistree avant usage. Les reponses elles-memes restent sous data/, hors du depot.",
+  "loci": {}
+}

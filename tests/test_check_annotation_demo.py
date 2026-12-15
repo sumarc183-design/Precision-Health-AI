@@ -300,7 +300,22 @@ class AnnotationDemoTests(unittest.TestCase):
         variant["clinvar"].pop("statut_de_revue")
         self.assertEqual(
             check_annotation_demo.build_hypothesis(variant, associations, check_annotation_demo.HBS),
-            {"statut": "données insuffisantes"},
+            check_annotation_demo.abstention("statut de revue ClinVar absent."),
+        )
+        variant["clinvar"]["statut_de_revue"] = "reviewed by expert panel"
+        variant["clinvar"]["classification"] = "Benign"
+        benign = check_annotation_demo.build_hypothesis(
+            variant, associations, check_annotation_demo.HBS
+        )
+        self.assertEqual(benign["statut"], "données insuffisantes")
+        self.assertIn("Benign", benign["motif"])
+        variant["clinvar"]["classification"] = "Pathogenic"
+        variant["spdi"] = "NC_000011.10:1:T:A"
+        self.assertEqual(
+            check_annotation_demo.build_hypothesis(
+                variant, associations, check_annotation_demo.HBS
+            ),
+            check_annotation_demo.abstention("aucune preuve ClinVar pour l'allèle attendu."),
         )
 
     def test_requires_matching_gene_and_counts_only_scored_annotations(self):
@@ -413,3 +428,150 @@ class AnnotationDemoTests(unittest.TestCase):
         variant["accession_version"] = accession
         variant["variation_set"] = [{"canonical_spdi": "NC_000011.10:5227001:T:C"}]
         self.assertEqual(check_annotation_demo.compare_hbs_evidence(vep, clinvar), insufficient)
+
+
+class LocusManifestTests(unittest.TestCase):
+    """Le chemin générique doit rendre, sur HbS et PAH, la sortie du chemin écrit en dur."""
+
+    def manifest(self, directory, allele, case_id=None):
+        entry = {
+            "clinvar_id": allele.clinvar_id,
+            "spdi": allele.spdi,
+            "chromosome": allele.chromosome,
+            "transcript": allele.transcript,
+            "amino_acids": allele.amino_acids,
+            "protein_position": allele.protein_position,
+            "contig_length": allele.contig_length,
+            "disease_id": allele.disease_id,
+            "hypothese": allele.hypothesis,
+            "reponses": {
+                "vep": ["vep.json", "a" * 64],
+                "clinvar": ["clinvar.json", "b" * 64],
+                "opentargets": ["opentargets.json", "c" * 64],
+            },
+        }
+        path = Path(directory) / "locus.json"
+        path.write_text(
+            json.dumps({"version": 1, "graine": 42,
+                        "loci": {case_id or allele.case_id: entry}}),
+            encoding="utf-8",
+        )
+        return path
+
+    def responses(self, allele, gene_id="GENE_DEMO"):
+        _, interbase, reference, alternate = allele.spdi.split(":")
+        vep = [{
+            "assembly_name": "GRCh38",
+            "seq_region_name": allele.chromosome,
+            "start": int(interbase) + 1,
+            "end": int(interbase) + 1,
+            "allele_string": f"{reference}/{alternate}",
+            "transcript_consequences": [{
+                "gene_id": gene_id,
+                "transcript_id": allele.transcript,
+                "variant_allele": alternate,
+                "amino_acids": allele.amino_acids,
+                "protein_start": allele.protein_position,
+                "alphamissense": {"am_class": "likely_pathogenic", "am_pathogenicity": 0.9},
+            }],
+        }]
+        platform = {"data": {
+            "meta": {"dataVersion": {"year": "26", "month": "09"}},
+            "target": {
+                "id": gene_id,
+                "approvedSymbol": "DEMO",
+                "associatedDiseases": {"count": 1, "rows": [{
+                    "disease": {"id": allele.disease_id, "name": "maladie de démonstration"},
+                    "score": 0.8,
+                    "datasourceScores": [{"id": "source_demo", "score": 0.8}],
+                }]},
+            },
+        }}
+        clinvar = {"result": {allele.clinvar_id: {
+            "accession_version": "VCV000000000.1",
+            "germline_classification": {
+                "description": "Pathogenic", "review_status": "reviewed by expert panel",
+            },
+            "variation_set": [{"canonical_spdi": allele.spdi}],
+        }}}
+        return vep, platform, clinvar
+
+    def run_case(self, directory, allele, argv):
+        vep, platform, clinvar = self.responses(allele)
+        archives = {
+            "vep.json": vep, "clinvar.json": clinvar, "opentargets.json": platform,
+            "ensembl116-hbs-synthetique.json": vep,
+            "ensembl116-pah-synthetique.json": vep,
+            "opentargets2609-hbb.json": platform,
+            "opentargets-hbb-source-scores.json": platform,
+            "opentargets-pah-source-scores.json": platform,
+            "clinvar-15333.json": clinvar, "clinvar-577.json": clinvar,
+        }
+        with (
+            patch.object(check_annotation_demo, "DATA_DIR", Path(directory)),
+            patch.object(check_annotation_demo, "load_verified_response",
+                         side_effect=lambda *args, **kwargs: archives[args[0]]) as load,
+            redirect_stdout(io.StringIO()) as stdout,
+        ):
+            check_annotation_demo.write_synthetic_vep_query(allele)
+            check_annotation_demo.main(argv)
+        return stdout.getvalue(), [call.args[0] for call in load.call_args_list]
+
+    def test_known_alleles_give_the_same_output_through_the_manifest(self):
+        for allele, flag in (
+            (check_annotation_demo.HBS, []),
+            (check_annotation_demo.PAH, ["--pah"]),
+        ):
+            with self.subTest(allele=allele.case_id), tempfile.TemporaryDirectory() as directory:
+                manifest = self.manifest(directory, allele)
+                hardcoded, _ = self.run_case(
+                    directory, allele, [*flag, "--hypothesis", "complet"]
+                )
+                with patch.object(check_annotation_demo, "LOCUS_MANIFEST", manifest):
+                    generic, requested = self.run_case(
+                        directory, allele, ["--locus", allele.case_id, "--hypothesis", "complet"]
+                    )
+                self.assertEqual(json.loads(generic), json.loads(hardcoded))
+                self.assertEqual(
+                    json.loads(generic)["statut"], "piste de recherche",
+                    "les deux chemins doivent produire une piste, pas une abstention",
+                )
+                self.assertEqual(
+                    sorted(requested), ["clinvar.json", "opentargets.json", "vep.json"],
+                    "le chemin générique doit lire les archives du manifeste, "
+                    "et non retomber sur celles écrites en dur",
+                )
+
+    def test_a_missing_field_names_itself_before_any_call(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manifest = self.manifest(directory, check_annotation_demo.HBS)
+            declared = json.loads(manifest.read_text(encoding="utf-8"))
+            del declared["loci"]["hbs"]["transcript"]
+            manifest.write_text(json.dumps(declared), encoding="utf-8")
+            with (
+                patch.object(check_annotation_demo, "LOCUS_MANIFEST", manifest),
+                patch.object(check_annotation_demo, "load_verified_response") as load,
+                redirect_stdout(io.StringIO()) as stdout,
+            ):
+                check_annotation_demo.main(["--locus", "hbs", "--hypothesis", "complet"])
+        result = json.loads(stdout.getvalue())
+        self.assertEqual(result["statut"], "données insuffisantes")
+        self.assertIn("transcript", result["motif"])
+        load.assert_not_called()
+        self.assertIn("locus.json", result["motif"])
+
+    def test_a_missing_fingerprint_stops_before_any_call(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manifest = self.manifest(directory, check_annotation_demo.HBS)
+            declared = json.loads(manifest.read_text(encoding="utf-8"))
+            del declared["loci"]["hbs"]["reponses"]["clinvar"]
+            manifest.write_text(json.dumps(declared), encoding="utf-8")
+            with (
+                patch.object(check_annotation_demo, "LOCUS_MANIFEST", manifest),
+                patch.object(check_annotation_demo, "load_verified_response") as load,
+                redirect_stdout(io.StringIO()) as stdout,
+            ):
+                check_annotation_demo.main(["--locus", "hbs", "--hypothesis", "complet"])
+        result = json.loads(stdout.getvalue())
+        self.assertIn("empreinte clinvar", result["motif"])
+        load.assert_not_called()

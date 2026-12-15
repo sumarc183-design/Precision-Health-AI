@@ -13,6 +13,9 @@ from hashlib import sha256
 from pathlib import Path
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "data"
+LOCUS_MANIFEST = (
+    Path(__file__).resolve().parents[1] / "docs" / "sources" / "locus-non-prepare.json"
+)
 
 
 @dataclass(frozen=True)
@@ -269,13 +272,20 @@ def build_hypothesis(variant: dict, associations: dict, allele: ReferenceAllele)
          if row["disease"]["id"] == allele.disease_id),
         None,
     )
-    if (
-        variant.get("spdi") != allele.spdi
-        or normalize_classification(clinvar.get("classification") or "") not in PATHOGENIC_CLASSES
-        or not clinvar.get("statut_de_revue")
-        or association is None
-    ):
-        return {"statut": "données insuffisantes"}
+    classification = normalize_classification(clinvar.get("classification") or "")
+    if variant.get("spdi") != allele.spdi:
+        return abstention("aucune preuve ClinVar pour l'allèle attendu.")
+    if not clinvar.get("statut_de_revue"):
+        return abstention("statut de revue ClinVar absent.")
+    if classification not in PATHOGENIC_CLASSES:
+        return abstention(
+            f"classification ClinVar « {clinvar.get('classification')} » "
+            "hors des classes pathogènes."
+        )
+    if association is None:
+        return abstention(
+            f"aucune association Open Targets pour {allele.disease_id}."
+        )
 
     return {
         "statut": "piste de recherche",
@@ -301,6 +311,79 @@ def build_hypothesis(variant: dict, associations: dict, allele: ReferenceAllele)
     }
 
 
+ALLELE_FIELDS = (
+    "clinvar_id", "spdi", "chromosome", "transcript", "amino_acids",
+    "protein_position", "contig_length", "disease_id", "hypothese",
+)
+RESPONSE_KEYS = ("vep", "clinvar", "opentargets")
+
+
+def load_locus(case_id: str, manifest: Path | None = None) -> tuple[ReferenceAllele, dict]:
+    """Allèle et empreintes attendues d'un locus déclaré dans le manifeste.
+
+    Le manifeste est versionné dans le dépôt : les empreintes des réponses
+    restent vérifiables dans l'historique, alors que les réponses elles-mêmes
+    restent sous `data/`, hors du dépôt. Un champ absent arrête le parcours
+    avant tout appel, plutôt que de laisser passer un locus mal déclaré.
+    """
+    path = manifest or LOCUS_MANIFEST
+    declared = json.loads(path.read_bytes())
+    entry = (declared.get("loci") or {}).get(case_id)
+    if entry is None:
+        raise InsufficientData(f"locus {case_id} absent de {path.name}.")
+    missing = [field for field in ALLELE_FIELDS if entry.get(field) in (None, "")]
+    if missing:
+        raise InsufficientData(
+            f"locus {case_id} : champs manquants dans {path.name} : {', '.join(missing)}."
+        )
+    responses = entry.get("reponses") or {}
+    sources = {}
+    for key in RESPONSE_KEYS:
+        spec = responses.get(key)
+        if not spec or not isinstance(spec, list) or len(spec) < 2:
+            raise InsufficientData(
+                f"locus {case_id} : empreinte {key} absente de {path.name}."
+            )
+        sources[key] = tuple(spec)
+    allele = ReferenceAllele(
+        case_id, entry["clinvar_id"], entry["spdi"], entry["chromosome"],
+        entry["transcript"], entry["amino_acids"], int(entry["protein_position"]),
+        int(entry["contig_length"]), entry["disease_id"], entry["hypothese"],
+    )
+    return allele, sources
+
+
+def scored_annotations(vep: list[dict]) -> list[dict]:
+    """Conséquences portant une prédiction AlphaMissense."""
+    return [
+        transcript
+        for record in vep
+        for transcript in record.get("transcript_consequences", [])
+        if transcript.get("alphamissense") is not None
+    ]
+
+
+def unique_gene(annotations: list[dict]) -> str:
+    """Identifiant du gène unique désigné par ces annotations."""
+    genes = {transcript.get("gene_id") for transcript in annotations}
+    if len(genes) != 1 or not next(iter(genes)):
+        raise ValueError("Les annotations ne désignent pas un gène unique.")
+    return next(iter(genes))
+
+
+def verify_target(gene_id: str, platform: dict) -> tuple[dict, dict]:
+    """Cible Open Targets et ses associations, après contrôle des champs."""
+    target = (platform.get("data") or {}).get("target") or {}
+    if not target.get("id") or not target.get("approvedSymbol"):
+        raise InsufficientData("cible Open Targets incomplète.")
+    if gene_id != target["id"]:
+        raise ValueError("Les annotations et la cible ne partagent pas un gène unique.")
+    associations = target.get("associatedDiseases") or {}
+    if associations.get("count") is None or associations.get("rows") is None:
+        raise InsufficientData("liste des associations Open Targets incomplète.")
+    return target, associations
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_mutually_exclusive_group()
@@ -311,15 +394,31 @@ def main(argv: list[str] | None = None) -> None:
     cases = parser.add_mutually_exclusive_group()
     cases.add_argument("--synthetic", action="store_true")
     cases.add_argument("--pah", action="store_true")
+    cases.add_argument("--locus", metavar="CAS",
+                       help="Un locus déclaré dans docs/sources/locus-non-prepare.json.")
     parser.add_argument("--source-scores", action="store_true")
     parser.add_argument("--include-synthetic-lab", action="store_true")
     args = parser.parse_args(argv)
-    allele = PAH if args.pah else HBS
+    sources: dict = {}
+    try:
+        allele, sources = (
+            load_locus(args.locus) if args.locus else (PAH if args.pah else HBS, {})
+        )
+    except InsufficientData as error:
+        print(json.dumps(abstention(str(error)), ensure_ascii=False))
+        return
+    except FileNotFoundError:
+        print(json.dumps(abstention(
+            f"installation incomplète : manifeste {LOCUS_MANIFEST.name} absent."
+        ), ensure_ascii=False))
+        return
     if args.include_synthetic_lab and not args.hypothesis:
         parser.error("--include-synthetic-lab exige --hypothesis")
     if args.include_synthetic_lab and allele != HBS:
         parser.error("--include-synthetic-lab utilise uniquement le cas synthétique HbS")
-    source_scores = args.source_scores or args.pah or bool(args.hypothesis)
+    source_scores = (
+        args.source_scores or args.pah or bool(args.hypothesis) or bool(args.locus)
+    )
     try:
         if args.vep_query:
             print(json.dumps(write_synthetic_vep_query(allele)))
@@ -336,7 +435,9 @@ def main(argv: list[str] | None = None) -> None:
                 lab = load_synthetic_lab(SYNTHETIC_VCF_HEADER.split("\t")[-1])
                 if lab is None:
                     raise InsufficientData("observation biologique synthétique manquante ou non appariée.")
-        if args.pah and args.hypothesis:
+        if args.locus:
+            vep = load_verified_response(*sources["vep"])
+        elif args.pah and args.hypothesis:
             vep = load_verified_response(
                 "ensembl116-pah-synthetique.json",
                 "3ee6658751cc46b7e0862e3a1fe4661f5d3cca4904ac2b6adaa87c2337604740",
@@ -364,16 +465,8 @@ def main(argv: list[str] | None = None) -> None:
             clinvar = load_verified_response(*PAH_CLINVAR_SOURCE)
             print(json.dumps(compare_variant_evidence(vep, clinvar, PAH), ensure_ascii=False))
             return
-        annotations = [
-            transcript
-            for record in vep
-            for transcript in record.get("transcript_consequences", [])
-            if transcript.get("alphamissense") is not None
-        ]
-        genes = {transcript.get("gene_id") for transcript in annotations}
-        if len(genes) != 1 or not next(iter(genes)):
-            raise ValueError("Les annotations ne désignent pas un gène unique.")
-        gene_id = next(iter(genes))
+        annotations = scored_annotations(vep)
+        gene_id = unique_gene(annotations)
         if args.target_query:
             metadata = "meta { dataVersion { year month iteration } } " if source_scores else ""
             sources = " datasourceScores { id score }" if source_scores else ""
@@ -387,7 +480,9 @@ def main(argv: list[str] | None = None) -> None:
             }))
             return
 
-        if args.pah:
+        if args.locus:
+            platform = load_verified_response(*sources["opentargets"])
+        elif args.pah:
             platform = load_verified_response(
                 "opentargets-pah-source-scores.json",
                 "afadf0d69644f4a266b454115459e40e01657ccfdc205d1e34d5bc44466c433a",
@@ -402,15 +497,10 @@ def main(argv: list[str] | None = None) -> None:
                 "opentargets2609-hbb.json",
                 "306f8d30fd1705d5413b10a1b70b49589a9bdf06c86c0406ed5d500395a8332e",
             )
-        target = (platform.get("data") or {}).get("target") or {}
-        if not target.get("id") or not target.get("approvedSymbol"):
-            raise InsufficientData("cible Open Targets incomplète.")
-        if gene_id != target["id"]:
-            raise ValueError("Les annotations et la cible ne partagent pas un gène unique.")
-        associations = target.get("associatedDiseases") or {}
-        if associations.get("count") is None or associations.get("rows") is None:
-            raise InsufficientData("liste des associations Open Targets incomplète.")
-        clinvar_source = PAH_CLINVAR_SOURCE if args.pah else HBS_CLINVAR_SOURCE
+        target, associations = verify_target(gene_id, platform)
+        clinvar_source = sources["clinvar"] if args.locus else (
+            PAH_CLINVAR_SOURCE if args.pah else HBS_CLINVAR_SOURCE
+        )
         try:
             clinvar = load_verified_response(*clinvar_source)
         except FileNotFoundError:
@@ -424,7 +514,7 @@ def main(argv: list[str] | None = None) -> None:
             if lab is not None and hypothesis["statut"] == "piste de recherche":
                 hypothesis["contexte_biologique_synthetique"] = lab
             if hypothesis["statut"] == "données insuffisantes":
-                raise InsufficientData("preuves insuffisantes pour l'allèle attendu.")
+                raise InsufficientData(hypothesis["motif"])
             print(json.dumps(hypothesis, ensure_ascii=False))
             return
     except InsufficientData as error:
@@ -445,7 +535,7 @@ def main(argv: list[str] | None = None) -> None:
         "annotations_avec_score": len(annotations),
         "associations_annoncees": associations["count"],
         "associations_dans_la_reponse": len(associations["rows"]),
-        "preuves_pah" if args.pah else "preuves_hbs": variant_evidence,
+        f"preuves_{allele.case_id}": variant_evidence,
         **association_evidence,
     }, ensure_ascii=False))
 
