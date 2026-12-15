@@ -8,7 +8,7 @@ identifiant rs334 et rs5030858 restent utilisées hors parcours synthétique.
 import argparse
 import json
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from hashlib import sha256
 from pathlib import Path
 
@@ -282,6 +282,10 @@ def build_hypothesis(variant: dict, associations: dict, allele: ReferenceAllele)
             f"classification ClinVar « {clinvar.get('classification')} » "
             "hors des classes pathogènes."
         )
+    if not allele.disease_id:
+        return abstention(
+            "aucune maladie interrogeable déclarée dans ClinVar pour ce locus."
+        )
     if association is None:
         return abstention(
             f"aucune association Open Targets pour {allele.disease_id}."
@@ -311,9 +315,9 @@ def build_hypothesis(variant: dict, associations: dict, allele: ReferenceAllele)
     }
 
 
-ALLELE_FIELDS = (
-    "clinvar_id", "spdi", "chromosome", "transcript", "amino_acids",
-    "protein_position", "contig_length", "disease_id", "hypothese",
+ALLELE_FIELDS = ("clinvar_id", "spdi", "chromosome", "contig_length", "hypothese")
+OPTIONAL_ALLELE_FIELDS = (
+    "transcript", "amino_acids", "protein_position", "disease_id",
 )
 RESPONSE_KEYS = ("vep", "clinvar", "opentargets")
 
@@ -345,12 +349,72 @@ def load_locus(case_id: str, manifest: Path | None = None) -> tuple[ReferenceAll
                 f"locus {case_id} : empreinte {key} absente de {path.name}."
             )
         sources[key] = tuple(spec)
+    position = entry.get("protein_position") or 0
     allele = ReferenceAllele(
         case_id, entry["clinvar_id"], entry["spdi"], entry["chromosome"],
-        entry["transcript"], entry["amino_acids"], int(entry["protein_position"]),
-        int(entry["contig_length"]), entry["disease_id"], entry["hypothese"],
+        entry.get("transcript") or "", entry.get("amino_acids") or "", int(position),
+        int(entry["contig_length"]), entry.get("disease_id") or "", entry["hypothese"],
     )
     return allele, sources
+
+
+def allele_annotations(vep: list[dict], allele: ReferenceAllele) -> list[dict]:
+    """Annotations portant une prédiction AlphaMissense aux coordonnées de l'allèle."""
+    _, interbase_position, reference, alternate = allele.spdi.split(":")
+    position = int(interbase_position) + 1
+    return [
+        annotation
+        for record in vep
+        if record.get("assembly_name") == "GRCh38"
+        and record.get("seq_region_name") == allele.chromosome
+        and record.get("start") == record.get("end") == position
+        and record.get("allele_string", "").split("/")[0] == reference
+        for annotation in record.get("transcript_consequences", [])
+        if annotation.get("variant_allele") == alternate
+        and annotation.get("alphamissense")
+    ]
+
+
+def resolve_transcript(vep: list[dict], allele: ReferenceAllele) -> ReferenceAllele:
+    """Complète un allèle sans transcrit déclaré par son annotation MANE Select.
+
+    Règle A de la section 10 du protocole du locus non préparé. Un allèle dont
+    le transcrit est déjà déclaré, comme HbS et PAH, est rendu inchangé : la
+    règle ne s'applique qu'aux loci qu'on n'a pas préparés. MANE Select est une
+    convention publique Ensembl/RefSeq, et non un choix fait sur ce locus.
+    """
+    if allele.transcript:
+        return allele
+    candidates = [
+        annotation for annotation in allele_annotations(vep, allele)
+        if annotation.get("mane_select")
+    ]
+    if not candidates:
+        raise InsufficientData(
+            "aucun transcrit MANE Select parmi les annotations AlphaMissense "
+            f"de {allele.spdi}."
+        )
+    if len(candidates) > 1:
+        raise InsufficientData(
+            f"{len(candidates)} transcrits MANE Select concurrents pour "
+            f"{allele.spdi} : aucun ne peut être retenu sans choisir."
+        )
+    annotation = candidates[0]
+    missing = [
+        field for field in ("transcript_id", "amino_acids", "protein_start")
+        if annotation.get(field) in (None, "")
+    ]
+    if missing:
+        raise InsufficientData(
+            f"annotation MANE Select incomplète pour {allele.spdi} : "
+            f"{', '.join(missing)}."
+        )
+    return replace(
+        allele,
+        transcript=annotation["transcript_id"],
+        amino_acids=annotation["amino_acids"],
+        protein_position=int(annotation["protein_start"]),
+    )
 
 
 def scored_annotations(vep: list[dict]) -> list[dict]:
@@ -437,6 +501,7 @@ def main(argv: list[str] | None = None) -> None:
                     raise InsufficientData("observation biologique synthétique manquante ou non appariée.")
         if args.locus:
             vep = load_verified_response(*sources["vep"])
+            allele = resolve_transcript(vep, allele)
         elif args.pah and args.hypothesis:
             vep = load_verified_response(
                 "ensembl116-pah-synthetique.json",

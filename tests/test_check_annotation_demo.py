@@ -546,7 +546,7 @@ class LocusManifestTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             manifest = self.manifest(directory, check_annotation_demo.HBS)
             declared = json.loads(manifest.read_text(encoding="utf-8"))
-            del declared["loci"]["hbs"]["transcript"]
+            del declared["loci"]["hbs"]["spdi"]
             manifest.write_text(json.dumps(declared), encoding="utf-8")
             with (
                 patch.object(check_annotation_demo, "LOCUS_MANIFEST", manifest),
@@ -556,7 +556,7 @@ class LocusManifestTests(unittest.TestCase):
                 check_annotation_demo.main(["--locus", "hbs", "--hypothesis", "complet"])
         result = json.loads(stdout.getvalue())
         self.assertEqual(result["statut"], "données insuffisantes")
-        self.assertIn("transcript", result["motif"])
+        self.assertIn("spdi", result["motif"])
         load.assert_not_called()
         self.assertIn("locus.json", result["motif"])
 
@@ -575,3 +575,229 @@ class LocusManifestTests(unittest.TestCase):
         result = json.loads(stdout.getvalue())
         self.assertIn("empreinte clinvar", result["motif"])
         load.assert_not_called()
+
+
+class ManeSelectRuleTests(unittest.TestCase):
+    """Règle A de la section 10 du protocole du locus non préparé."""
+
+    SPDI = "NC_000011.10:119285076:T:G"
+
+    def vep(self, annotations):
+        return [{
+            "assembly_name": "GRCh38",
+            "seq_region_name": "11",
+            "start": 119285077,
+            "end": 119285077,
+            "allele_string": "T/G",
+            "transcript_consequences": annotations,
+        }]
+
+    def annotation(self, transcript_id, mane=None, **overrides):
+        annotation = {
+            "transcript_id": transcript_id,
+            "variant_allele": "G",
+            "amino_acids": "S/A",
+            "protein_start": 514,
+            "alphamissense": {"am_class": "likely_benign", "am_pathogenicity": 0.08},
+        }
+        if mane:
+            annotation["mane_select"] = mane
+        annotation.update(overrides)
+        return annotation
+
+    def undeclared(self):
+        return check_annotation_demo.ReferenceAllele(
+            "cbl", "4825177", self.SPDI, "11", "", "", 0, 135086622, "",
+            "Examiner le locus tiré CBL.",
+        )
+
+    def test_a_declared_transcript_is_left_untouched(self):
+        for allele in (check_annotation_demo.HBS, check_annotation_demo.PAH):
+            with self.subTest(allele=allele.case_id):
+                self.assertIs(
+                    check_annotation_demo.resolve_transcript([], allele), allele,
+                    "un allèle déjà préparé ne doit pas passer par la règle A",
+                )
+
+    def test_the_mane_select_annotation_fills_the_three_fields(self):
+        vep = self.vep([
+            self.annotation("ENST00000000001"),
+            self.annotation("ENST00000264033", mane="NM_005188.4"),
+        ])
+        resolved = check_annotation_demo.resolve_transcript(vep, self.undeclared())
+        self.assertEqual(resolved.transcript, "ENST00000264033")
+        self.assertEqual(resolved.amino_acids, "S/A")
+        self.assertEqual(resolved.protein_position, 514)
+
+    def test_no_mane_select_names_what_is_missing(self):
+        vep = self.vep([self.annotation("ENST00000000001")])
+        with self.assertRaises(check_annotation_demo.InsufficientData) as raised:
+            check_annotation_demo.resolve_transcript(vep, self.undeclared())
+        self.assertIn("MANE Select", str(raised.exception))
+        self.assertIn(self.SPDI, str(raised.exception))
+
+    def test_two_mane_select_transcripts_refuse_to_choose(self):
+        vep = self.vep([
+            self.annotation("ENST00000264033", mane="NM_005188.4"),
+            self.annotation("ENST00000264034", mane="NM_005188.5"),
+        ])
+        with self.assertRaises(check_annotation_demo.InsufficientData) as raised:
+            check_annotation_demo.resolve_transcript(vep, self.undeclared())
+        self.assertIn("concurrents", str(raised.exception))
+
+    def test_an_incomplete_mane_annotation_names_the_absent_field(self):
+        vep = self.vep([
+            self.annotation("ENST00000264033", mane="NM_005188.4", protein_start=None),
+        ])
+        with self.assertRaises(check_annotation_demo.InsufficientData) as raised:
+            check_annotation_demo.resolve_transcript(vep, self.undeclared())
+        self.assertIn("protein_start", str(raised.exception))
+
+    def test_an_annotation_at_another_position_is_ignored(self):
+        vep = self.vep([self.annotation("ENST00000264033", mane="NM_005188.4")])
+        vep[0]["start"] = vep[0]["end"] = 119285099
+        with self.assertRaises(check_annotation_demo.InsufficientData):
+            check_annotation_demo.resolve_transcript(vep, self.undeclared())
+
+    def test_an_annotation_without_alphamissense_is_not_eligible(self):
+        vep = self.vep([
+            self.annotation("ENST00000264033", mane="NM_005188.4", alphamissense=None),
+        ])
+        with self.assertRaises(check_annotation_demo.InsufficientData) as raised:
+            check_annotation_demo.resolve_transcript(vep, self.undeclared())
+        self.assertIn("AlphaMissense", str(raised.exception))
+
+
+class UndeclaredDiseaseTests(unittest.TestCase):
+    """Règle B de la section 10 du protocole du locus non préparé."""
+
+    def test_an_absent_disease_is_named_instead_of_blocking(self):
+        allele = check_annotation_demo.ReferenceAllele(
+            "cbl", "4825177", "NC_000011.10:119285076:T:G", "11",
+            "ENST00000264033", "S/A", 514, 135086622, "",
+            "Examiner le locus tiré CBL.",
+        )
+        evidence = {
+            "spdi": allele.spdi,
+            "clinvar": {
+                "accession": "VCV004825177.1",
+                "classification": "Pathogenic",
+                "statut_de_revue": "criteria provided, single submitter",
+            },
+        }
+        hypothesis = check_annotation_demo.build_hypothesis(
+            evidence, {"associations_documentees": []}, allele,
+        )
+        self.assertEqual(hypothesis["statut"], "données insuffisantes")
+        self.assertIn("maladie", hypothesis["motif"])
+
+    def test_a_declared_disease_still_reaches_the_association_check(self):
+        allele = check_annotation_demo.HBS
+        evidence = {
+            "spdi": allele.spdi,
+            "clinvar": {
+                "accession": "VCV000015333.1",
+                "classification": "Pathogenic",
+                "statut_de_revue": "reviewed by expert panel",
+            },
+        }
+        hypothesis = check_annotation_demo.build_hypothesis(
+            evidence, {"associations_documentees": []}, allele,
+        )
+        self.assertEqual(hypothesis["statut"], "données insuffisantes")
+        self.assertIn(allele.disease_id, hypothesis["motif"])
+
+
+class UnpreparedLocusEndToEndTests(unittest.TestCase):
+    """Parcours complet d'un locus déclaré sans transcrit ni maladie.
+
+    Les unités sont couvertes ailleurs. Cet essai vérifie l'assemblage : des
+    fichiers réels, des empreintes réelles, et la sortie publique de la chaîne.
+    """
+
+    SPDI = "NC_000011.10:119285076:T:G"
+
+    def annotation(self, transcript_id, mane=None):
+        annotation = {
+            "transcript_id": transcript_id,
+            "gene_id": "ENSG00000110395",
+            "variant_allele": "G",
+            "amino_acids": "S/A",
+            "protein_start": 514,
+            "alphamissense": {"am_class": "likely_benign", "am_pathogenicity": 0.07},
+        }
+        if mane:
+            annotation["mane_select"] = mane
+        return annotation
+
+    def build(self, directory, classification):
+        folder = Path(directory)
+        responses = {
+            "ensembl-locus-x.json": [{
+                "assembly_name": "GRCh38", "seq_region_name": "11",
+                "start": 119285077, "end": 119285077, "allele_string": "T/G",
+                "transcript_consequences": [
+                    self.annotation("ENST00000000002"),
+                    self.annotation("ENST00000264033", mane="NM_005188.4"),
+                ],
+            }],
+            "clinvar-x.json": {"result": {"4825177": {
+                "accession_version": "VCV004825177.1",
+                "germline_classification": {
+                    "description": classification,
+                    "review_status": "criteria provided, single submitter",
+                },
+                "variation_set": [{"canonical_spdi": self.SPDI}],
+            }}},
+            "opentargets-locus-x.json": {"data": {
+                "meta": {"dataVersion": {"year": 26, "month": 9, "iteration": 0}},
+                "target": {"id": "ENSG00000110395", "approvedSymbol": "CBL",
+                           "associatedDiseases": {"count": 1, "rows": [{
+                               "score": 0.4,
+                               "disease": {"id": "MONDO_0005267", "name": "phénotype"},
+                               "datasourceScores": [{"id": "clingen", "score": 0.4}],
+                           }]}},
+            }},
+        }
+        declared = {}
+        for name, payload in responses.items():
+            content = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+            (folder / name).write_bytes(content)
+            key = ("vep" if "ensembl" in name
+                   else "clinvar" if "clinvar" in name else "opentargets")
+            declared[key] = [name, sha256(content).hexdigest()]
+        manifest = folder / "locus.json"
+        manifest.write_text(json.dumps({"version": 1, "graine": 42, "loci": {"x": {
+            "clinvar_id": "4825177", "spdi": self.SPDI, "chromosome": "11",
+            "contig_length": 135086622,
+            "hypothese": "Examiner le locus tiré CBL c.1540T>G.",
+            "reponses": declared,
+        }}}), encoding="utf-8")
+        return folder, manifest
+
+    def run_chain(self, directory, classification):
+        folder, manifest = self.build(directory, classification)
+        with (
+            patch.object(check_annotation_demo, "DATA_DIR", folder),
+            patch.object(check_annotation_demo, "LOCUS_MANIFEST", manifest),
+            redirect_stdout(io.StringIO()) as stdout,
+            redirect_stderr(io.StringIO()),
+        ):
+            check_annotation_demo.main(["--locus", "x", "--vep-query"])
+            check_annotation_demo.main(["--locus", "x", "--hypothesis", "complet"])
+        return [json.loads(line) for line in stdout.getvalue().splitlines() if line]
+
+    def test_an_uncertain_locus_abstains_and_names_its_classification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            outputs = self.run_chain(directory, "Uncertain significance")
+        result = outputs[-1]
+        self.assertEqual(result["statut"], "données insuffisantes")
+        self.assertIn("Uncertain significance", result["motif"])
+        self.assertIn("classification", result["motif"])
+
+    def test_a_pathogenic_locus_without_disease_names_the_absent_disease(self):
+        with tempfile.TemporaryDirectory() as directory:
+            outputs = self.run_chain(directory, "Pathogenic")
+        result = outputs[-1]
+        self.assertEqual(result["statut"], "données insuffisantes")
+        self.assertIn("maladie", result["motif"])
