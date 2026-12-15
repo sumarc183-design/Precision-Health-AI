@@ -9,11 +9,18 @@ from src.check_pharmcat_demo import (
 )
 
 
-def gene(calls, missing=()):
+def gene(calls, missing=(), required=(), uncallable=(), warnings=()):
+    """Reprend les champs que PharmCAT 3.4.0 renvoie pour un gène."""
     return {"results": [{
         "gene": "CYP2C19",
         "diplotypes": [{"name": name} for name in calls],
-        "matchData": {"missingPositions": list(missing), "effectivelyPhased": True},
+        "uncallableHaplotypes": list(uncallable),
+        "warnings": list(warnings),
+        "matchData": {
+            "missingPositions": list(missing),
+            "missingRequiredPositions": list(required),
+            "effectivelyPhased": True,
+        },
     }]}
 
 
@@ -27,6 +34,7 @@ class GeneResultTests(unittest.TestCase):
             "aucun appel": gene([]),
             "positions manquantes": gene([], [{"position": 1}]),
             "positions manquantes ": gene(["*1/*1"], [{"position": 1}]),
+            "positions requises manquantes": gene([], required=["chr8:18400194"]),
             "plusieurs diplotypes": gene(["*1/*1", "*1/*2"]),
             "résultat PharmCAT absent": {"results": []},
             "résultat PharmCAT absent,": {},
@@ -36,6 +44,32 @@ class GeneResultTests(unittest.TestCase):
                 result = gene_result(output, "CYP2C19")
                 self.assertEqual(result["statut"], "données insuffisantes")
                 self.assertTrue(result["motif"].startswith(reason.strip()))
+
+
+    def test_mute_output_is_distinguished_from_the_causes_pharmcat_provides(self):
+        """La sortie muette du cas partiel, et les causes que PharmCAT nomme."""
+        mute = gene_result(gene([]), "CYP2C19")
+        self.assertEqual(mute["motif"], "aucun appel renvoyé par PharmCAT, cause non fournie")
+
+        named = {
+            "positions requises manquantes signalées par PharmCAT":
+                gene([], required=["chr8:18400194"]),
+            "aucun appel ; PharmCAT déclare des haplotypes non appelables":
+                gene([], uncallable=["*70", "*71"]),
+            "aucun appel ; PharmCAT a émis un avertissement":
+                gene([], warnings=["avertissement de démonstration"]),
+        }
+        for reason, output in named.items():
+            with self.subTest(reason=reason):
+                result = gene_result(output, "CYP2C19")
+                self.assertEqual(result["statut"], "données insuffisantes")
+                self.assertEqual(result["motif"], reason)
+
+    def test_a_missing_field_is_incomplete_not_mute(self):
+        output = gene([])
+        del output["results"][0]["warnings"]
+        result = gene_result(output, "CYP2C19")
+        self.assertEqual(result["motif"], "résultat PharmCAT absent, dupliqué ou incomplet")
 
 
 class PharmcatContrastTests(unittest.TestCase):

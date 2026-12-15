@@ -81,22 +81,35 @@ def check_phase(opposite: dict, unphased: dict) -> None:
 def gene_result(output: dict, gene_symbol: str) -> dict:
     """Appel documenté d'un gène, ou « données insuffisantes » avec un motif.
 
-    Une liste de diplotypes vide sans position manquante n'a pas de cause
-    fournie par PharmCAT : elle est restituée comme telle. Aucune sortie n'est
-    une recommandation, une dose ou un diagnostic.
+    Le motif reprend ce que PharmCAT signale, sans rien inférer. « Cause non
+    fournie » est réservé aux sorties où le matcher ne renvoie ni diplotype,
+    ni position manquante, ni position requise manquante, ni haplotype non
+    appelable, ni avertissement. Les champs sont exigés : leur absence est un
+    résultat incomplet, pas une sortie muette. Aucune sortie n'est une
+    recommandation, une dose ou un diagnostic.
     """
     try:
         gene = target_result(output, gene_symbol)
         match = gene["matchData"]
         calls = [call["name"] for call in gene["diplotypes"]]
         missing = match["missingPositions"]
+        required = match["missingRequiredPositions"]
+        uncallable = gene["uncallableHaplotypes"]
+        warnings = gene["warnings"]
     except (KeyError, TypeError, ValueError):
         reason = "résultat PharmCAT absent, dupliqué ou incomplet"
     else:
         if missing:
             reason = "positions manquantes dans le VCF"
+        elif required:
+            reason = "positions requises manquantes signalées par PharmCAT"
         elif not calls:
-            reason = "aucun appel renvoyé par PharmCAT, cause non fournie"
+            if uncallable:
+                reason = "aucun appel ; PharmCAT déclare des haplotypes non appelables"
+            elif warnings:
+                reason = "aucun appel ; PharmCAT a émis un avertissement"
+            else:
+                reason = "aucun appel renvoyé par PharmCAT, cause non fournie"
         elif len(calls) > 1:
             reason = "plusieurs diplotypes possibles"
         else:

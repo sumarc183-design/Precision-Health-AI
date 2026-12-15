@@ -177,6 +177,16 @@ signalé. Le contrôle vérifie cette absence d'appel malgré la couverture
 des positions. En aval, une liste de diplotypes vide doit déclencher
 l'abstention. La sortie ne permet pas à elle seule d'attribuer une cause.
 
+Le 15 décembre 2026, `gene_result` distingue cette sortie muette des causes
+que PharmCAT nomme lui-même. Le motif « cause non fournie » est réservé aux
+gènes sans diplotype, sans position manquante, sans position requise
+manquante, sans haplotype non appelable et sans avertissement, les cinq
+champs étant exigés : leur absence devient « résultat incomplet », pas une
+sortie muette. Quand PharmCAT fournit une cause, elle est restituée telle
+quelle, sans en déduire une autre. Dans le cas NAT2 du VCF manquant, les
+5 positions requises manquantes sont incluses dans les 47 positions
+manquantes, et le motif retenu reste celui des positions manquantes.
+
 À génotypes identiques, changer seulement la phase de `rs3758581` de
 `0|1` à `1|0` supprime l'appel CYP2C19, sans position manquante. Sans
 phase fournie, PharmCAT propose `*2/*38`. Le champ global `phased` vaut
