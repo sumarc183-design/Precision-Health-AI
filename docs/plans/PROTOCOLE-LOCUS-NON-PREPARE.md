@@ -98,3 +98,47 @@ comme un second passage, et ne remplace pas le premier.
 - Ce que donneraient des variants autres que faux-sens, hors du périmètre
   d'AlphaMissense.
 - Si les services interrogés renverraient la même chose à une autre date.
+
+## 9. Amendement du 15 décembre 2026, avant tout tirage
+
+En écrivant l'outil de tirage, deux des quatre conditions de la section 2 se
+sont révélées inexprimables dans une requête ClinVar : la présence d'un SPDI
+canonique dans la fiche et une classification germinale non vide ne
+correspondent à aucun champ de recherche. Les exprimer par une liste de
+classifications reviendrait à poser une condition sur le résultat clinique,
+donc à biaiser le tirage.
+
+**La population est donc exactement ce que renvoie la requête suivante**, dont
+le texte est figé ici :
+
+```
+"single nucleotide variant"[Type of variation]
+AND "missense variant"[Molecular consequence]
+AND "germline"[Allele origin]
+```
+
+Les deux conditions retirées de la définition de la population deviennent des
+cas de sortie : un locus tiré dont la fiche n'a pas de SPDI canonique ou pas de
+classification produit une **abstention nommée**, verdict déjà prévu à la
+section 6. Aucun remplacement, conformément à la section 3.
+
+### Tirage uniforme sans télécharger la population
+
+ClinVar compte trop d'entrées pour les récupérer toutes, et les récupérer en
+partie ne tirerait que dans les premiers résultats. Les cinq rangs sont donc
+tirés dans l'intervalle complet avec la graine 42, puis chaque identifiant est
+demandé à son rang. Le tirage est uniforme sur toute la population.
+
+Sa reproductibilité tient à la stabilité de l'ordre renvoyé par ClinVar, qui
+n'est pas garantie dans le temps. La date est enregistrée, et l'outil arrête le
+tirage si l'effectif a changé depuis que la population a été fixée.
+
+### Deux étapes séparées
+
+`python -m src.draw_locus --population` fixe la population — requête, date,
+effectif, empreinte — sans rien tirer. `python -m src.draw_locus --tirage` tire
+ensuite dans cette population enregistrée. Séparer les deux empêche de relancer
+la requête jusqu'à ce que le tirage convienne.
+
+Aucune donnée personnelle n'accompagne ces requêtes : seul un nom d'outil
+générique est transmis, sans adresse de contact.

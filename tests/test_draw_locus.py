@@ -1,0 +1,105 @@
+import io
+import json
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+from unittest.mock import patch
+
+from src import draw_locus
+
+
+class RanksTests(unittest.TestCase):
+    def test_draw_is_reproducible_and_within_the_population(self):
+        first = draw_locus.drawn_ranks(250_000)
+        second = draw_locus.drawn_ranks(250_000)
+        self.assertEqual(first, second, "la graine 42 doit rendre le même tirage")
+        self.assertEqual(sorted(first), first)
+        self.assertEqual(len(set(first)), draw_locus.DRAW_SIZE, "tirage sans remise")
+        self.assertTrue(all(0 <= rank < 250_000 for rank in first))
+
+    def test_another_seed_draws_elsewhere(self):
+        self.assertNotEqual(draw_locus.drawn_ranks(250_000, seed=43),
+                            draw_locus.drawn_ranks(250_000, seed=42))
+
+    def test_a_population_smaller_than_the_draw_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "population trop petite"):
+            draw_locus.drawn_ranks(3)
+
+
+class PopulationTests(unittest.TestCase):
+    def test_the_query_and_the_count_are_written_without_drawing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "population.json"
+            with patch.object(draw_locus, "request_ids",
+                              return_value={"count": 123456, "idlist": ["1"]}) as request:
+                population = draw_locus.record_population(path)
+            request.assert_called_once_with(0, 1)
+        self.assertEqual(population["requete"], draw_locus.POPULATION_QUERY)
+        self.assertEqual(population["effectif"], 123456)
+        self.assertEqual(population["graine"], 42)
+        self.assertEqual(len(population["sha256"]), 64)
+        self.assertNotIn("loci", population, "fixer la population ne tire rien")
+
+
+class DrawTests(unittest.TestCase):
+    def population(self, directory, effectif=250_000):
+        path = Path(directory) / "population.json"
+        path.write_text(json.dumps({
+            "requete": draw_locus.POPULATION_QUERY, "effectif": effectif,
+            "graine": 42, "tirage_prevu": 5, "date": "2026-12-15",
+        }), encoding="utf-8")
+        return path
+
+    def test_each_drawn_rank_is_requested_once(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = self.population(directory)
+            target = Path(directory) / "tirage.json"
+            expected = draw_locus.drawn_ranks(250_000)
+
+            def answer(retstart, retmax):
+                return {"count": 250_000, "idlist": [f"id-{retstart}"]}
+
+            with patch.object(draw_locus, "request_ids", side_effect=answer) as request:
+                result = draw_locus.draw(source, target)
+
+        self.assertEqual([call.args[0] for call in request.call_args_list], expected)
+        self.assertEqual(result["rangs"], expected)
+        self.assertEqual([locus["clinvar_id"] for locus in result["loci"]],
+                         [f"id-{rank}" for rank in expected])
+        self.assertEqual(len(result["sha256"]), 64)
+
+    def test_a_changed_population_stops_the_draw(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = self.population(directory)
+            with patch.object(draw_locus, "request_ids",
+                              return_value={"count": 249_999, "idlist": ["x"]}):
+                with self.assertRaisesRegex(ValueError, "effectif changé"):
+                    draw_locus.draw(source, Path(directory) / "tirage.json")
+
+    def test_an_empty_rank_stops_the_draw(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = self.population(directory)
+            with patch.object(draw_locus, "request_ids",
+                              return_value={"count": 250_000, "idlist": []}):
+                with self.assertRaisesRegex(ValueError, "aucun identifiant au rang"):
+                    draw_locus.draw(source, Path(directory) / "tirage.json")
+
+
+class MainTests(unittest.TestCase):
+    def test_drawing_without_a_population_stops(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(draw_locus, "DATA_DIR", Path(directory)):
+                with self.assertRaises(SystemExit) as stop:
+                    main_output = io.StringIO()
+                    with redirect_stdout(main_output):
+                        draw_locus.main(["--tirage"])
+        self.assertEqual(stop.exception.code, 2)
+
+    def test_an_action_is_required(self):
+        with self.assertRaises(SystemExit):
+            draw_locus.main([])
+
+
+if __name__ == "__main__":
+    unittest.main()
