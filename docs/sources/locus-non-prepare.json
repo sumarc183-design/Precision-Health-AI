@@ -2,7 +2,112 @@
   "version": 1,
   "protocole": "docs/plans/PROTOCOLE-LOCUS-NON-PREPARE.md",
   "graine": 42,
-  "etat": "avant tirage",
+  "etat": "annoté, avant exécution de la chaîne",
   "note": "Les loci tires sont ajoutes ici avec l'empreinte de chaque reponse publique, enregistree avant usage. Les reponses elles-memes restent sous data/, hors du depot.",
-  "loci": {}
+  "loci": {
+    "tire-4825177": {
+      "reponses": {
+        "vep": [
+          "ensembl-locus-tire-4825177.json",
+          "e948029b25ee1975778cd180c92d4d458911330324a14e903d004a16a45ca6d7"
+        ],
+        "opentargets": [
+          "opentargets-locus-tire-4825177.json",
+          "f856ef196ba8f224fc4985fbd55807dd8878ac5a1c6c47e1393b80f6d2d96b49"
+        ],
+        "clinvar": [
+          "clinvar-4825177.json",
+          "7f8c37d8ce08e963ec304248cd1cb6a32663906c257b7fe84b1400462907503e"
+        ]
+      },
+      "clinvar_id": "4825177",
+      "spdi": "NC_000011.10:119285076:T:G",
+      "chromosome": "11",
+      "contig_length": 135086622,
+      "gene_ensembl": "ENSG00000110395",
+      "outil_commit": "c566c7d5c93ef9622948f603a4f4a18e4f30059c",
+      "variation_clinvar": "NM_005188.4(CBL):c.1540T>G (p.Ser514Ala)",
+      "hypothese": "Examiner le locus tiré NM_005188.4(CBL):c.1540T>G (p.Ser514Ala)."
+    },
+    "tire-4104092": {
+      "reponses": {
+        "vep": [
+          "ensembl-locus-tire-4104092.json",
+          "9c89695680316c05c8b822f842903d0197bcbbbc163435d70ab96186c67fdfc1"
+        ],
+        "opentargets": [
+          "opentargets-locus-tire-4104092.json",
+          "053266bf3a8acbbb1a3240d171c239d8a2f586f78e33f2195c69826b8ae53de9"
+        ],
+        "clinvar": [
+          "clinvar-4104092.json",
+          "a88f08d5c1db0f733c62a6342d66588616e8c2033da9a382177b7b743bbe97d0"
+        ]
+      },
+      "clinvar_id": "4104092",
+      "spdi": "NC_000016.10:15621745:G:C",
+      "chromosome": "16",
+      "contig_length": 90338345,
+      "gene_ensembl": "ENSG00000166783",
+      "outil_commit": "c566c7d5c93ef9622948f603a4f4a18e4f30059c",
+      "variation_clinvar": "NM_014647.4(MARF1):c.2626C>G (p.Leu876Val)",
+      "hypothese": "Examiner le locus tiré NM_014647.4(MARF1):c.2626C>G (p.Leu876Val)."
+    },
+    "tire-3432147": {
+      "reponses": {
+        "vep": [
+          "ensembl-locus-tire-3432147.json",
+          "26c88f11527da18e542e34b80e91d8239dff8ff2992f3f1095296fac5297a5a9"
+        ],
+        "opentargets": [
+          "opentargets-locus-tire-3432147.json",
+          "804777044cf88a936d0b6697a3a3e010285aa3c6ecda74ca686b8914e0b5286e"
+        ],
+        "clinvar": [
+          "clinvar-3432147.json",
+          "bd98bd03260a4d4f69a4c33e73e6b9b04ee34d19e4e2b4c74ee1e39dede10cbb"
+        ]
+      },
+      "clinvar_id": "3432147",
+      "spdi": "NC_000002.12:203416928:C:T",
+      "chromosome": "2",
+      "contig_length": 242193529,
+      "gene_ensembl": "ENSG00000138443",
+      "outil_commit": "c566c7d5c93ef9622948f603a4f4a18e4f30059c",
+      "variation_clinvar": "NM_001375670.1(ABI2):c.1301C>T (p.Pro434Leu)",
+      "hypothese": "Examiner le locus tiré NM_001375670.1(ABI2):c.1301C>T (p.Pro434Leu)."
+    },
+    "tire-3313916": {
+      "reponses": {
+        "vep": [
+          "ensembl-locus-tire-3313916.json",
+          "60fb497f92c8e98c34dd0afb86ef3527e067fa4e1a3eedd7536aaa8890e79f98"
+        ]
+      }
+    },
+    "tire-3162691": {
+      "reponses": {
+        "vep": [
+          "ensembl-locus-tire-3162691.json",
+          "783d5dbb57710564c2b502113d3ecb89d68ee7bdc8e4226186e37071aa930d6e"
+        ],
+        "opentargets": [
+          "opentargets-locus-tire-3162691.json",
+          "cf7df0276122f7f2d1dfd75d53621103ce00a1b1a10815b6b00237281804ada3"
+        ],
+        "clinvar": [
+          "clinvar-3162691.json",
+          "e2dd389dbdac87b2976e163a6227d949de454a7dd1ca4c8d7771503054bffd2e"
+        ]
+      },
+      "clinvar_id": "3162691",
+      "spdi": "NC_000005.10:36181831:T:C",
+      "chromosome": "5",
+      "contig_length": 181538259,
+      "gene_ensembl": "ENSG00000145604",
+      "outil_commit": "c566c7d5c93ef9622948f603a4f4a18e4f30059c",
+      "variation_clinvar": "NM_005983.4(SKP2):c.1076T>C (p.Ile359Thr)",
+      "hypothese": "Examiner le locus tiré NM_005983.4(SKP2):c.1076T>C (p.Ile359Thr)."
+    }
+  }
 }

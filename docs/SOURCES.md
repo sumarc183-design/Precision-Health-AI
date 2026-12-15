@@ -165,8 +165,40 @@ restent sous `data/`, hors du dépôt. ClinVar est dans le domaine public (NCBI)
 | `clinvar-3313916.json` | 1 027 150 | 2 167 | `a5163add42479f3be32c095fbbd2a0d4419e8707354adf17b33c43cb5f4b5de7` |
 | `clinvar-3162691.json` | 1 153 556 | 2 273 | `e2dd389dbdac87b2976e163a6227d949de454a7dd1ca4c8d7771503054bffd2e` |
 
-Les réponses Ensembl VEP et Open Targets de ces loci seront enregistrées ici de
-la même façon, avant usage, au fur et à mesure.
+#### Annotations des loci tirés, 15 décembre 2026
+
+Récupérées par `python -m src.annotate_locus --annoter`, révision `c566c7d`,
+`src/` non modifié. Chaque empreinte a été inscrite au
+[manifeste](sources/locus-non-prepare.json) **avant** que la réponse soit lue.
+Ensembl 116, point d'entrée par région avec `AlphaMissense=1&mane=1`, sous
+CC BY 4.0. Open Targets Platform 26.09, conditions par source selon le
+[catalogue](https://platform-docs.opentargets.org/licence). La longueur de
+chaque chromosome vient du point d'entrée `/info/assembly/homo_sapiens`
+d'Ensembl, et non d'une valeur écrite à la main.
+
+| Locus | Réponse | SHA-256 |
+| --- | --- | --- |
+| CBL `p.Ser514Ala` | `ensembl-locus-tire-4825177.json` | `e948029b25ee1975778cd180c92d4d458911330324a14e903d004a16a45ca6d7` |
+| CBL `p.Ser514Ala` | `opentargets-locus-tire-4825177.json` | `f856ef196ba8f224fc4985fbd55807dd8878ac5a1c6c47e1393b80f6d2d96b49` |
+| MARF1 `p.Leu876Val` | `ensembl-locus-tire-4104092.json` | `9c89695680316c05c8b822f842903d0197bcbbbc163435d70ab96186c67fdfc1` |
+| MARF1 `p.Leu876Val` | `opentargets-locus-tire-4104092.json` | `053266bf3a8acbbb1a3240d171c239d8a2f586f78e33f2195c69826b8ae53de9` |
+| ABI2 `p.Pro434Leu` | `ensembl-locus-tire-3432147.json` | `26c88f11527da18e542e34b80e91d8239dff8ff2992f3f1095296fac5297a5a9` |
+| ABI2 `p.Pro434Leu` | `opentargets-locus-tire-3432147.json` | `804777044cf88a936d0b6697a3a3e010285aa3c6ecda74ca686b8914e0b5286e` |
+| RFX1 `p.Thr956Ile` | `ensembl-locus-tire-3313916.json` | `60fb497f92c8e98c34dd0afb86ef3527e067fa4e1a3eedd7536aaa8890e79f98` |
+| SKP2 `p.Ile359Thr` | `ensembl-locus-tire-3162691.json` | `783d5dbb57710564c2b502113d3ecb89d68ee7bdc8e4226186e37071aa930d6e` |
+| SKP2 `p.Ile359Thr` | `opentargets-locus-tire-3162691.json` | `cf7df0276122f7f2d1dfd75d53621103ce00a1b1a10815b6b00237281804ada3` |
+
+RFX1 n'a pas de réponse Open Targets : la lecture de sa réponse VEP, faite après
+l'inscription de son empreinte, a montré deux gènes portant chacun un transcrit
+MANE Select, ce qui ne permet pas de construire une requête sans choisir. Le
+locus est rapporté comme non exercé dans le
+[résultat](RESULTAT-LOCUS-NON-PREPARE.md), sans remplacement.
+
+Une première récupération, le même jour, a été interrompue par des réponses
+`HTTP 500` d'Ensembl, puis relancée après correction. Les empreintes
+ci-dessus sont celles de la passe unique qui a suivi ; aucune empreinte publiée
+n'a été remplacée, le manifeste n'ayant jamais été commité dans un état annoté
+avant celle-ci.
 
 ## Règles
 

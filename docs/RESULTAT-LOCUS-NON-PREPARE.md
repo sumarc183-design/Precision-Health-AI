@@ -73,3 +73,89 @@ passage est rapporté séparément, sans remplacer celui-ci.
 - Le contrat d'entrée de la chaîne est le point de rupture, et il est nommé.
   Ce n'est pas une panne, c'est une limite de conception, visible seulement
   parce qu'on a tiré au hasard plutôt que choisi.
+
+---
+
+# Résultat — second passage, mêmes cinq loci, 15 décembre 2026
+
+Applique le protocole avec ses amendements des sections 10 et 11, tous deux
+datés et commités avant cette exécution. Mêmes cinq loci : aucun nouveau
+tirage, conformément à la section 3.
+
+## Verdicts
+
+| Locus | Verdict section 6 | Motif rendu par la chaîne | Code |
+| --- | --- | --- | ---: |
+| CBL `p.Ser514Ala` | **Abstention nommée** | classification ClinVar « Uncertain significance » hors des classes pathogènes | 0 |
+| MARF1 `p.Leu876Val` | **Abstention nommée** | idem | 0 |
+| SKP2 `p.Ile359Thr` | **Abstention nommée** | idem | 0 |
+| ABI2 `p.Pro434Leu` | **Abstention nommée** | aucun transcrit MANE Select parmi les annotations AlphaMissense de `NC_000002.12:203416928:C:T` | 0 |
+| RFX1 `p.Thr956Ile` | **Non exercé** | deux gènes portent une annotation MANE Select ; la chaîne en exige un seul et ne peut pas être déclarée | — |
+
+**Quatre abstentions nommées, aucun échec, un locus non exercé.** Au sens
+strict de la section 6, la chaîne tient sur les quatre loci qu'elle a pu
+traiter : elle s'est tue chaque fois, en nommant l'élément absent, avec le code
+0 conforme au contrat de sortie. La section 6 prévoyait déjà la lecture à en
+faire : **cinq abstentions ne démontrent que la prudence de la chaîne**, et rien
+sur sa capacité à produire une piste.
+
+Trois des quatre motifs viennent d'une règle écrite le 11 décembre, antérieure
+au tirage : une classification hors des classes pathogènes. Les amendements des
+sections 10 et 11 n'ont pas rendu ces verdicts, ils ont seulement permis à la
+chaîne de les atteindre, comme annoncé avant l'exécution.
+
+## Ce que ce passage a réellement montré
+
+Le résultat utile n'est pas la colonne des verdicts, qui était prévisible. Il
+est dans le nombre d'amendements qu'il a fallu pour que cinq loci tirés au
+hasard entrent simplement **dans** la chaîne :
+
+| Amendement | Ce qu'il a fallu lever | Déclenché par |
+| --- | --- | --- |
+| Section 10, règle A | le transcrit et la position protéique étaient exigés déclarés | les cinq loci |
+| Section 10, règle B | une maladie MONDO était exigée déclarée | quatre loci sur cinq |
+| Section 11 | le gène était pris parmi les annotations AlphaMissense | ABI2, sans prédiction |
+| à faire | le gène est exigé unique parmi les transcrits MANE Select | RFX1, deux gènes MANE |
+
+**Chaque locus tiré a brisé une hypothèse différente du contrat d'entrée**, et
+aucune n'était visible sur HbS ni sur PAH. C'est la réponse la plus solide à la
+réserve centrale de la note de décision : la chaîne n'était pas généralisable,
+elle était paramétrée, et chaque paramètre cachait une hypothèse sur ce qu'est
+un variant bien décrit.
+
+Deux de ces hypothèses sont des faits de biologie, pas des défauts
+d'implémentation :
+
+- **AlphaMissense ne couvre pas tous les faux-sens.** ABI2 `p.Pro434Leu` est un
+  faux-sens annoté par Ensembl, dont le transcrit MANE Select correspond
+  exactement à sa fiche ClinVar, et pour lequel AlphaMissense n'a aucune
+  prédiction. La section 8 n'annonçait cet angle mort que hors des faux-sens.
+- **Deux gènes peuvent se chevaucher à une même position.** Sur RFX1
+  `p.Thr956Ile`, l'annotation porte RFX1 en faux-sens et DCAF15 en
+  `downstream_gene_variant`. L'ambiguïté est apparente — DCAF15 n'a ni acide
+  aminé ni position protéique — mais la lever demande une règle que personne
+  n'avait écrite, et elle n'est pas écrite ici : la fixer en ayant ce locus sous
+  les yeux est ce que la section 4 interdit, et le quatrième amendement sera
+  daté comme les autres.
+
+## Traçabilité de cette exécution
+
+Les quatre loci déclarés l'ont été par la révision `c566c7d`, inscrite locus par
+locus dans le manifeste, avec `src/` non modifié au moment de la récupération.
+C'est la correction demandée par l'audit du 15 décembre sur le score de Q4, qui
+n'enregistrait qu'un commit et un indicateur binaire.
+
+Pour RFX1, seule l'empreinte de la réponse VEP est inscrite : elle l'a été avant
+la lecture qui a révélé les deux gènes. La discipline du registre a tenu dans
+l'ordre des opérations, y compris sur le locus qui a échoué.
+
+## Ce que ce passage ne dit pas
+
+- Si la chaîne produirait une piste entièrement sourcée sur un locus non choisi.
+  Aucun des cinq ne déclare de maladie interrogeable, et quatre sur cinq sont de
+  signification incertaine : la question reste entière.
+- Si les quatre abstentions auraient été les mêmes à une autre date, les
+  services interrogés pouvant changer.
+- Ce que donnerait un locus de la même population mais de classification
+  pathogène : ce serait un troisième passage, avec une autre graine et une
+  population redéfinie, et il n'est pas engagé.
