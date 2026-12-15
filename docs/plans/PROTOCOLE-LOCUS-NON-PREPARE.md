@@ -277,3 +277,31 @@ Les deux premiers loci avaient déjà été annotés par la révision `09721d9`.
 le restent : leurs réponses sont scellées, et réenregistrer leurs empreintes
 pour aligner la version de l'outil serait écraser un enregistrement déjà fait.
 La révision est donc inscrite locus par locus, et deux révisions coexistent.
+
+### Correction du 15 décembre 2026, en fin de second passage
+
+Le paragraphe ci-dessus annonçait que deux révisions de l'outil coexisteraient,
+les deux premiers loci restant annotés par `09721d9`. **C'est faux, et par ma
+faute :** `annotate_all` ne vérifiait pas si un locus était déjà déclaré, de
+sorte que la relance a réenregistré les empreintes des loci déjà annotés — très
+exactement ce que ce paragraphe disait qu'il ne fallait pas faire.
+
+Portée réelle de l'erreur : le manifeste n'avait jamais été commité dans un état
+annoté — sa version publiée portait `"loci": {}` — donc aucun enregistrement
+publié n'a été falsifié, et rien n'a été effacé de l'historique. Ce qui est
+perdu est l'état local d'une récupération interrompue, qui n'engageait rien.
+
+Deux corrections en découlent :
+
+- **Un locus déjà complet est passé, jamais réécrit.** `already_declared`
+  vérifie les trois empreintes, le SPDI et la longueur du chromosome ; une
+  reprise après interruption ne touche pas aux loci déjà déclarés. Une empreinte
+  inscrite est un engagement, et la remplacer effacerait l'enregistrement
+  qu'elle constituait.
+- **Les refus passagers sont réessayés.** La récupération a été interrompue par
+  des réponses `HTTP 500` d'Ensembl, service debout par ailleurs. Les codes 429,
+  500, 502, 503 et 504 sont réessayés avec une attente croissante ; un 400 ou un
+  404, qui disent que la requête est mauvaise, ne le sont pas.
+
+Le second passage est donc exécuté en une seule passe, par une seule révision de
+l'outil, et le manifeste le dira locus par locus.

@@ -196,6 +196,78 @@ class BatchContainmentTests(unittest.TestCase):
             self.assertIn("annotation_impossible", result)
             self.assertIn("SPDI", result["annotation_impossible"])
 
+class ResumeTests(unittest.TestCase):
+    """Une empreinte inscrite ne doit jamais être remplacée par une reprise."""
+
+    def manifest(self, directory, entry):
+        path = Path(directory) / "locus.json"
+        path.write_text(json.dumps({"version": 1, "loci": {"tire-1": entry}}),
+                        encoding="utf-8")
+        return path
+
+    COMPLETE = {
+        "spdi": "NC_000011.10:1:T:G", "contig_length": 135086622,
+        "reponses": {"vep": ["v.json", "a" * 64], "clinvar": ["c.json", "b" * 64],
+                     "opentargets": ["o.json", "c" * 64]},
+    }
+
+    def test_a_complete_locus_is_recognised(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = self.manifest(directory, self.COMPLETE)
+            self.assertTrue(annotate_locus.already_declared("tire-1", path))
+
+    def test_an_incomplete_locus_is_not_recognised(self):
+        for missing in ("spdi", "contig_length"):
+            with self.subTest(champ=missing), tempfile.TemporaryDirectory() as directory:
+                entry = {k: v for k, v in self.COMPLETE.items() if k != missing}
+                path = self.manifest(directory, entry)
+                self.assertFalse(annotate_locus.already_declared("tire-1", path))
+        with tempfile.TemporaryDirectory() as directory:
+            entry = json.loads(json.dumps(self.COMPLETE))
+            del entry["reponses"]["opentargets"]
+            path = self.manifest(directory, entry)
+            self.assertFalse(annotate_locus.already_declared("tire-1", path))
+
+    def test_a_resume_does_not_touch_a_declared_locus(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            (folder / annotate_locus.DRAW_FILE).write_text(
+                json.dumps({"loci": [{"clinvar_id": "1", "rang": 1}]}), encoding="utf-8")
+            (folder / "clinvar-1.json").write_text(json.dumps(FICHE), encoding="utf-8")
+            path = self.manifest(directory, self.COMPLETE)
+            before = path.read_bytes()
+            with patch.object(annotate_locus, "request_json") as called:
+                results = annotate_locus.annotate_all(folder, path)
+            called.assert_not_called()
+            self.assertEqual(results, [{"cas": "tire-1", "deja_declare": True}])
+            self.assertEqual(path.read_bytes(), before,
+                             "le manifeste doit rester intact")
+
+
+class TransientRefusalTests(unittest.TestCase):
+    def test_a_server_error_is_retried_then_named(self):
+        import urllib.error
+        refusal = urllib.error.HTTPError("u", 500, "boom", None, None)
+        with (
+            patch.object(annotate_locus, "PAUSE_SECONDS", 0),
+            patch("urllib.request.urlopen", side_effect=refusal),
+        ):
+            with self.assertRaises(annotate_locus.Refused) as raised:
+                annotate_locus.request_json("https://exemple/test")
+        self.assertIn("HTTP 500", str(raised.exception))
+        self.assertIn(f"{annotate_locus.RETRIES} essais", str(raised.exception))
+
+    def test_a_bad_request_is_not_retried(self):
+        import urllib.error
+        refusal = urllib.error.HTTPError("u", 400, "bad", None, None)
+        with (
+            patch.object(annotate_locus, "PAUSE_SECONDS", 0),
+            patch("urllib.request.urlopen", side_effect=refusal) as opened,
+        ):
+            with self.assertRaises(annotate_locus.Refused):
+                annotate_locus.request_json("https://exemple/test")
+        self.assertEqual(opened.call_count, 1, "une requête mal formée ne se réessaie pas")
+
 
 if __name__ == "__main__":
     unittest.main()

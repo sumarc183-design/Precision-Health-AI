@@ -40,7 +40,10 @@ ENSEMBL = "https://rest.ensembl.org"
 VEP_PARAMS = "AlphaMissense=1&mane=1"
 OPENTARGETS = "https://api.platform.opentargets.org/api/v4/graphql"
 PAUSE_SECONDS = 1.0
-RETRIES = 4
+RETRIES = 5
+# Refus passagers d'un service public : ils se réessaient, contrairement à un
+# 404 ou un 400, qui disent que la requête elle-même est mauvaise.
+TRANSIENT = (429, 500, 502, 503, 504)
 ACCESSION = re.compile(r"^NC_0*(\d+)\.\d+$")
 
 TARGET_QUERY = (
@@ -73,8 +76,11 @@ def request_json(url: str, body: dict | None = None) -> bytes:
             with urllib.request.urlopen(request, timeout=120) as response:
                 return response.read()
         except urllib.error.HTTPError as refusal:
-            if refusal.code not in (429, 503) or attempt == RETRIES - 1:
-                raise Refused(f"{url} : HTTP {refusal.code}.") from refusal
+            if refusal.code not in TRANSIENT or attempt == RETRIES - 1:
+                raise Refused(
+                    f"{url} : HTTP {refusal.code}"
+                    + (f", après {RETRIES} essais." if refusal.code in TRANSIENT else ".")
+                ) from refusal
             time.sleep(PAUSE_SECONDS * 4 * (attempt + 1))
         finally:
             _last_request = time.monotonic()
@@ -251,6 +257,25 @@ def annotate(case_id: str, record: Path, manifest: Path | None = None) -> dict:
     }
 
 
+def already_declared(case_id: str, manifest: Path | None = None) -> bool:
+    """Un locus déjà complet ne doit pas être réenregistré.
+
+    Une empreinte inscrite est un engagement : la remplacer par celle d'une
+    récupération ultérieure effacerait l'enregistrement qu'elle constituait.
+    Une reprise après interruption passe donc les loci déjà déclarés.
+    """
+    path = manifest or MANIFEST
+    entry = (json.loads(path.read_bytes()).get("loci") or {}).get(case_id)
+    if not entry:
+        return False
+    responses = entry.get("reponses") or {}
+    return (
+        all(key in responses for key in ("vep", "clinvar", "opentargets"))
+        and bool(entry.get("spdi"))
+        and bool(entry.get("contig_length"))
+    )
+
+
 def annotate_all(destination: Path | None = None, manifest: Path | None = None) -> list[dict]:
     folder = destination or DATA_DIR
     drawn = json.loads((folder / DRAW_FILE).read_bytes())
@@ -261,6 +286,9 @@ def annotate_all(destination: Path | None = None, manifest: Path | None = None) 
         if not record.is_file():
             raise Refused(f"fiche {record.name} absente : lancer --fiches d'abord.")
         case_id = f"tire-{identifier}"
+        if already_declared(case_id, manifest):
+            results.append({"cas": case_id, "deja_declare": True})
+            continue
         try:
             results.append(annotate(case_id, record, manifest))
         except Refused as refusal:
