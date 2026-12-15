@@ -91,6 +91,7 @@ Notes PharmCAT :
 | [Ensembl VEP + prédictions AlphaMissense](https://rest.ensembl.org/documentation/info/vep_id_get) | Ensembl 116 ; révision du fichier AlphaMissense servi non exposée par le point d'accès | prédictions CC BY 4.0 | 2026-12-08 | Réponse rs334, SHA-256 brut `f40aab25ac6ac2bec47f649a8d77bd219968c4e7f7db5da6c1806c24794d5ab0`. [Empreinte normalisée](#contrôle-de-récupération-du-9-décembre-2026) |
 | Ensembl VEP + AlphaMissense, cas PAH | Ensembl 116 ; option `AlphaMissense=1` | prédictions CC BY 4.0 | 2026-12-08 | Réponse rs5030858, SHA-256 brut `cbd3d1d26e893028c1b3f882eb57585f480114ea52353b3eb8f0a0b6638078ae`. [Empreinte normalisée](#contrôle-de-récupération-du-9-décembre-2026) |
 | [Ensembl VEP, cas synthétique HbS](https://rest.ensembl.org/documentation/info/vep_region_post) | Ensembl 116 ; option `AlphaMissense=1` | prédictions CC BY 4.0 | 2026-12-08 | Réponse GRCh38 11:5227002 T>A, SHA-256 brut `8c2717e7cc1aa8eabc5c091042af1c33e2ffe7d2f5a637222241a6546de59d10`. [Empreinte normalisée](#contrôle-de-récupération-du-9-décembre-2026) |
+| [Ensembl VEP, cas synthétique PAH](https://rest.ensembl.org/documentation/info/vep_region_post) | Ensembl 116 ; option `AlphaMissense=1` | prédictions CC BY 4.0 | 2026-12-15 | Réponse GRCh38 12:102840493 G>A, SHA-256 brut `3ee6658751cc46b7e0862e3a1fe4661f5d3cca4904ac2b6adaa87c2337604740`, SHA-256 du JSON normalisé `2118bf30036a8e01b2557722dc490fe1e48d6f612de2382f83c3d35169d09347` |
 
 ClinPGx est recensé pour la pharmacogénomique. Le sprint a utilisé le matcher
 de PharmCAT pour vérifier les appels CYP3A5, puis consulté une fiche variant
@@ -136,6 +137,14 @@ bruts et restent vérifiés octet pour octet.
 | [Crible Norman 2019](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE133344) | GEO GSE133344, `filtered_cell_identities.csv.gz` du 2019-06-26 ; seule la liste des guides est lue | politique NCBI ci-dessus | 2026-12-11, enregistré après un contrôle d’ouverture | SHA-256 `daf30337e7f6f07096d57e0d81db784bef00c87bd1fc927f018792c2f7af81e4` |
 | [Collections CZ CELLxGENE](https://api.cellxgene.cziscience.com/curation/v1/collections) | état de l’API de curation au 2026-12-10, 414 collections | métadonnées publiques, non redistribuées | 2026-12-10 | SHA-256 `ca68527332e21628ac5d2fa4814b7c7250929f7bb42f1f0bce0ded5f3ca29ff1` |
 | [Rapport CellGemma](https://storage.googleapis.com/deepmind-media/gemma/cellgemma-report.pdf) | PDF du 2026-12-01 | lecture seule, non redistribué | 2026-12-10 | SHA-256 `2f2e085527f7a0a925aa0cc0222b9aecd1cfa3628cf0afda2b332fe3b2c801ff` |
+
+La réponse du cas synthétique PAH a été récupérée le 15 décembre 2026, après
+la décision d'aligner ce parcours sur les coordonnées du VCF. Elle remplace la
+requête par identifiant `rs5030858` dans le parcours `--pah --hypothesis`
+seulement. Les deux réponses portent dix annotations avec score et désignent
+le même gène `ENSG00000171759`. Son empreinte normalisée sert de référence
+dès la première récupération, sans rejeu : un écart brut ultérieur ne sera
+accepté que si ce SHA-256 normalisé correspond.
 
 ## Règles
 

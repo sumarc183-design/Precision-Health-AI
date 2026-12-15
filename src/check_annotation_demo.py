@@ -1,4 +1,9 @@
-"""Rejoue la jointure et la comparaison HbS sur les réponses archivées."""
+"""Rejoue la jointure et la comparaison HbS sur les réponses archivées.
+
+Les parcours synthétiques HbS et PAH partent tous deux d'une requête VEP
+par région construite sur les coordonnées de leur VCF. Les requêtes par
+identifiant rs334 et rs5030858 restent utilisées hors parcours synthétique.
+"""
 
 import argparse
 import json
@@ -331,7 +336,13 @@ def main(argv: list[str] | None = None) -> None:
                 lab = load_synthetic_lab(SYNTHETIC_VCF_HEADER.split("\t")[-1])
                 if lab is None:
                     raise InsufficientData("observation biologique synthétique manquante ou non appariée.")
-        if args.pah_evidence or args.pah:
+        if args.pah and args.hypothesis:
+            vep = load_verified_response(
+                "ensembl116-pah-synthetique.json",
+                "3ee6658751cc46b7e0862e3a1fe4661f5d3cca4904ac2b6adaa87c2337604740",
+                "2118bf30036a8e01b2557722dc490fe1e48d6f612de2382f83c3d35169d09347",
+            )
+        elif args.pah_evidence or args.pah:
             vep = load_verified_response(
                 "ensembl116-rs5030858.json",
                 "cbd3d1d26e893028c1b3f882eb57585f480114ea52353b3eb8f0a0b6638078ae",

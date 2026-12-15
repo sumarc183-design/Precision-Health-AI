@@ -144,6 +144,10 @@ class AnnotationDemoTests(unittest.TestCase):
                     check_annotation_demo.main(["--pah", "--hypothesis", "incomplet"])
 
         self.assertEqual(load.call_count, 3)
+        self.assertEqual(
+            load.call_args_list[0].args[0], "ensembl116-pah-synthetique.json",
+            "le parcours synthétique PAH part des coordonnées du VCF, pas de rs5030858",
+        )
         hypothesis = json.loads(complete_stdout.getvalue())
         self.assertEqual(hypothesis["statut"], "piste de recherche")
         self.assertEqual(hypothesis["niveau_de_preuve"]["statut_de_revue"], "reviewed by expert panel")

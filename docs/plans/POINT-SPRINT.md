@@ -1,6 +1,6 @@
 # Point d'avancement du sprint
 
-État au 14 décembre 2026, les constats plus anciens portant leur date. La décision go / pivot / stop est prévue le 18 décembre.
+État au 15 décembre 2026, les constats plus anciens portant leur date. La décision go / pivot / stop est prévue le 18 décembre.
 
 Le criblage Q4 s’achève le 11 décembre avec un jeu admissible sous réserve,
 GSE345058. Les 15, 16, 17 et 18 décembre sont
@@ -32,19 +32,26 @@ Le niveau de preuve est le statut de revue déclaré dans ClinVar
 Open Targets décrit l'association gène–maladie et reste distinct de la
 preuve sur l'allèle.
 
-Le parcours PAH réutilise le même contrôle du VCF. Les réponses déjà
-archivées sur `rs5030858` donnent une concordance de catégorie avec ClinVar
-`VCV000000577.156`, revu par un panel d'experts, et un contexte Open Targets
-`MONDO_0009861`. Le VCF incomplet provoque l'abstention avant le chargement
-des archives.
+Le parcours PAH réutilise le même contrôle du VCF. Il donne une concordance
+de catégorie avec ClinVar `VCV000000577.156`, revu par un panel d'experts, et
+un contexte Open Targets `MONDO_0009861`. Le VCF incomplet provoque
+l'abstention avant le chargement des archives.
 
-Les deux cas ne couvrent pas la même longueur de chaîne. Pour HbS,
-l'annotation vient d'une requête VEP par région, construite sur les
-coordonnées du VCF synthétique. Pour PAH, elle vient d'une requête par
-identifiant `rs5030858` : le VCF sert alors de contrôle d'entrée et
-d'abstention, sans alimenter l'annotation. Aligner les deux parcours
-demanderait une requête VEP par région sur `rs5030858`, à enregistrer dans
-le [registre](../SOURCES.md) avant usage.
+**Mise à jour du 15 décembre 2026 : les deux cas couvrent la même longueur de
+chaîne.** Jusqu'au 14 décembre, l'annotation PAH venait d'une requête par
+identifiant `rs5030858`, le VCF ne servant que de contrôle d'entrée et
+d'abstention. Une requête VEP par région a été construite sur les coordonnées
+du VCF synthétique `12:102840493 G>A`, enregistrée dans le
+[registre](../SOURCES.md) avant usage, puis substituée dans le seul parcours
+`--pah --hypothesis`. Les requêtes par identifiant `rs334` et `rs5030858`
+restent utilisées hors parcours synthétique.
+
+La substitution ne change pas le résultat : les deux réponses portent dix
+annotations avec score, désignent le même gène `ENSG00000171759` et donnent la
+même prédiction AlphaMissense, `likely_pathogenic` à 0,9182. Ce qui change est
+la provenance : l'annotation part désormais des coordonnées du VCF, et non
+d'un identifiant saisi à côté. La couverture reste de deux variants connus,
+choisis d'avance.
 
 ```powershell
 python -m src.check_annotation_demo --pah --vep-query

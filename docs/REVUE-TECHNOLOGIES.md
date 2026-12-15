@@ -173,6 +173,19 @@ Open Targets 26.09 renvoie en première position la phénylcétonurie
 (`MONDO_0009861`), avec un score agrégé de **0,8932** et **10 sources**.
 Le mode `python -m src.check_annotation_demo --pah` vérifie les empreintes
 et restitue les preuves de l'allèle et les associations du gène séparément.
+
+**Alignement du 15 décembre 2026.** Le parcours synthétique
+`--pah --hypothesis` part désormais d'une requête VEP par région sur les
+coordonnées du VCF, comme HbS, et non plus de l'identifiant `rs5030858`.
+Les deux réponses donnent dix annotations avec score, le même gène
+`ENSG00000171759` et la même prédiction `likely_pathogenic` à 0,9182 ;
+seule la provenance de l'annotation change. Pour la rejouer :
+
+```powershell
+$vepQuery = python -m src.check_annotation_demo --pah --vep-query
+Invoke-WebRequest -Method Post -Uri 'https://rest.ensembl.org/vep/human/region?AlphaMissense=1' -ContentType 'application/json' -Headers @{Accept='application/json'} -Body ($vepQuery -join "`n") -OutFile data/ensembl116-pah-synthetique.json
+python -m src.check_annotation_demo --pah --hypothesis complet
+```
 L'identifiant de maladie correspond à la fiche ClinGen, dont `clingen` est
 aussi une source du score Open Targets. Cette correspondance vérifie la
 jointure et la traçabilité, avec une source commune aux deux références.
