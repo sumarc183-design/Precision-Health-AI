@@ -203,12 +203,16 @@ def annotate(case_id: str, record: Path, manifest: Path | None = None) -> dict:
         for annotation in entry.get("transcript_consequences") or []
     ]
     scored = [a for a in annotations if a.get("alphamissense")]
-    mane = [a for a in annotations if a.get("mane_select") and a.get("gene_id")]
+    mane = [
+        annotation for annotation in annotations
+        if annotation.get("mane_select") and annotation.get("gene_id")
+        and annotation.get("amino_acids") and annotation.get("protein_start")
+    ]
     genes = {annotation["gene_id"] for annotation in mane}
     if len(genes) != 1:
         raise Refused(
-            f"{case_id} : {len(genes)} gènes portent une annotation MANE Select, "
-            "la chaîne en exige un seul."
+            f"{case_id} : {len(genes)} gènes portent une annotation MANE Select "
+            "avec conséquence protéique, la chaîne en exige un seul."
         )
     gene_id = genes.pop()
 

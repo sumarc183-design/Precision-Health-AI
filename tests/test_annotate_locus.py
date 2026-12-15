@@ -170,6 +170,42 @@ class AnnotationOrderTests(unittest.TestCase):
         declared = json.loads(self.manifest.read_bytes())["loci"]["tire-4825177"]
         self.assertEqual(sorted(declared["reponses"]), ["clinvar", "opentargets", "vep"])
 
+    def test_a_downstream_mane_gene_does_not_create_an_ambiguity(self):
+        """RFX1 : un second gène MANE, mais sans conséquence protéique."""
+        overlapping = json.loads(json.dumps(VEP))
+        overlapping[0]["transcript_consequences"][1].update({
+            "gene_id": "ENSG00000132017", "mane_select": "NM_138353.4",
+            "consequence_terms": ["downstream_gene_variant"],
+            "amino_acids": None, "protein_start": None,
+        })
+        overlapping[0]["transcript_consequences"][1].pop("alphamissense", None)
+        with (
+            patch.object(annotate_locus, "DATA_DIR", self.folder),
+            patch.object(annotate_locus, "request_json",
+                         side_effect=lambda url, body=None: self.answer(url, body)
+                         if "vep" not in url else json.dumps(overlapping).encode()),
+        ):
+            result = annotate_locus.annotate("tire-4825177", self.record, self.manifest)
+        self.assertEqual(
+            result["gene"], "ENSG00000110395",
+            "le gène retenu est celui dont l'annotation MANE code une protéine",
+        )
+
+    def test_two_coding_mane_genes_still_stop_the_locus(self):
+        divergent = json.loads(json.dumps(VEP))
+        divergent[0]["transcript_consequences"][1].update({
+            "gene_id": "ENSG00000999999", "mane_select": "NM_000999.1",
+        })
+        with (
+            patch.object(annotate_locus, "DATA_DIR", self.folder),
+            patch.object(annotate_locus, "request_json",
+                         side_effect=lambda url, body=None: self.answer(url, body)
+                         if "vep" not in url else json.dumps(divergent).encode()),
+        ):
+            with self.assertRaises(annotate_locus.Refused) as raised:
+                annotate_locus.annotate("tire-4825177", self.record, self.manifest)
+        self.assertIn("conséquence protéique", str(raised.exception))
+
     def test_the_tool_revision_is_recorded_with_the_locus(self):
         self.run_annotation()
         declared = json.loads(self.manifest.read_bytes())["loci"]["tire-4825177"]

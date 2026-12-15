@@ -305,3 +305,44 @@ Deux corrections en découlent :
 
 Le second passage est donc exécuté en une seule passe, par une seule révision de
 l'outil, et le manifeste le dira locus par locus.
+
+## 12. Amendement du 15 décembre 2026, pour le locus non exercé
+
+Le [second passage](../RESULTAT-LOCUS-NON-PREPARE.md) a laissé RFX1
+`p.Thr956Ile` non exercé : deux gènes portent une annotation MANE Select à cette
+position. Quatrième amendement, daté comme les trois autres, et borné de la même
+façon.
+
+**Règle C — le gène est celui dont l'annotation MANE Select code une
+protéine.** Parmi les annotations portant un transcrit MANE Select, seules
+comptent celles qui ont un couple d'acides aminés et une position protéique. S'il
+en reste plusieurs sur des gènes différents, le locus n'est pas exercé et le
+motif le dit : aucun choix n'est fait.
+
+### Pourquoi cette règle n'est pas taillée pour RFX1
+
+Sur ce locus, l'annotation porte RFX1 en `missense_variant`, avec acide aminé et
+position, et DCAF15 en `downstream_gene_variant`, sans ni l'un ni l'autre. Un
+variant situé en aval d'un gène n'en code pas la protéine : la règle écarte
+DCAF15 pour la raison qui fait de lui une annotation hors sujet, pas parce qu'il
+gêne. Elle laisse d'ailleurs toute ambiguïté réelle intacte, un essai le
+vérifie : deux gènes MANE Select codant chacun une protéine arrêtent toujours le
+locus.
+
+**Ce qu'elle ne peut pas faire.** RFX1 est classé « Uncertain significance ». Son
+verdict, une fois la règle appliquée, sera donc l'abstention déjà rendue par
+trois des cinq loci, au titre d'une règle du 11 décembre antérieure au tirage.
+Comme les règles A et B, celle-ci ne peut que permettre à la chaîne de parler,
+jamais améliorer ce qu'elle dit.
+
+### Quatre amendements pour cinq loci
+
+C'est le constat que ce protocole retiendra. Chaque locus tiré a brisé une
+hypothèse différente du contrat d'entrée de la chaîne : transcrit déclaré,
+maladie déclarée, prédiction AlphaMissense présente, gène unique. Aucune de ces
+quatre hypothèses n'était visible sur HbS ni sur PAH, parce que les deux avaient
+été choisis parmi les variants les mieux décrits qui soient.
+
+Un cinquième amendement reste probable sur un sixième locus. Ce n'est pas un
+défaut de méthode : c'est la mesure, désormais chiffrée, de ce que « sortir des
+deux variants connus » demande réellement.
