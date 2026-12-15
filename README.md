@@ -216,6 +216,8 @@ ignoré par Git.
   la chaîne tient-elle sur un locus tiré sans l'avoir choisi
 - [docs/RESULTAT-LOCUS-NON-PREPARE.md](docs/RESULTAT-LOCUS-NON-PREPARE.md) —
   premier passage, graine 42 : la chaîne n'a pas démarré, et pourquoi
+- [src/annotate_locus.py](src/annotate_locus.py) — annotations publiques des
+  loci tirés, inscrites au manifeste avant d'être lues
 - [docs/plans/DECISION-18-DECEMBRE-2026.md](docs/plans/DECISION-18-DECEMBRE-2026.md) — note de décision, en préparation
 - [kaggle/q4_generer.ipynb](kaggle/q4_generer.ipynb) — génération des sorties de CellGemma
 

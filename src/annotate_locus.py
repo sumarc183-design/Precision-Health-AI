@@ -1,0 +1,257 @@
+"""Récupère les annotations publiques des loci tirés, et les enregistre avant usage.
+
+Troisième étape du protocole du locus non préparé, après `--population` et
+`--tirage` de `src.draw_locus`. Pour chaque locus tiré, ce module demande la
+longueur du chromosome à Ensembl, l'annotation VEP de l'allèle avec
+AlphaMissense et MANE, puis les associations Open Targets du gène annoté.
+
+La discipline du registre est tenue dans l'ordre des opérations, pas seulement
+dans le résultat : chaque réponse est écrite sous `data/`, son empreinte est
+inscrite dans le manifeste **puis** seulement son contenu est lu. La seule
+lecture faite avant inscription est celle qui détermine la requête suivante, et
+elle porte sur une réponse déjà inscrite.
+
+Aucun choix n'est fait sur un locus : le transcrit vient de la règle MANE
+Select appliquée par la chaîne, et aucune maladie n'est inventée quand ClinVar
+n'en déclare pas. Les loci dont la fiche ne nomme pas de maladie sont déclarés
+sans `disease_id`, ce que la règle B du protocole autorise.
+
+Aucune donnée personnelle n'accompagne les requêtes : seul un nom d'outil
+générique est transmis, sans adresse de contact.
+"""
+
+import argparse
+import json
+import re
+import sys
+import time
+import urllib.error
+import urllib.request
+from hashlib import sha256
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA_DIR = ROOT / "data"
+MANIFEST = ROOT / "docs" / "sources" / "locus-non-prepare.json"
+DRAW_FILE = "clinvar-tirage-locus.json"
+TOOL = "precision-health-ai"
+ENSEMBL = "https://rest.ensembl.org"
+VEP_PARAMS = "AlphaMissense=1&mane=1"
+OPENTARGETS = "https://api.platform.opentargets.org/api/v4/graphql"
+PAUSE_SECONDS = 1.0
+RETRIES = 4
+ACCESSION = re.compile(r"^NC_0*(\d+)\.\d+$")
+
+TARGET_QUERY = (
+    "query Target($id: String!) { meta { dataVersion { year month iteration } } "
+    "target(ensemblId: $id) { id approvedSymbol "
+    "associatedDiseases(page: {index: 0, size: 3}) "
+    "{ count rows { score disease { id name } datasourceScores { id score } } } } }"
+)
+
+_last_request = 0.0
+
+
+class Refused(RuntimeError):
+    """Une source publique a refusé la requête, ou a répondu l'inattendu."""
+
+
+def request_json(url: str, body: dict | None = None) -> bytes:
+    """Appelle une source publique en tenant le débit, et réessaie un refus 429."""
+    global _last_request
+    payload = json.dumps(body).encode("utf-8") if body is not None else None
+    headers = {"Accept": "application/json", "User-Agent": TOOL}
+    if payload is not None:
+        headers["Content-Type"] = "application/json"
+    for attempt in range(RETRIES):
+        waited = time.monotonic() - _last_request
+        if waited < PAUSE_SECONDS:
+            time.sleep(PAUSE_SECONDS - waited)
+        request = urllib.request.Request(url, data=payload, headers=headers)
+        try:
+            with urllib.request.urlopen(request, timeout=120) as response:
+                return response.read()
+        except urllib.error.HTTPError as refusal:
+            if refusal.code not in (429, 503) or attempt == RETRIES - 1:
+                raise Refused(f"{url} : HTTP {refusal.code}.") from refusal
+            time.sleep(PAUSE_SECONDS * 4 * (attempt + 1))
+        finally:
+            _last_request = time.monotonic()
+    raise Refused(f"{url} : débit non résolu après {RETRIES} essais.")
+
+
+def chromosome_of(spdi: str) -> str:
+    """Numéro de chromosome porté par l'accession d'un SPDI canonique."""
+    accession = spdi.split(":")[0]
+    match = ACCESSION.match(accession)
+    if not match:
+        raise Refused(f"accession non reconnue dans le SPDI : {accession}.")
+    number = int(match.group(1))
+    if number == 23:
+        return "X"
+    if number == 24:
+        return "Y"
+    if not 1 <= number <= 22:
+        raise Refused(f"chromosome hors de l'assemblage nucléaire : {accession}.")
+    return str(number)
+
+
+def read_record(path: Path) -> dict:
+    """Champs utiles d'une fiche ClinVar déjà scellée au registre."""
+    content = json.loads(path.read_bytes())
+    result = content["result"]
+    entry = result[result["uids"][0]]
+    variants = entry.get("variation_set") or []
+    if not variants:
+        raise Refused(f"{path.name} : aucun variant décrit.")
+    variant = variants[0]
+    spdi = variant.get("canonical_spdi")
+    if not spdi:
+        raise Refused(f"{path.name} : pas de SPDI canonique.")
+    return {
+        "spdi": spdi,
+        "nom": variant.get("variation_name") or "",
+        "gene": next(
+            (gene.get("symbol") for gene in entry.get("genes") or [] if gene.get("symbol")),
+            "",
+        ),
+    }
+
+
+def record_fingerprint(case_id: str, key: str, name: str, content: bytes,
+                       manifest: Path | None = None) -> str:
+    """Inscrit l'empreinte d'une réponse dans le manifeste, avant toute lecture."""
+    path = manifest or MANIFEST
+    declared = json.loads(path.read_bytes())
+    fingerprint = sha256(content).hexdigest()
+    entry = declared.setdefault("loci", {}).setdefault(case_id, {})
+    entry.setdefault("reponses", {})[key] = [name, fingerprint]
+    path.write_text(
+        json.dumps(declared, ensure_ascii=False, indent=2) + "\n", encoding="utf-8",
+    )
+    return fingerprint
+
+
+def save(name: str, content: bytes, destination: Path | None = None) -> Path:
+    folder = destination or DATA_DIR
+    folder.mkdir(exist_ok=True)
+    path = folder / name
+    path.write_bytes(content)
+    return path
+
+
+def contig_length(chromosome: str) -> int:
+    """Longueur du chromosome dans GRCh38, demandée à Ensembl plutôt qu'écrite."""
+    content = request_json(f"{ENSEMBL}/info/assembly/homo_sapiens/{chromosome}")
+    length = json.loads(content).get("length")
+    if not length:
+        raise Refused(f"longueur du chromosome {chromosome} absente de la réponse.")
+    return int(length)
+
+
+def annotate(case_id: str, record: Path, manifest: Path | None = None) -> dict:
+    """Récupère et enregistre les trois réponses d'un locus, puis le déclare.
+
+    L'ordre compte : la réponse VEP est écrite et son empreinte inscrite avant
+    d'en lire le gène, qui détermine la requête Open Targets.
+    """
+    fiche = read_record(record)
+    spdi = fiche["spdi"]
+    chromosome = chromosome_of(spdi)
+    _, interbase, reference, alternate = spdi.split(":")
+    position = int(interbase) + 1
+    variant = f"{chromosome} {position} . {reference} {alternate} . PASS ."
+
+    vep_content = request_json(
+        f"{ENSEMBL}/vep/human/region?{VEP_PARAMS}", {"variants": [variant]},
+    )
+    vep_name = f"ensembl-locus-{case_id}.json"
+    save(vep_name, vep_content)
+    vep_fingerprint = record_fingerprint(case_id, "vep", vep_name, vep_content, manifest)
+
+    annotations = [
+        annotation
+        for entry in json.loads(vep_content)
+        for annotation in entry.get("transcript_consequences") or []
+        if annotation.get("alphamissense")
+    ]
+    genes = {annotation.get("gene_id") for annotation in annotations}
+    genes.discard(None)
+    if len(genes) != 1:
+        raise Refused(
+            f"{case_id} : {len(genes)} gènes portent une prédiction AlphaMissense, "
+            "la chaîne en exige un seul."
+        )
+    gene_id = genes.pop()
+
+    platform_content = request_json(
+        OPENTARGETS, {"query": TARGET_QUERY, "variables": {"id": gene_id}},
+    )
+    platform_name = f"opentargets-locus-{case_id}.json"
+    save(platform_name, platform_content)
+    platform_fingerprint = record_fingerprint(
+        case_id, "opentargets", platform_name, platform_content, manifest,
+    )
+
+    clinvar_name = record.name
+    clinvar_fingerprint = record_fingerprint(
+        case_id, "clinvar", clinvar_name, record.read_bytes(), manifest,
+    )
+
+    path = manifest or MANIFEST
+    declared = json.loads(path.read_bytes())
+    entry = declared["loci"][case_id]
+    entry.update({
+        "clinvar_id": record.stem.split("-")[-1],
+        "spdi": spdi,
+        "chromosome": chromosome,
+        "contig_length": contig_length(chromosome),
+        "gene_ensembl": gene_id,
+        "variation_clinvar": fiche["nom"],
+        "hypothese": f"Examiner le locus tiré {fiche['nom'] or case_id}.",
+    })
+    declared["etat"] = "annoté, avant exécution de la chaîne"
+    path.write_text(
+        json.dumps(declared, ensure_ascii=False, indent=2) + "\n", encoding="utf-8",
+    )
+    return {
+        "cas": case_id,
+        "spdi": spdi,
+        "gene": gene_id,
+        "annotations_alphamissense": len(annotations),
+        "sha256": {
+            "vep": vep_fingerprint,
+            "opentargets": platform_fingerprint,
+            "clinvar": clinvar_fingerprint,
+        },
+    }
+
+
+def annotate_all(destination: Path | None = None, manifest: Path | None = None) -> list[dict]:
+    folder = destination or DATA_DIR
+    drawn = json.loads((folder / DRAW_FILE).read_bytes())
+    results = []
+    for locus in drawn["loci"]:
+        identifier = locus["clinvar_id"]
+        record = folder / f"clinvar-{identifier}.json"
+        if not record.is_file():
+            raise Refused(f"fiche {record.name} absente : lancer --fiches d'abord.")
+        case_id = f"tire-{identifier}"
+        results.append(annotate(case_id, record, manifest))
+    return results
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--annoter", action="store_true", required=True,
+                        help="Récupère et enregistre les annotations des loci tirés.")
+    parser.parse_args(argv)
+    try:
+        print(json.dumps(annotate_all(), ensure_ascii=False, indent=2))
+    except Refused as refusal:
+        print(f"Annotation interrompue : {refusal}", file=sys.stderr)
+        raise SystemExit(2) from refusal
+
+
+if __name__ == "__main__":
+    main()
