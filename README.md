@@ -210,6 +210,10 @@ ignoré par Git.
 - [docs/REVUE-TECHNOLOGIES.md](docs/REVUE-TECHNOLOGIES.md) — technologies candidates,
   licences et obstacles
 - [docs/plans/PROTOCOLE-Q4.md](docs/plans/PROTOCOLE-Q4.md) — évaluation de CellGemma, code dans `src/q4_*.py`
+- [docs/VALIDATION-MOTEURS-1-2.md](docs/VALIDATION-MOTEURS-1-2.md) — entrées, sorties,
+  temps, mémoire et limites des moteurs 1 et 2
+- [docs/plans/PROTOCOLE-LOCUS-NON-PREPARE.md](docs/plans/PROTOCOLE-LOCUS-NON-PREPARE.md) —
+  la chaîne tient-elle sur un locus tiré sans l'avoir choisi
 - [docs/plans/DECISION-18-DECEMBRE-2026.md](docs/plans/DECISION-18-DECEMBRE-2026.md) — note de décision, en préparation
 - [kaggle/q4_generer.ipynb](kaggle/q4_generer.ipynb) — génération des sorties de CellGemma
 

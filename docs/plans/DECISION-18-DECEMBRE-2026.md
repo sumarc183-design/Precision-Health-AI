@@ -22,7 +22,7 @@ CellGemma. Le verdict fixe les priorités du prototype jusqu’au 31 janvier.
 | Q4 — Prédiction expérimentale | **Sous le seuil.** Sur 40 perturbations, la corrélation de CellGemma est inférieure de 0,32 en moyenne à celle de la référence simple (IC à 95 % : −0,36 à −0,28). La signature sans décodeur est nulle (0,00 ; −0,03 à 0,04). Le jeu GSE345058 est admissible sous réserve : son absence des corpus d’entraînement consultables est vérifiée. Le score porte sur la chaîne complète, modèle et décodeur : sur le développement, même une liste parfaite de 1 000 gènes passe sous la référence, à −0,15. Les 80 sorties sont coupées à 2 000 jetons. [Détail](POINT-SPRINT.md#résultat-de-q4-sur-le-test-13-décembre). |
 | Q5 — Références | AlphaMissense et ClinVar divergent pour HbS et concordent en catégorie pour PAH. La référence « gène seul » produit la même requête Open Targets. Le gain de classement reste à mesurer. |
 | Q6 — Ressources | PharmCAT traite un million de lignes supplémentaires en 39,52 s et atteint un pic de 1 392,9 Mio. CellGemma se charge sur CPU en 23,39 s avec un pic de 14,81 Gio. Une inférence tourne sur ce poste sans GPU ni dépense. Pour 2 400 jetons d’entrée : premier jeton en 180 à 224 s, décodage de 0,29 s par jeton, pic de 18,0 Gio. Une requête Q4 réelle compte 4 200 à 4 900 jetons d’entrée et prend environ 40 min sur le CPU, contre 1 à 5 min sur deux GPU T4 gratuits. |
-| Q7 — Prototype | HbS passe de bout en bout avec sources, versions et statut de revue. PAH utilise une réponse VEP par rsID. Les deux génotypes manquants produisent le JSON « données insuffisantes » et le code 0. **Les moteurs 1 et 2 passent**, statut fixé le 11 décembre avant le score de Q4. Réserve : deux variants connus, choisis d’avance ; la traçabilité est montrée, pas la découverte de pistes nouvelles. |
+| Q7 — Prototype | HbS passe de bout en bout avec sources, versions et statut de revue. PAH utilise une réponse VEP par rsID. Les deux génotypes manquants produisent le JSON « données insuffisantes » et le code 0. **Les moteurs 1 et 2 passent**, statut fixé le 11 décembre avant le score de Q4. Réserve : deux variants connus, choisis d’avance ; la traçabilité est montrée, pas la découverte de pistes nouvelles. **Mise à jour du 15 décembre** : le parcours PAH part désormais des coordonnées de son VCF, le [dossier de validation](../VALIDATION-MOTEURS-1-2.md) consigne entrées, sorties, temps et mémoire, et la chaîne accepte un allèle quelconque. La réserve sur les deux variants connus reste entière tant que le tirage du [protocole](PROTOCOLE-LOCUS-NON-PREPARE.md) n'a pas eu lieu. |
 
 Tahoe-100M et LINCS L1000 sont exclus du test puisqu’ils ont servi au réglage fin
 de CellGemma. Exomiser est écarté de l’intégration à ce stade en raison des
@@ -46,16 +46,23 @@ déduits. Ces jours sont partagés avec les deux autres projets. Les quatre
 premiers travaux sont retenus pour le 31 janvier, les trois suivants viennent
 après.
 
-| Travail | Ce qui reste à faire | Jours | Échéance |
-| --- | --- | --- | --- |
-| Aligner le parcours PAH | Une requête VEP par région sur `rs5030858`, construite sur les coordonnées du VCF et enregistrée dans le [registre](../SOURCES.md) avant usage, pour que les deux parcours couvrent la même longueur de chaîne. | 1 | 31 janvier |
-| Traiter la sortie muette de PharmCAT | Dans le cas partiel, le matcher ne renvoie ni diplotype, ni position manquante, ni avertissement. Le code en aval doit produire « données insuffisantes » sans inférer de cause, avec un essai qui fixe ce comportement. | 1,5 | 31 janvier |
-| Sortir des deux variants connus | HbS et PAH ont été choisis d’avance. Ajouter au moins un locus non préparé, pour vérifier que le parcours tient sans réglage. Cette tâche est la seule qui porte sur la réserve centrale de la note. | 2 | 31 janvier |
-| Constituer le dossier de validation des moteurs 1 et 2 | Consigner les entrées, les sorties attendues et observées, le temps, la mémoire et les limites de couverture, comme le demande le [critère Q7](SPRINT-10J.md#q7--quels-critères-doit-franchir-le-prototype-au-31-janvier). Les mesures de temps et de mémoire de Q6 sont déjà faites. | 2 | 31 janvier |
-| Généraliser les données minimales | Les retraits champ par champ portent sur deux exemples et un format de sortie. Les étendre à la chaîne elle-même demande de déclarer les champs requis par moteur et de les valider à l’entrée. | 3 | après |
-| Mesurer un gain de classement | Q5 compare des exemples et ne mesure ni taux d’erreur ni gain. Fixer la référence simple et la mesure avant tout calcul. Ce chiffre ne suffira pas si aucun jeu d’évaluation admissible n’est trouvé, comme pour Q4. | 4 | après |
-| Tenir sur un génome complet | La charge n’a été essayée que sur un million de lignes hors panneau et un champ biologique fictif. | 2 | après |
-| **Total** | | **15,5** | dont **6,5** au 31 janvier |
+| Travail | Ce qui reste à faire | Jours | Échéance | État au 15 décembre |
+| --- | --- | --- | --- | --- |
+| Aligner le parcours PAH | Une requête VEP par région sur `rs5030858`, construite sur les coordonnées du VCF et enregistrée dans le [registre](../SOURCES.md) avant usage, pour que les deux parcours couvrent la même longueur de chaîne. | 1 | 31 janvier | **Fait**, `ce3f4f9`. |
+| Traiter la sortie muette de PharmCAT | Dans le cas partiel, le matcher ne renvoie ni diplotype, ni position manquante, ni avertissement. Le code en aval doit produire « données insuffisantes » sans inférer de cause, avec un essai qui fixe ce comportement. | 1,5 | 31 janvier | **Fait**, `9a20b44`. |
+| Sortir des deux variants connus | HbS et PAH ont été choisis d’avance. Ajouter au moins un locus non préparé, pour vérifier que le parcours tient sans réglage. Cette tâche est la seule qui porte sur la réserve centrale de la note. | 2 | 31 janvier | **Commencé** : protocole fixé (`5da6a56`), chaîne généralisée à un allèle quelconque. Tirage non fait. |
+| Constituer le dossier de validation des moteurs 1 et 2 | Consigner les entrées, les sorties attendues et observées, le temps, la mémoire et les limites de couverture, comme le demande le [critère Q7](SPRINT-10J.md#q7--quels-critères-doit-franchir-le-prototype-au-31-janvier). Les mesures de temps et de mémoire de Q6 sont déjà faites. | 2 | 31 janvier | **Fait**, `35c874f` : [dossier](../VALIDATION-MOTEURS-1-2.md). |
+| Généraliser les données minimales | Les retraits champ par champ portent sur deux exemples et un format de sortie. Les étendre à la chaîne elle-même demande de déclarer les champs requis par moteur et de les valider à l’entrée. | 3 | après | À faire. |
+| Mesurer un gain de classement | Q5 compare des exemples et ne mesure ni taux d’erreur ni gain. Fixer la référence simple et la mesure avant tout calcul. Ce chiffre ne suffira pas si aucun jeu d’évaluation admissible n’est trouvé, comme pour Q4. | 4 | après | À faire. |
+| Tenir sur un génome complet | La charge n’a été essayée que sur un million de lignes hors panneau et un champ biologique fictif. | 2 | après | À faire. |
+| **Total** | | **15,5** | dont **6,5** au 31 janvier | 3 travaux sur 7 faits, 1 commencé |
+
+**Les estimations sont à revoir à la baisse.** Les trois travaux terminés le
+15 décembre étaient chiffrés à 4,5 jours ensemble et ont pris nettement moins
+d'une journée, les mécanismes nécessaires existant déjà pour un autre allèle ou
+un autre gène. Le quatrième, « sortir des deux variants connus », est celui qui
+porte l'incertitude réelle : son coût dépendra de ce que les loci tirés
+révéleront, et il ne sera connu qu'après le tirage.
 
 La performance de CellGemma étant sous le seuil, le moteur 3 pourra être étudié avec d’autres modèles,
 architectures ou sources de données après la décision. Leur évaluation
