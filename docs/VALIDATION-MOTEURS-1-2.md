@@ -94,7 +94,8 @@ dépend du service interrogé et n'a pas été chronométrée.
 
 Les parcours ci-dessus connaissaient deux allèles écrits en dur. L'étape 4 du
 [protocole du locus non préparé](plans/PROTOCOLE-LOCUS-NON-PREPARE.md) demande
-que la chaîne accepte un allèle quelconque **avant** tout tirage, pour qu'elle
+que la chaîne accepte un allèle déclaré dans un manifeste **avant** tout
+tirage, pour qu'elle
 ne puisse pas être ajustée aux loci tirés.
 
 L'option `--locus CAS` lit un allèle et les empreintes attendues de ses trois

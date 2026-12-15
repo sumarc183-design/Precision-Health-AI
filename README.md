@@ -214,6 +214,8 @@ ignoré par Git.
   temps, mémoire et limites des moteurs 1 et 2
 - [docs/plans/PROTOCOLE-LOCUS-NON-PREPARE.md](docs/plans/PROTOCOLE-LOCUS-NON-PREPARE.md) —
   la chaîne tient-elle sur un locus tiré sans l'avoir choisi
+- [docs/RESULTAT-LOCUS-NON-PREPARE.md](docs/RESULTAT-LOCUS-NON-PREPARE.md) —
+  premier passage, graine 42 : la chaîne n'a pas démarré, et pourquoi
 - [docs/plans/DECISION-18-DECEMBRE-2026.md](docs/plans/DECISION-18-DECEMBRE-2026.md) — note de décision, en préparation
 - [kaggle/q4_generer.ipynb](kaggle/q4_generer.ipynb) — génération des sorties de CellGemma
 

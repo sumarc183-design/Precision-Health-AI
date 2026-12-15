@@ -142,3 +142,98 @@ la requête jusqu'à ce que le tirage convienne.
 
 Aucune donnée personnelle n'accompagne ces requêtes : seul un nom d'outil
 générique est transmis, sans adresse de contact.
+
+## 10. Amendement du 15 décembre 2026, après le premier passage
+
+Le [premier passage](../RESULTAT-LOCUS-NON-PREPARE.md) n'a rendu aucun des
+trois verdicts de la section 6 : la chaîne n'a pas démarré, faute d'un
+transcrit et d'une maladie que les fiches tirées ne fournissent pas. Cet
+amendement est écrit **après** avoir vu les cinq loci, ce que la section 4
+interdit pour le code de la chaîne. Il est donc borné par les garanties
+ci-dessous, toutes vérifiables, et le résultat qu'il produit est un **second
+passage**, rapporté à part.
+
+### Les deux règles ajoutées
+
+**Règle A — le transcrit n'est plus déclaré, il est observé.** Parmi les
+annotations VEP portant une prédiction AlphaMissense, la chaîne retient celle
+du transcrit MANE Select, et en lit le transcrit, le couple d'acides aminés et
+la position protéique. S'il n'y a pas de transcrit MANE Select parmi elles, la
+sortie est une abstention dont le motif le nomme. MANE Select est une
+convention publique Ensembl/RefSeq, antérieure au tirage et indépendante des
+loci tirés : elle ne désigne aucun des cinq.
+
+**Règle B — l'absence de maladie devient une sortie, pas un blocage.** Si la
+fiche ClinVar ne déclare aucune maladie interrogeable dans Open Targets, la
+chaîne répond « données insuffisantes » en nommant l'élément absent, au lieu
+de refuser l'entrée. `disease_id` cesse d'être un champ obligatoire du
+manifeste.
+
+### La règle A vérifiée sur les deux cas préparés, le 15 décembre 2026
+
+La section 4 demande que toute généralisation soit vérifiée sur HbS et PAH.
+Appliquée à eux, la règle A doit retrouver seule le transcrit qui avait été
+choisi à la main. Deux requêtes Ensembl, sur le point d'entrée par région avec
+`AlphaMissense=1&mane=1` :
+
+| Cas | Annotations | Portant `mane_select` | Transcrit retrouvé | Déclaré à la main |
+| --- | ---: | ---: | --- | --- |
+| HbS | 22 | 1 | `ENST00000335295`, `E/V`, position 7 | identique |
+| PAH | 20 | 1 | `ENST00000553106`, `R/W`, position 408 | identique |
+
+Sur les deux cas, un seul transcrit MANE Select, et c'est celui qui avait été
+écrit en dur. La règle ne reproduit donc pas un choix arbitraire : elle le
+retrouve. C'est la meilleure garantie disponible qu'elle n'a pas été taillée
+pour les loci tirés, puisqu'elle est contrôlée sur des cas fixés avant le
+tirage.
+
+**Deux réserves, écrites parce qu'elles comptent.** Ces deux requêtes ont servi
+à contrôler la règle, pas à produire un résultat : leurs réponses n'ont pas été
+versées sous `data/` ni inscrites au registre, et aucune sortie de la chaîne
+n'en dépend. Par ailleurs les réponses archivées du dépôt ont été récupérées
+sans `mane=1` et ne portent aucun champ MANE : les réponses du second passage
+devront être récupérées avec ce paramètre, et enregistrées au registre avant
+usage comme les autres.
+
+### Pourquoi ces règles ne peuvent pas améliorer un verdict
+
+- **Aucune des deux ne peut transformer une abstention en piste sourcée.** La
+  règle B ne produit qu'une abstention. La règle A ne fournit qu'un transcrit :
+  elle ne fournit ni classification, ni statut de revue, ni contexte Open
+  Targets, qui restent exigés par la section 6 pour une piste.
+- **Le verdict des cinq loci est déterminé d'avance, et par une règle
+  antérieure au tirage.** Les cinq sont classés « Uncertain significance », et
+  la chaîne abstient déjà, depuis le 11 décembre, sur toute classification hors
+  des classes pathogènes, en la nommant. Les deux règles ajoutées ici ne font
+  que permettre à la chaîne d'arriver jusque-là : c'est une règle que
+  l'amendement n'a pas écrite qui rend le verdict. L'amendement est écrit en le
+  sachant, et ne peut pas être soupçonné de viser un meilleur résultat qu'il est
+  incapable d'atteindre.
+- **La règle B ne jouera donc probablement pas sur ces cinq loci.** Son objet
+  réel est de retirer `disease_id` des champs obligatoires du manifeste, sans
+  quoi aucun des cinq ne peut même y être déclaré. Si un locus franchissait la
+  classification, c'est alors seulement qu'elle nommerait l'absence de maladie.
+- **Le seuil de la section 6 n'est pas touché.** Cinq abstentions restent
+  cinq abstentions : la chaîne « tient » au sens strict, et la section 6 dit
+  déjà qu'elle ne démontre alors que sa prudence. Le second passage le
+  répétera.
+
+### Ce que le second passage teste réellement
+
+Non pas si la chaîne trouve quelque chose — on sait qu'elle ne trouvera rien —
+mais si elle **se tait proprement** : une sortie « données insuffisantes » dont
+le motif nomme l'élément absent, sans exception, sur cinq entrées qu'elle
+n'attendait pas. C'est la moitié de la question de la section 1, et la seule
+moitié que ce tirage peut encore trancher.
+
+L'autre moitié — une piste entièrement sourcée sur un locus non choisi —
+demande une population où une maladie est déclarée. Ce serait un troisième
+passage, avec une autre graine et une population redéfinie, et il n'est pas
+engagé ici.
+
+### Le tirage n'est pas refait
+
+Les cinq loci du second passage sont **les mêmes cinq**. La section 7 prévoit
+une autre graine pour un second tirage ; ici il n'y a pas de second tirage, et
+reprendre les mêmes loci est plus contraignant que d'en tirer d'autres,
+puisque aucune sélection ne peut changer.
