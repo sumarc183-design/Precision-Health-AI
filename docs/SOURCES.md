@@ -156,6 +156,53 @@ restent sous `data/`, hors du dépôt. ClinVar est dans le domaine public (NCBI)
 | --- | --- | --- | --- |
 | Population admissible | requête E-utilities figée au protocole, 2 512 092 variants | 2026-12-15 | `clinvar-population-locus.json`, SHA-256 `2a38ec4e85c183cce775bb61c58174dd1bfb301a722bc842bc4e379c8c558c5e` |
 | Tirage, graine 42 | rangs 104 902, 466 956, 936 213, 1 027 150 et 1 153 556 | 2026-12-15 | `clinvar-tirage-locus.json`, SHA-256 `21796db9e525034ff958424a236593882fcb36a44fd92909d7a6baf9b2bb1c8d` |
+| Population admissible, second tirage | même requête, **2 513 090 variants** | 2026-12-16 | `clinvar-population-locus-2.json`, SHA-256 `65e731dec620a216a4e0cd1344744c958558a594bc9758b18e8b0d1450b0820f` |
+| Tirage, graine 43 | rangs 80 350, 161 698, 403 846, 603 699, 1 199 924, 1 551 377, 1 900 813, 1 940 000, 2 089 905 et 2 511 582 | 2026-12-16 | `clinvar-tirage-locus-2.json`, SHA-256 `ac8a204d1dab548ae9d862c67c7fdd8dafd6513ebe5bd86d385cd15798109da5` |
+
+**Fiches du second tirage, scellées le 16 décembre 2026 avant lecture.**
+
+**Annotations des dix loci du second tirage, 16 décembre 2026.** Chaque réponse
+est écrite et son empreinte inscrite au registre **avant** d'être lue. Les dix ont
+été annotées à la révision `15ed50b` avec `src/` modifié : l'option `--suffixe`
+de `annotate_locus.py` n'était pas encore commitée au moment de la récupération,
+et le registre porte donc `15ed50b+modifié` pour chacun.
+
+| Cas | Source | Fichier | SHA-256 |
+| --- | --- | --- | --- |
+| `tire-4863042` | vep | `ensembl-locus-tire-4863042.json` | `520de64220449d76d90c2616b9841d369d6563dc172ac0131b2e0ee8ce90b43a` |
+| `tire-4863042` | opentargets | `opentargets-locus-tire-4863042.json` | `91bf4a3fcbbf7df1b4ab60b22bbe0b8c571e6768d948cfb16929d42c5a79dd30` |
+| `tire-4675180` | vep | `ensembl-locus-tire-4675180.json` | `a8c3d9065eefb426756e4d773e24c3e32549ef2a4891cdcf6adf0bcdbe491b04` |
+| `tire-4675180` | opentargets | `opentargets-locus-tire-4675180.json` | `5146444ca6929bbcdca0ec8fcb36958dafdbd5c368332327a6065eb170bc9e6e` |
+| `tire-4171064` | vep | `ensembl-locus-tire-4171064.json` | `2857efcdc8dd1a13863b65859efe2a3e7df237ca93e90a829d48a50c417b8301` |
+| `tire-4171064` | opentargets | `opentargets-locus-tire-4171064.json` | `ae437ee739f39a101cd828090b48c3d0188d43ef71faf61c481c67593d618ad3` |
+| `tire-3948839` | vep | `ensembl-locus-tire-3948839.json` | `10e6471cd50e8b462fd9253da23b7ffc391cbd78accbfbc4e55943e7be9a4b95` |
+| `tire-3948839` | opentargets | `opentargets-locus-tire-3948839.json` | `0d1b34cb1a10c053a0a5af74b15396276f14e5777bdcb0f3032ddf152070cbe2` |
+| `tire-3115863` | vep | `ensembl-locus-tire-3115863.json` | `56144e15867fc0db6b753cf70dcedc61ed61379ca72d561d7951d17a51a41325` |
+| `tire-3115863` | opentargets | `opentargets-locus-tire-3115863.json` | `1b12cceb0f90808f9eeaac57e288c538c230f2088b7c7bf3de3616e9ba7d78e5` |
+| `tire-2397074` | vep | `ensembl-locus-tire-2397074.json` | `965b6bd8caec5ac7da51ceba8db8ec59ce763fa6dcf26504000bd38229c777bd` |
+| `tire-2397074` | opentargets | `opentargets-locus-tire-2397074.json` | `366bdb3e2ed5b02b29f653485f740e8551f65151fb4be5f9638e71268bc68d7b` |
+| `tire-1767973` | vep | `ensembl-locus-tire-1767973.json` | `ea068d085f06f64368090286726642d386968bb52882a2792ba505f97b348973` |
+| `tire-1767973` | opentargets | `opentargets-locus-tire-1767973.json` | `64d9115f7ede151c974dac15aac2cbf9a7646eeda3d2770083ec6ce9400f8e6e` |
+| `tire-1698420` | vep | `ensembl-locus-tire-1698420.json` | `8488ef50fc38f7fc4de4bc158a1d84734a5bc65a0288d761d41433339064aae2` |
+| `tire-1698420` | opentargets | `opentargets-locus-tire-1698420.json` | `d317f3955366373fd4d572a081bbf05a56c03deeb51a7ee6b5905dc5016eaf09` |
+| `tire-1344333` | vep | `ensembl-locus-tire-1344333.json` | `4b428aab2cec77bec5edc76395e8fb5f1d36b2c999b26d4b6ef623afe7ee0a65` |
+| `tire-1344333` | opentargets | `opentargets-locus-tire-1344333.json` | `de1d9df4e6ddaa4aecfc893ed76b194b59d276b22bc2b8c948b4835fb3b77839` |
+| `tire-3113` | vep | `ensembl-locus-tire-3113.json` | `d09fc28bb9c7b25770762a3f8e3e704884cee1389132026f7f49ea95470c40f0` |
+| `tire-3113` | opentargets | `opentargets-locus-tire-3113.json` | `8dbe95a2b9a24e351f25b23bee35336b68abdd877819ccc756c3bf3546b100ea` |
+
+
+| Fiche ClinVar tirée | Rang | Octets | SHA-256 |
+| --- | ---: | ---: | --- |
+| `clinvar-4863042.json` | 80 350 | 2 177 | `54481a964a37b0c53fca31b821d277490bdde6a48245b536b5e34fdf89223dfa` |
+| `clinvar-4675180.json` | 161 698 | 2 179 | `d97308c2370080fb547ec46230f6709914019f785d3773bf65c09d1fb9c926a1` |
+| `clinvar-4171064.json` | 403 846 | 2 328 | `41e9443a18a4b76e544602976478cc31f4d326ac1dbee8c7cc738e6edf33aadc` |
+| `clinvar-3948839.json` | 603 699 | 2 247 | `b6d68137e1097270d7c72cd11bbc877f10078db9669aa2ae67a7ff9fb72c3663` |
+| `clinvar-3115863.json` | 1 199 924 | 2 432 | `3aacdb16565116edab68eb9b84df8bf32833b539c80d8bc343896545dafe94b2` |
+| `clinvar-2397074.json` | 1 551 377 | 2 563 | `b55a3f2c4bd524fad633e669a1c1660e9e4a940795a8ef9b43969b8d0df4f0b4` |
+| `clinvar-1767973.json` | 1 900 813 | 2 374 | `f84ff28003df67320784db5dcc0cb2779e4806bc032546e475760dd86c65c67b` |
+| `clinvar-1698420.json` | 1 940 000 | 2 651 | `139cd60e6276b6eea041e9b4563c6c3ea0db480aca6c9d81128488f759b1c5d4` |
+| `clinvar-1344333.json` | 2 089 905 | 3 054 | `8d0ef36f9e510b0781d2bd4945c4f258d52721fd779cff6ecd390bd15d28352a` |
+| `clinvar-3113.json` | 2 511 582 | 2 524 | `b9eb0ef9c716c6c89191803bd418716173ec8f59c7dd967d685dd42da91fce6c` |
 
 | Fiche ClinVar tirée | Rang | Octets | SHA-256 |
 | --- | ---: | ---: | --- |

@@ -124,6 +124,246 @@
       "outil_commit": "c566c7d5c93ef9622948f603a4f4a18e4f30059c",
       "variation_clinvar": "NM_005983.4(SKP2):c.1076T>C (p.Ile359Thr)",
       "hypothese": "Examiner le locus tiré NM_005983.4(SKP2):c.1076T>C (p.Ile359Thr)."
+    },
+    "tire-4863042": {
+      "reponses": {
+        "vep": [
+          "ensembl-locus-tire-4863042.json",
+          "520de64220449d76d90c2616b9841d369d6563dc172ac0131b2e0ee8ce90b43a"
+        ],
+        "opentargets": [
+          "opentargets-locus-tire-4863042.json",
+          "91bf4a3fcbbf7df1b4ab60b22bbe0b8c571e6768d948cfb16929d42c5a79dd30"
+        ],
+        "clinvar": [
+          "clinvar-4863042.json",
+          "54481a964a37b0c53fca31b821d277490bdde6a48245b536b5e34fdf89223dfa"
+        ]
+      },
+      "clinvar_id": "4863042",
+      "spdi": "NC_000001.11:205103905:G:T",
+      "chromosome": "1",
+      "contig_length": 248956422,
+      "gene_ensembl": "ENSG00000117222",
+      "outil_commit": "15ed50b3ce5dc15e974bdac2c9bceff946e5af0c+modifié",
+      "variation_clinvar": "NM_005057.4(RBBP5):c.473C>A (p.Ser158Tyr)",
+      "hypothese": "Examiner le locus tiré NM_005057.4(RBBP5):c.473C>A (p.Ser158Tyr)."
+    },
+    "tire-4675180": {
+      "reponses": {
+        "vep": [
+          "ensembl-locus-tire-4675180.json",
+          "a8c3d9065eefb426756e4d773e24c3e32549ef2a4891cdcf6adf0bcdbe491b04"
+        ],
+        "opentargets": [
+          "opentargets-locus-tire-4675180.json",
+          "5146444ca6929bbcdca0ec8fcb36958dafdbd5c368332327a6065eb170bc9e6e"
+        ],
+        "clinvar": [
+          "clinvar-4675180.json",
+          "d97308c2370080fb547ec46230f6709914019f785d3773bf65c09d1fb9c926a1"
+        ]
+      },
+      "clinvar_id": "4675180",
+      "spdi": "NC_000017.11:44091431:G:T",
+      "chromosome": "17",
+      "contig_length": 83257441,
+      "gene_ensembl": "ENSG00000108840",
+      "outil_commit": "15ed50b3ce5dc15e974bdac2c9bceff946e5af0c+modifié",
+      "variation_clinvar": "NM_005474.5(HDAC5):c.1225C>A (p.Gln409Lys)",
+      "hypothese": "Examiner le locus tiré NM_005474.5(HDAC5):c.1225C>A (p.Gln409Lys)."
+    },
+    "tire-4171064": {
+      "reponses": {
+        "vep": [
+          "ensembl-locus-tire-4171064.json",
+          "2857efcdc8dd1a13863b65859efe2a3e7df237ca93e90a829d48a50c417b8301"
+        ],
+        "opentargets": [
+          "opentargets-locus-tire-4171064.json",
+          "ae437ee739f39a101cd828090b48c3d0188d43ef71faf61c481c67593d618ad3"
+        ],
+        "clinvar": [
+          "clinvar-4171064.json",
+          "41e9443a18a4b76e544602976478cc31f4d326ac1dbee8c7cc738e6edf33aadc"
+        ]
+      },
+      "clinvar_id": "4171064",
+      "spdi": "NC_000005.10:122451419:A:G",
+      "chromosome": "5",
+      "contig_length": 181538259,
+      "gene_ensembl": "ENSG00000064692",
+      "outil_commit": "15ed50b3ce5dc15e974bdac2c9bceff946e5af0c+modifié",
+      "variation_clinvar": "NM_005460.4(SNCAIP):c.2573A>G (p.Lys858Arg)",
+      "hypothese": "Examiner le locus tiré NM_005460.4(SNCAIP):c.2573A>G (p.Lys858Arg)."
+    },
+    "tire-3948839": {
+      "reponses": {
+        "vep": [
+          "ensembl-locus-tire-3948839.json",
+          "10e6471cd50e8b462fd9253da23b7ffc391cbd78accbfbc4e55943e7be9a4b95"
+        ],
+        "opentargets": [
+          "opentargets-locus-tire-3948839.json",
+          "0d1b34cb1a10c053a0a5af74b15396276f14e5777bdcb0f3032ddf152070cbe2"
+        ],
+        "clinvar": [
+          "clinvar-3948839.json",
+          "b6d68137e1097270d7c72cd11bbc877f10078db9669aa2ae67a7ff9fb72c3663"
+        ]
+      },
+      "clinvar_id": "3948839",
+      "spdi": "NC_000017.11:4720624:T:C",
+      "chromosome": "17",
+      "contig_length": 83257441,
+      "gene_ensembl": "ENSG00000141480",
+      "outil_commit": "15ed50b3ce5dc15e974bdac2c9bceff946e5af0c+modifié",
+      "variation_clinvar": "NM_004313.4(ARRB2):c.1121T>C (p.Ile374Thr)",
+      "hypothese": "Examiner le locus tiré NM_004313.4(ARRB2):c.1121T>C (p.Ile374Thr)."
+    },
+    "tire-3115863": {
+      "reponses": {
+        "vep": [
+          "ensembl-locus-tire-3115863.json",
+          "56144e15867fc0db6b753cf70dcedc61ed61379ca72d561d7951d17a51a41325"
+        ],
+        "opentargets": [
+          "opentargets-locus-tire-3115863.json",
+          "1b12cceb0f90808f9eeaac57e288c538c230f2088b7c7bf3de3616e9ba7d78e5"
+        ],
+        "clinvar": [
+          "clinvar-3115863.json",
+          "3aacdb16565116edab68eb9b84df8bf32833b539c80d8bc343896545dafe94b2"
+        ]
+      },
+      "clinvar_id": "3115863",
+      "spdi": "NC_000019.10:50948742:T:C",
+      "chromosome": "19",
+      "contig_length": 58617616,
+      "gene_ensembl": "ENSG00000167754",
+      "outil_commit": "15ed50b3ce5dc15e974bdac2c9bceff946e5af0c+modifié",
+      "variation_clinvar": "NM_012427.5(KLK5):c.623A>G (p.Asn208Ser)",
+      "hypothese": "Examiner le locus tiré NM_012427.5(KLK5):c.623A>G (p.Asn208Ser)."
+    },
+    "tire-2397074": {
+      "reponses": {
+        "vep": [
+          "ensembl-locus-tire-2397074.json",
+          "965b6bd8caec5ac7da51ceba8db8ec59ce763fa6dcf26504000bd38229c777bd"
+        ],
+        "opentargets": [
+          "opentargets-locus-tire-2397074.json",
+          "366bdb3e2ed5b02b29f653485f740e8551f65151fb4be5f9638e71268bc68d7b"
+        ],
+        "clinvar": [
+          "clinvar-2397074.json",
+          "b55a3f2c4bd524fad633e669a1c1660e9e4a940795a8ef9b43969b8d0df4f0b4"
+        ]
+      },
+      "clinvar_id": "2397074",
+      "spdi": "NC_000007.14:27100904:C:G",
+      "chromosome": "7",
+      "contig_length": 159345973,
+      "gene_ensembl": "ENSG00000105996",
+      "outil_commit": "15ed50b3ce5dc15e974bdac2c9bceff946e5af0c+modifié",
+      "variation_clinvar": "NM_006735.4(HOXA2):c.952G>C (p.Glu318Gln)",
+      "hypothese": "Examiner le locus tiré NM_006735.4(HOXA2):c.952G>C (p.Glu318Gln)."
+    },
+    "tire-1767973": {
+      "reponses": {
+        "vep": [
+          "ensembl-locus-tire-1767973.json",
+          "ea068d085f06f64368090286726642d386968bb52882a2792ba505f97b348973"
+        ],
+        "opentargets": [
+          "opentargets-locus-tire-1767973.json",
+          "64d9115f7ede151c974dac15aac2cbf9a7646eeda3d2770083ec6ce9400f8e6e"
+        ],
+        "clinvar": [
+          "clinvar-1767973.json",
+          "f84ff28003df67320784db5dcc0cb2779e4806bc032546e475760dd86c65c67b"
+        ]
+      },
+      "clinvar_id": "1767973",
+      "spdi": "NC_000015.10:40472183:G:A",
+      "chromosome": "15",
+      "contig_length": 101991189,
+      "gene_ensembl": "ENSG00000169105",
+      "outil_commit": "15ed50b3ce5dc15e974bdac2c9bceff946e5af0c+modifié",
+      "variation_clinvar": "NM_130468.4(CHST14):c.971G>A (p.Arg324His)",
+      "hypothese": "Examiner le locus tiré NM_130468.4(CHST14):c.971G>A (p.Arg324His)."
+    },
+    "tire-1698420": {
+      "reponses": {
+        "vep": [
+          "ensembl-locus-tire-1698420.json",
+          "8488ef50fc38f7fc4de4bc158a1d84734a5bc65a0288d761d41433339064aae2"
+        ],
+        "opentargets": [
+          "opentargets-locus-tire-1698420.json",
+          "d317f3955366373fd4d572a081bbf05a56c03deeb51a7ee6b5905dc5016eaf09"
+        ],
+        "clinvar": [
+          "clinvar-1698420.json",
+          "139cd60e6276b6eea041e9b4563c6c3ea0db480aca6c9d81128488f759b1c5d4"
+        ]
+      },
+      "clinvar_id": "1698420",
+      "spdi": "NC_000002.12:72887432:A:C",
+      "chromosome": "2",
+      "contig_length": 242193529,
+      "gene_ensembl": "ENSG00000116096",
+      "outil_commit": "15ed50b3ce5dc15e974bdac2c9bceff946e5af0c+modifié",
+      "variation_clinvar": "NM_003124.5(SPR):c.1A>C (p.Met1Leu)",
+      "hypothese": "Examiner le locus tiré NM_003124.5(SPR):c.1A>C (p.Met1Leu)."
+    },
+    "tire-1344333": {
+      "reponses": {
+        "vep": [
+          "ensembl-locus-tire-1344333.json",
+          "4b428aab2cec77bec5edc76395e8fb5f1d36b2c999b26d4b6ef623afe7ee0a65"
+        ],
+        "opentargets": [
+          "opentargets-locus-tire-1344333.json",
+          "de1d9df4e6ddaa4aecfc893ed76b194b59d276b22bc2b8c948b4835fb3b77839"
+        ],
+        "clinvar": [
+          "clinvar-1344333.json",
+          "8d0ef36f9e510b0781d2bd4945c4f258d52721fd779cff6ecd390bd15d28352a"
+        ]
+      },
+      "clinvar_id": "1344333",
+      "spdi": "NC_000016.10:74726238:G:A",
+      "chromosome": "16",
+      "contig_length": 90338345,
+      "gene_ensembl": "ENSG00000103089",
+      "outil_commit": "15ed50b3ce5dc15e974bdac2c9bceff946e5af0c+modifié",
+      "variation_clinvar": "NM_024306.5(FA2H):c.599C>T (p.Thr200Met)",
+      "hypothese": "Examiner le locus tiré NM_024306.5(FA2H):c.599C>T (p.Thr200Met)."
+    },
+    "tire-3113": {
+      "reponses": {
+        "vep": [
+          "ensembl-locus-tire-3113.json",
+          "d09fc28bb9c7b25770762a3f8e3e704884cee1389132026f7f49ea95470c40f0"
+        ],
+        "opentargets": [
+          "opentargets-locus-tire-3113.json",
+          "8dbe95a2b9a24e351f25b23bee35336b68abdd877819ccc756c3bf3546b100ea"
+        ],
+        "clinvar": [
+          "clinvar-3113.json",
+          "b9eb0ef9c716c6c89191803bd418716173ec8f59c7dd967d685dd42da91fce6c"
+        ]
+      },
+      "clinvar_id": "3113",
+      "spdi": "NC_000011.10:2570681:G:C",
+      "chromosome": "11",
+      "contig_length": 135086622,
+      "gene_ensembl": "ENSG00000053918",
+      "outil_commit": "15ed50b3ce5dc15e974bdac2c9bceff946e5af0c+modifié",
+      "variation_clinvar": "NM_000218.3(KCNQ1):c.532G>C (p.Ala178Pro)",
+      "hypothese": "Examiner le locus tiré NM_000218.3(KCNQ1):c.532G>C (p.Ala178Pro)."
     }
   }
 }

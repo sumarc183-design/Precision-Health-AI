@@ -288,9 +288,10 @@ def already_declared(case_id: str, manifest: Path | None = None) -> bool:
     )
 
 
-def annotate_all(destination: Path | None = None, manifest: Path | None = None) -> list[dict]:
+def annotate_all(destination: Path | None = None, manifest: Path | None = None,
+                 draw_file: str = DRAW_FILE) -> list[dict]:
     folder = destination or DATA_DIR
-    drawn = json.loads((folder / DRAW_FILE).read_bytes())
+    drawn = json.loads((folder / draw_file).read_bytes())
     results = []
     for locus in drawn["loci"]:
         identifier = locus["clinvar_id"]
@@ -312,9 +313,15 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--annoter", action="store_true", required=True,
                         help="Récupère et enregistre les annotations des loci tirés.")
-    parser.parse_args(argv)
+    parser.add_argument("--suffixe", default="",
+                        help="Suffixe du fichier de tirage, pour annoter un"
+                             " tirage distinct du premier (exemple : 2).")
+    args = parser.parse_args(argv)
+    mark = f"-{args.suffixe}" if args.suffixe else ""
+    draw_file = DRAW_FILE.replace(".json", f"{mark}.json")
     try:
-        print(json.dumps(annotate_all(), ensure_ascii=False, indent=2))
+        print(json.dumps(annotate_all(draw_file=draw_file),
+                         ensure_ascii=False, indent=2))
     except Refused as refusal:
         print(f"Annotation interrompue : {refusal}", file=sys.stderr)
         raise SystemExit(2) from refusal
