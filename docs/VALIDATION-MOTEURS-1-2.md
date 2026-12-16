@@ -51,7 +51,7 @@ parcours PAH sur les coordonnées de son VCF.
 | PAH, génotype manquant | `--pah --hypothesis incomplet` | Abstention avant tout chargement d'archive. | `données insuffisantes`, même motif, code 0. |
 | Preuves de l'allèle seules | `--pah-evidence` | La comparaison des deux sources, sans contexte de gène. | `concordance de catégorie`. |
 | Liaison gène–maladie | `--synthetic` | Le gène, son identifiant Ensembl et les associations annoncées. | `HBB`, `ENSG00000244734`, 18 annotations avec score, 552 associations annoncées et les 3 demandées dans la réponse. |
-| Installation incomplète | `--hypothesis complet` sans `data/` | Abstention nommant le fichier absent, sans trace d'exécution. | `données insuffisantes`, motif « installation incomplète : fichier `annotation_synthetique_hbs.vcf` absent de data/. ». |
+| Installation incomplète | `--hypothesis complet` sans `data/` | Arrêt nommant le fichier absent, rien sur la sortie standard. | « Installation incomplète : fichier `annotation_synthetique_hbs.vcf` absent de data/. » sur la sortie d'erreur, code 1. Vérifié le 15 décembre ; renvoyait auparavant une abstention et le code 0. |
 
 La discordance sur HbS est un résultat, pas un défaut : les deux sources sont
 restituées avec leur niveau de preuve, et c'est au lecteur de trancher.
@@ -161,24 +161,49 @@ Cela élargit une limite déjà écrite à la section 8 du protocole du locus no
 préparé, qui ne prévoyait d'angle mort d'AlphaMissense que pour les variants
 autres que faux-sens. Il existe aussi des faux-sens sans prédiction.
 
-### Deux écarts constatés, pas encore corrigés
+### Deux écarts corrigés le 15 décembre 2026
 
-Le code actuel ne tient pas ce contrat sur deux points, constatés en le
-rédigeant :
+Le code ne tenait pas ce contrat sur deux points, constatés en le rédigeant.
+Les deux étaient des choix par défaut, pas des décisions : personne n'avait
+écrit le contrat.
 
-1. **Un fichier absent de `data/` renvoie le code 0** avec le motif
+1. **Un fichier absent de `data/` renvoyait le code 0** avec le motif
    « installation incomplète », alors qu'une empreinte fausse sur le même
-   fichier renvoie le code 1. Les deux décrivent pourtant une installation
-   inutilisable. Le code 0 est le moins prudent des deux.
-2. **Un locus non déclaré au manifeste renvoie le code 0**, alors que c'est une
-   demande mal formée : l'appelant a nommé un cas qui n'existe pas.
+   fichier renvoyait le code 1. Les deux décrivent une installation
+   inutilisable. Désormais code 1 pour les deux, message sur la sortie
+   d'erreur, rien sur la sortie standard.
+2. **Un locus non déclaré au manifeste renvoyait le code 0**, alors que
+   l'appelant a nommé un cas qui n'existe pas. Désormais code 2, comme une
+   option inconnue. Un manifeste déclarant un locus de façon incomplète reste
+   distinct : c'est une installation cassée, donc code 1.
 
-Les deux sont des choix par défaut, pas des décisions : personne n'avait écrit
-le contrat. La correction change un comportement public, et le
-[point de sprint](plans/POINT-SPRINT.md) comme la note de décision affirment
-aujourd'hui que ces cas « renvoient une abstention motivée avec le code 0 ».
-Elle est donc faite avec son essai et sa mise à jour de la documentation, pas
-en passant.
+Trois types d'exception portent cette distinction dans le code :
+`InsufficientData` (code 0), `BrokenInstall` (code 1) et `UnknownCase`
+(code 2). Les trois codes sont vérifiés par des essais et ont été constatés en
+ligne de commande.
+
+**Correction d'une affirmation de cette section.** Une première rédaction disait
+que le [point de sprint](plans/POINT-SPRINT.md) et la note de décision
+affirmaient le code 0 pour ces deux cas, et qu'il fallait donc les mettre à jour.
+C'est faux : leurs mentions du code 0 portent sur les **génotypes manquants**,
+qui sont une lacune de preuve et gardent le code 0. Aucun document ne figeait le
+comportement corrigé ici.
+
+### Vérification de la jointure, 16 décembre 2026
+
+La table ci-dessus range deux cas voisins dans deux catégories différentes :
+une cible Open Targets incomplète est une lacune de preuve, code 0, tandis
+qu'un gène qui ne correspond pas à celui des annotations est une incohérence
+d'intégrité, code 1. Rien ne fixait cette frontière : `verify_target` n'avait
+aucun essai. Trois ont été ajoutés.
+
+Ils vérifient que la cible incomplète et la liste d'associations incomplète
+lèvent bien une `InsufficientData`, et que le gène divergent lève une erreur
+qui **n'en est pas une** — sans quoi elle sortirait en abstention avec le
+code 0 au lieu de s'arrêter. Le contrôle portait sur une distinction que la
+table affirmait et que le code tenait par un filet de sécurité générique :
+le comportement était conforme, il n'était pas protégé contre une
+modification future. Suite de tests : 150 essais, 58 sous-essais.
 
 ## Limites de couverture
 

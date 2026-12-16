@@ -267,10 +267,13 @@ class AnnotationDemoTests(unittest.TestCase):
                 if prepare:
                     check_annotation_demo.write_synthetic_vep_query()
                 with self.subTest(vcf_present=prepare), redirect_stdout(io.StringIO()) as stdout:
-                    check_annotation_demo.main(["--hypothesis", "complet"])
-                    output = json.loads(stdout.getvalue())
-                    self.assertEqual(output["statut"], "données insuffisantes")
-                    self.assertTrue(output["motif"].startswith("installation incomplète"))
+                    with self.assertRaises(SystemExit) as stopped:
+                        check_annotation_demo.main(["--hypothesis", "complet"])
+                    self.assertEqual(
+                        stdout.getvalue(), "",
+                        "une installation cassée ne doit rien écrire sur la sortie standard",
+                    )
+                    self.assertIn("Installation incomplète", str(stopped.exception.code))
 
     def test_hypothesis_preserves_clinvar_review_and_disagreement(self):
         variant = {
@@ -570,12 +573,15 @@ class LocusManifestTests(unittest.TestCase):
                 patch.object(check_annotation_demo, "load_verified_response") as load,
                 redirect_stdout(io.StringIO()) as stdout,
             ):
-                check_annotation_demo.main(["--locus", "hbs", "--hypothesis", "complet"])
-        result = json.loads(stdout.getvalue())
-        self.assertEqual(result["statut"], "données insuffisantes")
-        self.assertIn("spdi", result["motif"])
+                with self.assertRaises(SystemExit) as stopped:
+                    check_annotation_demo.main(
+                        ["--locus", "hbs", "--hypothesis", "complet"])
+        message = str(stopped.exception.code)
+        self.assertEqual(stdout.getvalue(), "")
+        self.assertIn("spdi", message)
+        self.assertIn("locus.json", message)
+        self.assertIn("Installation incomplète", message)
         load.assert_not_called()
-        self.assertIn("locus.json", result["motif"])
 
     def test_a_missing_fingerprint_stops_before_any_call(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -588,9 +594,29 @@ class LocusManifestTests(unittest.TestCase):
                 patch.object(check_annotation_demo, "load_verified_response") as load,
                 redirect_stdout(io.StringIO()) as stdout,
             ):
-                check_annotation_demo.main(["--locus", "hbs", "--hypothesis", "complet"])
-        result = json.loads(stdout.getvalue())
-        self.assertIn("empreinte clinvar", result["motif"])
+                with self.assertRaises(SystemExit) as stopped:
+                    check_annotation_demo.main(
+                        ["--locus", "hbs", "--hypothesis", "complet"])
+        message = str(stopped.exception.code)
+        self.assertEqual(stdout.getvalue(), "")
+        self.assertIn("empreinte clinvar", message)
+        self.assertIn("Installation incomplète", message)
+        load.assert_not_called()
+
+    def test_an_undeclared_locus_is_a_usage_error_not_an_abstention(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manifest = self.manifest(directory, check_annotation_demo.HBS)
+            with (
+                patch.object(check_annotation_demo, "LOCUS_MANIFEST", manifest),
+                patch.object(check_annotation_demo, "load_verified_response") as load,
+                redirect_stdout(io.StringIO()) as stdout,
+            ):
+                with self.assertRaises(SystemExit) as stopped:
+                    check_annotation_demo.main(
+                        ["--locus", "inexistant", "--hypothesis", "complet"])
+        self.assertEqual(stopped.exception.code, 2,
+                         "une demande mal formée sort avec le code 2")
+        self.assertEqual(stdout.getvalue(), "")
         load.assert_not_called()
 
 
@@ -818,3 +844,54 @@ class UnpreparedLocusEndToEndTests(unittest.TestCase):
         result = outputs[-1]
         self.assertEqual(result["statut"], "données insuffisantes")
         self.assertIn("maladie", result["motif"])
+
+
+class TargetJoinTests(unittest.TestCase):
+    """Le contrat de sortie range la jointure dans deux catégories distinctes.
+
+    Une cible incomplète est une lacune de preuve, code 0 ; un gène qui ne
+    correspond pas est une incohérence d'intégrité, code 1. La seconde ne doit
+    donc pas être une InsufficientData, sans quoi elle sortirait en abstention.
+    """
+
+    @staticmethod
+    def platform(target: dict) -> dict:
+        return {"data": {"target": target}}
+
+    def test_an_incomplete_target_is_a_gap_of_evidence(self):
+        for target in ({}, {"id": "ENSG00000110395"}, {"approvedSymbol": "CBL"}):
+            with self.subTest(target=target):
+                with self.assertRaises(check_annotation_demo.InsufficientData):
+                    check_annotation_demo.verify_target(
+                        "ENSG00000110395", self.platform(target)
+                    )
+
+    def test_a_target_naming_another_gene_is_not_an_abstention(self):
+        platform = self.platform(
+            {
+                "id": "ENSG00000145604",
+                "approvedSymbol": "SKP2",
+                "associatedDiseases": {"count": 1, "rows": [{"score": 0.5}]},
+            }
+        )
+        with self.assertRaises(ValueError) as caught:
+            check_annotation_demo.verify_target("ENSG00000110395", platform)
+        self.assertNotIsInstance(
+            caught.exception, check_annotation_demo.InsufficientData
+        )
+        self.assertIn("gène unique", str(caught.exception))
+
+    def test_an_incomplete_association_list_is_a_gap_of_evidence(self):
+        for diseases in ({}, {"count": 1}, {"rows": []}):
+            with self.subTest(diseases=diseases):
+                platform = self.platform(
+                    {
+                        "id": "ENSG00000110395",
+                        "approvedSymbol": "CBL",
+                        "associatedDiseases": diseases,
+                    }
+                )
+                with self.assertRaises(check_annotation_demo.InsufficientData):
+                    check_annotation_demo.verify_target(
+                        "ENSG00000110395", platform
+                    )

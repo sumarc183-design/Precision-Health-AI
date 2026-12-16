@@ -59,7 +59,21 @@ PATHOGENIC_CLASSES = {"pathogenic", "likely pathogenic", "pathogenic/likely path
 
 
 class InsufficientData(ValueError):
-    """Une preuve ou une entrée requise manque."""
+    """Une preuve ou une entrée requise manque. Réponse légitime, code 0."""
+
+
+class UnknownCase(ValueError):
+    """La demande nomme un cas qui n'existe pas. Erreur d'usage, code 2."""
+
+
+class BrokenInstall(ValueError):
+    """Une archive ou une déclaration nécessaire est absente. Code 1.
+
+    Distinguée d'une lacune de preuve : une chaîne qui n'a pas pu lire ses
+    sources ne sait pas qu'elle manque de preuves, elle ne sait rien. Rendre le
+    code 0 laisserait un appelant traiter une installation cassée comme une
+    réponse.
+    """
 
 
 def abstention(reason: str) -> dict[str, str]:
@@ -334,10 +348,10 @@ def load_locus(case_id: str, manifest: Path | None = None) -> tuple[ReferenceAll
     declared = json.loads(path.read_bytes())
     entry = (declared.get("loci") or {}).get(case_id)
     if entry is None:
-        raise InsufficientData(f"locus {case_id} absent de {path.name}.")
+        raise UnknownCase(f"locus {case_id} absent de {path.name}.")
     missing = [field for field in ALLELE_FIELDS if entry.get(field) in (None, "")]
     if missing:
-        raise InsufficientData(
+        raise BrokenInstall(
             f"locus {case_id} : champs manquants dans {path.name} : {', '.join(missing)}."
         )
     responses = entry.get("reponses") or {}
@@ -345,7 +359,7 @@ def load_locus(case_id: str, manifest: Path | None = None) -> tuple[ReferenceAll
     for key in RESPONSE_KEYS:
         spec = responses.get(key)
         if not spec or not isinstance(spec, list) or len(spec) < 2:
-            raise InsufficientData(
+            raise BrokenInstall(
                 f"locus {case_id} : empreinte {key} absente de {path.name}."
             )
         sources[key] = tuple(spec)
@@ -475,14 +489,18 @@ def main(argv: list[str] | None = None) -> None:
         allele, sources = (
             load_locus(args.locus) if args.locus else (PAH if args.pah else HBS, {})
         )
+    except UnknownCase as error:
+        print(f"Cas inconnu : {error}", file=sys.stderr)
+        raise SystemExit(2) from error
+    except BrokenInstall as error:
+        raise SystemExit(f"Installation incomplète : {error}") from error
     except InsufficientData as error:
         print(json.dumps(abstention(str(error)), ensure_ascii=False))
         return
-    except FileNotFoundError:
-        print(json.dumps(abstention(
-            f"installation incomplète : manifeste {LOCUS_MANIFEST.name} absent."
-        ), ensure_ascii=False))
-        return
+    except FileNotFoundError as error:
+        raise SystemExit(
+            f"Installation incomplète : manifeste {LOCUS_MANIFEST.name} absent."
+        ) from error
     if args.include_synthetic_lab and not args.hypothesis:
         parser.error("--include-synthetic-lab exige --hypothesis")
     if args.include_synthetic_lab and allele != HBS:
@@ -594,10 +612,9 @@ def main(argv: list[str] | None = None) -> None:
         return
     except FileNotFoundError as error:
         name = Path(error.filename).name if error.filename else "inconnu"
-        print(json.dumps(
-            abstention(f"installation incomplète : fichier {name} absent de data/."), ensure_ascii=False
-        ))
-        return
+        raise SystemExit(
+            f"Installation incomplète : fichier {name} absent de data/."
+        ) from error
     except (OSError, KeyError, TypeError, ValueError) as error:
         raise SystemExit(f"Jointure non vérifiée : {error}") from error
 
