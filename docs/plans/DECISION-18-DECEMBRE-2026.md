@@ -37,7 +37,37 @@ ou sous le seuil, et un stop si les deux moteurs échouent aux critères.
 **Application de la règle** : les moteurs 1 et 2 passent et Q4 est sous le seuil.
 La règle conduit à un **pivot**. Le verdict reste à arrêter le 18 décembre.
 
-En cas de pivot, la priorité jusqu’au 31 janvier 2027 va aux moteurs 1 et 2.
+### Ce que « pivot » veut dire, et ce qu'il voulait dire
+
+Les deux formulations sont écrites côte à côte, avec leurs dates, parce qu'une
+règle fixée avant le calcul ne doit pas être réécrite après coup sans que cela
+se voie. C'est elle qui rend le résultat de Q4 crédible ; l'effacer coûterait
+plus que ce qu'elle contraint.
+
+| Date | Pivot signifie | État |
+| --- | --- | --- |
+| 8 décembre, à l'écriture du sprint | Abandonner le moteur 3 et poursuivre sur les moteurs 1, 2 et 4 | Règle d'origine, fixée avant tout calcul |
+| 16 décembre, après réexamen | **Reconstruire le moteur 3** sur une autre architecture, les quatre moteurs étant conservés | Réexamen décidé après le chiffre de Q4 |
+
+**Ce que le réexamen ne change pas.** Le moteur 3 a bien échoué à son critère de
+décembre : −0,3231 d'écart à la référence simple, intervalle ne touchant pas
+zéro, un seul passage sur le test. Reconstruire n'annule pas cet échec, et la
+note ne le présente pas comme un succès différé. CellGemma est écarté comme
+modèle ; c'est la **fonction** du moteur 3 qui est reprise, pas son résultat.
+
+**Ce qu'il change.** La priorité jusqu'au 31 janvier ne va plus seulement aux
+moteurs 1 et 2. Elle va d'abord à la **mesure** : tant que le montage
+d'évaluation rend −0,15 pour une liste parfaite de 1 000 gènes, aucun modèle
+de remplacement ne pourra être ni validé ni invalidé. Reconstruire la mesure
+passe donc avant de choisir un modèle. Le travail « mesurer un gain de
+classement », d'abord proposé au report, remonte en tête pour cette raison.
+
+Les technologies candidates et leurs licences, vérifiées aux dépôts, sont dans
+la [revue du moteur 3](../REVUE-MOTEUR-3.md). Le choix dépend du point du
+17 décembre et n'est pas arrêté ici.
+
+En cas de pivot, la priorité jusqu’au 31 janvier 2027 va à la mesure, puis aux
+moteurs 1 et 2.
 Les quatre moteurs restent dans la feuille de route et les essais synthétiques
 existants tournent localement, sans dépense. Les travaux ci-dessous reprennent
 les limites consignées plus haut. Du 21 décembre au 31 janvier, il reste
