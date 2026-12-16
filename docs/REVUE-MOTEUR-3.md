@@ -229,15 +229,120 @@ accessible.
 
 Elle ne dépend d'aucun choix de technologie, donc elle est écrite ici.
 
-Q4 n'a pas seulement montré que CellGemma est faible : **le montage
-d'évaluation pénalise la tâche elle-même**. Une liste parfaite de 1 000 gènes
-n'obtient que −0,15 sur le développement. Un oracle échouerait donc aussi.
+### Correction du 16 décembre : une mesure qui fonctionne existe déjà
 
-Conséquence : brancher un nouveau modèle sur le montage actuel rendrait un
-mauvais chiffre sans permettre de dire s'il vient du modèle ou de la mesure. La
-reconstruction serait ni validable ni invalidable. **Reconstruire la mesure
-passe donc avant de choisir un modèle**, non par prudence mais parce que c'est
-ce qui rendra la reconstruction démontrable.
+Ce paragraphe affirmait d'abord que le montage d'évaluation pénalise la tâche,
+qu'un oracle échouerait aussi, et qu'on ne pourrait donc dire ni valider ni
+invalider un modèle de remplacement. **C'est faux, et le point de sprint du
+13 décembre le tranchait déjà.** Je ne l'avais pas relu avant d'écrire.
+
+Le biais de −0,15 pour une liste parfaite de 1 000 gènes ne concerne que la
+**mesure principale**, celle qui passe par le décodeur `vcc`. Le protocole Q4
+prévoit depuis le 11 décembre une seconde mesure, la **signature sans
+décodeur**, calculée sur les mêmes sorties, et elle ne souffre pas de ce biais :
+
+| Mesure | Oracle, liste parfaite de 1 000 gènes | CellGemma |
+| --- | ---: | ---: |
+| Principale, via le décodeur `vcc` | **−0,15** (développement) | −0,32 sur le test, IC −0,36 à −0,28 |
+| **Signature sans décodeur** | **+0,86** (développement) | **0,00** sur le test, IC −0,03 à 0,04 |
+
+**Sur une mesure où une prédiction parfaite obtient 0,86, CellGemma obtient
+zéro.** L'intervalle serre zéro de près. Il n'y a donc aucun lien détectable
+entre ses sorties et l'écart réel à la référence, et ce constat ne dépend
+d'aucun décodeur.
+
+**Ce que cela change pour la reconstruction.** Le diagnostic s'inverse : il ne
+s'agit pas de réparer une mesure incapable de juger, mais de **promouvoir celle
+qui juge déjà**. La signature était classée secondaire et sans valeur de
+décision, parce que la mesure principale avait été fixée avant le calcul et
+qu'on ne change pas une règle après l'avoir vue. Pour le moteur 3 reconstruit,
+rien n'empêche de la déclarer principale — à condition de le faire **avant** le
+premier test, avec son étalonnage d'oracle déjà connu comme repère.
+
+**Ce que cela ne change pas.** Un modèle de remplacement doit toujours être
+comparé à une référence simple, sur un jeu dont l'origine est établie, selon un
+protocole écrit d'avance. Et le verdict de décembre tient : CellGemma échoue sur
+les deux mesures, pas seulement sur celle qui a un biais.
+
+**Ce que cela coûte à mon propre argumentaire.** J'ai répété trois fois, dans
+trois documents, qu'on ne pouvait pas distinguer le modèle de la mesure. Le
+chiffre qui le démentait était publié depuis le 13 décembre, dans le point de
+sprint, trois lignes sous la mesure principale.
+
+## Ce que le zéro de la signature cache, et ce que la nouvelle mesure doit faire
+
+Lecture du fichier de score du passage unique du 13 décembre, **sans nouveau
+passage** : le résultat est déjà calculé et publié, seules ses valeurs par
+perturbation sont examinées ici.
+
+La moyenne de 0,0038 n'est pas un zéro plat. Sur 40 perturbations, **aucune
+n'est exactement nulle** : l'étendue va de −0,199 à +0,370, écart-type 0,124,
+17 positives et 23 négatives. C'est une **annulation**, pas une absence.
+
+| | Signature | Corrélation de la référence |
+| --- | ---: | ---: |
+| SLU7 | **+0,370** | +0,209 |
+| SNRNP200 | +0,308 | +0,509 |
+| POLR2E | +0,270 | +0,586 |
+| CDC5L | +0,205 | +0,568 |
+| … | | |
+| MICOS13 | −0,102 | +0,782 |
+| ZNF219 | −0,123 | +0,769 |
+| RNF41 | −0,151 | +0,767 |
+| RAB6A | **−0,199** | +0,796 |
+
+La structure est nette :
+
+```
+signature ~ corrélation de la référence : -0,473
+signature ~ écart principal              : +0,642
+```
+
+**CellGemma obtient sa signature la plus haute là où la référence simple obtient
+sa corrélation la plus basse.** Référence moyenne sur les huit meilleures
+signatures : +0,519 ; sur les huit pires : +0,690. Et les deux mesures
+s'accordent sur le classement, à +0,642.
+
+Une hypothèse écartée en chemin : j'avais d'abord lu les cinq premiers noms
+— SLU7, SNRNP200, CDC5L, POLR2E, POLR2H, soit le spliceosome et l'ARN
+polymérase II — comme le signe que le modèle ne réussit que sur des effets
+massifs et génériques. Les corrélations ci-dessus disent autre chose : ce n'est
+pas l'ampleur de l'effet qui compte, c'est son **atypicité**. La référence
+simple est la réponse moyenne ; elle gagne quand la perturbation ressemble à la
+moyenne, et elle perd quand la réponse sort de l'ordinaire. C'est là, et là
+seulement, que CellGemma apporte quelque chose.
+
+SLU7 en est l'illustration complète : **seule perturbation sur 40 où CellGemma
+dépasse la référence** sur la mesure principale (+0,138), **meilleure signature**
+(+0,370), et **plus basse corrélation de référence** (+0,209). Les trois faits
+sont le même fait.
+
+### L'exigence que cela impose à la mesure reconstruite
+
+Une moyenne unique sur un jeu dominé par des perturbations typiques **ne peut
+pas distinguer « aucun signal » de « du signal là où la référence échoue »**.
+Les deux rendent zéro. La mesure du moteur reconstruit doit donc être
+**stratifiée selon la performance de la référence simple**, et publier au moins
+deux chiffres : un sur les perturbations que la référence traite bien, un sur
+celles qu'elle rate.
+
+C'est aussi un avertissement sur l'ambition elle-même. Si un modèle ne peut
+battre la référence que sur des réponses atypiques, et que ces réponses sont
+rares dans le jeu, alors **un gain moyen restera faible même pour un bon
+modèle**. Le choix du jeu décide d'avance de l'amplitude du gain mesurable.
+
+### Réserve, et elle est lourde
+
+Ces corrélations sont calculées **sur les 40 perturbations qui ont produit le
+score publié**. Elles sont donc **descriptives, pas confirmatoires** : le
+découpage « huit meilleures, huit pires » est choisi après avoir vu les
+valeurs, et n'a aucune valeur de preuve.
+
+Conséquence contraignante, à tenir : **le seuil de stratification de la
+nouvelle mesure ne doit pas être réglé sur ces 40 perturbations.** Il se fixe
+sur le développement, ou sur un découpage neuf, et il est écrit avant le
+premier test. Sinon la mesure reconstruite serait ajustée sur le jeu de test du
+sprint, ce qui invaliderait tout ce qui suit.
 
 ## Règle de contamination, à figer avant le premier test
 

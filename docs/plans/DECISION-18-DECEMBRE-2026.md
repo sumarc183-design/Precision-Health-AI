@@ -56,11 +56,25 @@ note ne le présente pas comme un succès différé. CellGemma est écarté comm
 modèle ; c'est la **fonction** du moteur 3 qui est reprise, pas son résultat.
 
 **Ce qu'il change.** La priorité jusqu'au 31 janvier ne va plus seulement aux
-moteurs 1 et 2. Elle va d'abord à la **mesure** : tant que le montage
-d'évaluation rend −0,15 pour une liste parfaite de 1 000 gènes, aucun modèle
-de remplacement ne pourra être ni validé ni invalidé. Reconstruire la mesure
-passe donc avant de choisir un modèle. Le travail « mesurer un gain de
-classement », d'abord proposé au report, remonte en tête pour cette raison.
+moteurs 1 et 2 : elle va d'abord à la **mesure de décision du moteur
+reconstruit**, qui doit être fixée avant le premier test. Le travail
+« mesurer un gain de classement », d'abord proposé au report, remonte en tête
+pour cette raison.
+
+**Précision écrite le 16 décembre, après relecture du point de sprint.** Ce
+paragraphe affirmait d'abord qu'aucun modèle de remplacement ne pourrait être
+validé ni invalidé tant que le montage rend −0,15 pour une liste parfaite.
+C'était faux : le biais de −0,15 ne touche que la mesure principale, celle qui
+passe par le décodeur. La **signature sans décodeur**, calculée sur les mêmes
+sorties et prévue au protocole depuis le 11 décembre, donne **+0,86 pour une
+liste parfaite** et **0,00 pour CellGemma sur le test**, intervalle −0,03 à
+0,04. Une mesure capable de juger existe donc déjà, et elle a déjà jugé.
+
+Deux conséquences. D'abord, **le verdict en sort renforcé** : CellGemma échoue
+sur les deux mesures, pas seulement sur celle qui a un biais connu. Ensuite, la
+reconstruction ne consiste pas à réparer une mesure aveugle mais à **promouvoir
+celle qui voit** — déclarer la signature principale pour le moteur reconstruit,
+avant le premier test, avec son étalonnage d'oracle comme repère publié.
 
 Les technologies candidates et leurs licences, vérifiées aux dépôts, sont dans
 la [revue du moteur 3](../REVUE-MOTEUR-3.md). Le choix dépend du point du
