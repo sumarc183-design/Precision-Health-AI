@@ -76,6 +76,11 @@ reconstruction ne consiste pas à réparer une mesure aveugle mais à **promouvo
 celle qui voit** — déclarer la signature principale pour le moteur reconstruit,
 avant le premier test, avec son étalonnage d'oracle comme repère publié.
 
+C'est fait : le [protocole de la mesure du moteur 3](PROTOCOLE-MOTEUR-3-MESURE.md)
+promeut la signature en mesure principale et fixe le seuil de stratification à
+**+0,720**, lu sur les 885 perturbations de développement, avant le premier test
+et quel que soit le modèle retenu le 17 décembre.
+
 Les technologies candidates et leurs licences, vérifiées aux dépôts, sont dans
 la [revue du moteur 3](../REVUE-MOTEUR-3.md). Le choix dépend du point du
 17 décembre et n'est pas arrêté ici.
