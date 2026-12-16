@@ -43,8 +43,10 @@ existants tournent localement, sans dépense. Les travaux ci-dessous reprennent
 les limites consignées plus haut. Du 21 décembre au 31 janvier, il reste
 22 jours d’entreprise, les lundis de formation, le 25 décembre et le 1er janvier
 déduits. Ces jours sont partagés avec les deux autres projets. Les quatre
-premiers travaux sont retenus pour le 31 janvier, les trois suivants viennent
-après.
+premiers travaux étaient retenus pour le 31 janvier ; ils ont été faits le
+15 décembre, avant l'ouverture de cette fenêtre. Les 22 jours restent donc
+libres pour les trois travaux suivants, ou pour ce que le verdict du 18 décembre
+décidera.
 
 | Travail | Ce qui reste à faire | Jours | Échéance | État au 15 décembre |
 | --- | --- | --- | --- | --- |
@@ -55,14 +57,17 @@ après.
 | Généraliser les données minimales | Les retraits champ par champ portent sur deux exemples et un format de sortie. Les étendre à la chaîne elle-même demande de déclarer les champs requis par moteur et de les valider à l’entrée. | 3 | après | À faire. |
 | Mesurer un gain de classement | Q5 compare des exemples et ne mesure ni taux d’erreur ni gain. Fixer la référence simple et la mesure avant tout calcul. Ce chiffre ne suffira pas si aucun jeu d’évaluation admissible n’est trouvé, comme pour Q4. | 4 | après | À faire. |
 | Tenir sur un génome complet | La charge n’a été essayée que sur un million de lignes hors panneau et un champ biologique fictif. | 2 | après | À faire. |
-| **Total** | | **15,5** | dont **6,5** au 31 janvier | 3 travaux sur 7 faits, 1 commencé |
+| **Total** | | **15,5** | dont **6,5** au 31 janvier, tous consommés | 4 travaux sur 7 faits : les 4 du 31 janvier. Les 3 reports restent entiers. |
 
-**Les estimations sont à revoir à la baisse.** Les trois travaux terminés le
-15 décembre étaient chiffrés à 4,5 jours ensemble et ont pris nettement moins
-d'une journée, les mécanismes nécessaires existant déjà pour un autre allèle ou
-un autre gène. Le quatrième, « sortir des deux variants connus », est celui qui
-porte l'incertitude réelle : son coût dépendra de ce que les loci tirés
-révéleront, et il ne sera connu qu'après le tirage.
+**Les estimations sont à revoir à la baisse.** Les quatre travaux prévus au
+31 janvier étaient chiffrés à 6,5 jours ensemble et ont tenu dans la journée du
+15 décembre. Pour les trois premiers, les mécanismes nécessaires existaient déjà
+pour un autre allèle ou un autre gène. Le quatrième, « sortir des deux variants
+connus », portait l'incertitude réelle, puisque son coût dépendait de ce que les
+loci tirés révéleraient : il a demandé un tirage, deux passages et trois
+amendements datés du protocole, tous écrits dans la journée. **Cette estimation
+révisée porte sur le coût d'écriture, pas sur le résultat** : la chaîne a tenu,
+elle n'a produit aucune piste sur les loci tirés.
 
 La performance de CellGemma étant sous le seuil, le moteur 3 pourra être étudié avec d’autres modèles,
 architectures ou sources de données après la décision. Leur évaluation
@@ -75,13 +80,13 @@ le test.
 | --- | --- |
 | Argent | Aucune dépense engagée. Les moteurs 1 et 2 tournent sur le PC. |
 | Calcul du moteur 3 | Environ 40 min par requête sur le PC, 5 min sur Kaggle, gratuit. |
-| Temps de travail | 6,5 jours jusqu’au 31 janvier, 9 jours ensuite, estimés travail par travail dans le tableau ci-dessus. |
+| Temps de travail | 9 jours, estimés travail par travail dans le tableau ci-dessus. Les 6,5 jours chiffrés jusqu’au 31 janvier ont été dépensés le 15 décembre ; il ne reste que les trois travaux reportés. |
 
 ## Ce qui a été anticipé avant le verdict, et pourquoi
 
 La consigne du sprint était de ne pas engager le travail du pivot avant la
 décision du 18 décembre. Quatre travaux du tableau ci-dessus ont pourtant été
-faits ou commencés les 14 et 15 décembre, sur décision de Marc prise travail par
+faits les 14 et 15 décembre, sur décision de Marc prise travail par
 travail, parce que l'instruction des sept questions était terminée et que le
 sprint laissait du temps. C'est écrit ici plutôt que laissé à déduire des dates
 de commit.
@@ -91,7 +96,7 @@ de commit.
 | Aligner le parcours PAH | 15 décembre, `ce3f4f9` | Corrige une asymétrie entre les deux parcours relevée pendant l'instruction de Q7 : la réserve de Q7 est mal formulée tant que PAH part d'un rsID et HbS de coordonnées. |
 | Traiter la sortie muette de PharmCAT | 15 décembre, `9a20b44` | Le moteur 4 affirmait une cause que PharmCAT ne fournit pas. Laisser cela jusqu'au 18 aurait signifié rendre la note avec un énoncé faux sur le moteur 4. |
 | Dossier de validation des moteurs 1 et 2 | 15 décembre, `35c874f` | Le critère Q7 exige ce dossier : sans lui, « les moteurs 1 et 2 passent » n'est pas vérifiable par un tiers. |
-| Sortir des deux variants connus | 15 décembre, `5da6a56` à `b5356d8` | Seul travail portant sur la réserve centrale de cette note. Son résultat change ce que la note peut affirmer, donc il relève de la décision et non du pivot. |
+| Sortir des deux variants connus | 15 décembre, `5da6a56` à `98d7cc7` | Seul travail portant sur la réserve centrale de cette note. Son résultat change ce que la note peut affirmer, donc il relève de la décision et non du pivot. |
 
 Les trois premiers relèvent bien du pivot et auraient pu attendre : l'argument
 « cela rendrait la note fausse » vaut pour PharmCAT, moins pour les deux autres.
