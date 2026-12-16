@@ -28,7 +28,7 @@ Tahoe-100M et LINCS L1000 sont exclus du test puisqu’ils ont servi au réglage
 de CellGemma. Exomiser est écarté de l’intégration à ce stade en raison des
 conditions de sa licence AGPL-3.0. GenoSiS est écarté faute de licence déclarée.
 
-La [règle du sprint](SPRINT-10J.md#q4--quelle-est-la-capacité-réelle-de-prédiction)
+La [règle du sprint](SPRINT-10J.md#q4--quelle-est-la-capacité-réelle-de-prédiction-)
 prévoit un go si les moteurs 1 et 2 passent et que la borne basse de l’intervalle
 de confiance à 95 % de l’écart à la référence est positive sur un jeu admissible.
 Elle prévoit un pivot si les deux moteurs passent et que Q4 est non mesurable
@@ -102,7 +102,7 @@ décidera.
 | Aligner le parcours PAH | Une requête VEP par région sur `rs5030858`, construite sur les coordonnées du VCF et enregistrée dans le [registre](../SOURCES.md) avant usage, pour que les deux parcours couvrent la même longueur de chaîne. | 1 | 31 janvier | **Fait**, `ce3f4f9`. |
 | Traiter la sortie muette de PharmCAT | Dans le cas partiel, le matcher ne renvoie ni diplotype, ni position manquante, ni avertissement. Le code en aval doit produire « données insuffisantes » sans inférer de cause, avec un essai qui fixe ce comportement. | 1,5 | 31 janvier | **Fait**, `9a20b44`. |
 | Sortir des deux variants connus | HbS et PAH ont été choisis d’avance. Ajouter au moins un locus non préparé, pour vérifier que le parcours tient sans réglage. Cette tâche est la seule qui porte sur la réserve centrale de la note. | 2 | 31 janvier | **Fait**, avec réserve : tirage exécuté (`b5356d8`), [premier passage](../RESULTAT-LOCUS-NON-PREPARE.md) négatif, second passage rendu après trois amendements datés. Un **second tirage de dix loci** le 16 décembre (`4be33d1`, `30eb3dc`), grille de lecture fixée d'avance : dix abstentions nommées, aucun échec, et **aucun amendement nécessaire**. Sur quinze loci, la chaîne se tait proprement et n'a produit aucune piste. |
-| Constituer le dossier de validation des moteurs 1 et 2 | Consigner les entrées, les sorties attendues et observées, le temps, la mémoire et les limites de couverture, comme le demande le [critère Q7](SPRINT-10J.md#q7--quels-critères-doit-franchir-le-prototype-au-31-janvier). Les mesures de temps et de mémoire de Q6 sont déjà faites. | 2 | 31 janvier | **Fait**, `35c874f` : [dossier](../VALIDATION-MOTEURS-1-2.md). |
+| Constituer le dossier de validation des moteurs 1 et 2 | Consigner les entrées, les sorties attendues et observées, le temps, la mémoire et les limites de couverture, comme le demande le [critère Q7](SPRINT-10J.md#q7--quels-critères-doit-franchir-le-prototype-au-31-janvier-). Les mesures de temps et de mémoire de Q6 sont déjà faites. | 2 | 31 janvier | **Fait**, `35c874f` : [dossier](../VALIDATION-MOTEURS-1-2.md). |
 | Généraliser les données minimales | Les retraits champ par champ portent sur deux exemples et un format de sortie. Les étendre à la chaîne elle-même demande de déclarer les champs requis par moteur et de les valider à l’entrée. | 3 | après | À faire. |
 | Mesurer un gain de classement | Q5 compare des exemples et ne mesure ni taux d’erreur ni gain. Fixer la référence simple et la mesure avant tout calcul. Ce chiffre ne suffira pas si aucun jeu d’évaluation admissible n’est trouvé, comme pour Q4. | 4 | après | À faire. |
 | Tenir sur un génome complet | La charge n’a été essayée que sur un million de lignes hors panneau et un champ biologique fictif. | 2 | après | À faire. |

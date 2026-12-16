@@ -1,7 +1,7 @@
 # Dossier de validation des moteurs 1 et 2
 
 État au 15 décembre 2026. Ce dossier répond au
-[critère Q7](plans/SPRINT-10J.md#q7--quels-critères-doit-franchir-le-prototype-au-31-janvier) :
+[critère Q7](plans/SPRINT-10J.md#q7--quels-critères-doit-franchir-le-prototype-au-31-janvier-) :
 consigner les entrées, les sorties attendues et observées, le temps, la
 mémoire et les limites de couverture.
 

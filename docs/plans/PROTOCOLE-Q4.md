@@ -4,7 +4,7 @@ Version figée avant tout calcul sur les lots de test. Toute modification
 ultérieure est un nouveau commit daté, avec sa raison, et le résultat
 indique la version du protocole qu’il applique.
 
-Ce protocole applique la [définition de Q4](SPRINT-10J.md#q4--quelle-est-la-capacité-réelle-de-prédiction).
+Ce protocole applique la [définition de Q4](SPRINT-10J.md#q4--quelle-est-la-capacité-réelle-de-prédiction-).
 Il ne change ni la mesure principale ni le seuil de décision.
 
 ## 1. Jeu et admissibilité
