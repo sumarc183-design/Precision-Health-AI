@@ -90,19 +90,36 @@ tirage, conformément à la section 3.
 | MARF1 `p.Leu876Val` | **Abstention nommée** | idem | 0 |
 | SKP2 `p.Ile359Thr` | **Abstention nommée** | idem | 0 |
 | ABI2 `p.Pro434Leu` | **Abstention nommée** | aucun transcrit MANE Select parmi les annotations AlphaMissense de `NC_000002.12:203416928:C:T` | 0 |
-| RFX1 `p.Thr956Ile` | **Non exercé** | deux gènes portent une annotation MANE Select ; la chaîne en exige un seul et ne peut pas être déclarée | — |
+| RFX1 `p.Thr956Ile` | **Abstention nommée**, après l'amendement de la section 12 | classification ClinVar « Uncertain significance » hors des classes pathogènes | 0 |
 
-**Quatre abstentions nommées, aucun échec, un locus non exercé.** Au sens
-strict de la section 6, la chaîne tient sur les quatre loci qu'elle a pu
-traiter : elle s'est tue chaque fois, en nommant l'élément absent, avec le code
+**Cinq abstentions nommées, aucun échec.** Au sens
+strict de la section 6, la chaîne tient sur les cinq loci : elle s'est tue chaque fois, en nommant l'élément absent, avec le code
 0 conforme au contrat de sortie. La section 6 prévoyait déjà la lecture à en
 faire : **cinq abstentions ne démontrent que la prudence de la chaîne**, et rien
 sur sa capacité à produire une piste.
 
-Trois des quatre motifs viennent d'une règle écrite le 11 décembre, antérieure
+Quatre des cinq motifs viennent d'une règle écrite le 11 décembre, antérieure
 au tirage : une classification hors des classes pathogènes. Les amendements des
-sections 10 et 11 n'ont pas rendu ces verdicts, ils ont seulement permis à la
-chaîne de les atteindre, comme annoncé avant l'exécution.
+sections 10 à 12 n'ont pas rendu ces verdicts, ils ont seulement permis à la
+chaîne de les atteindre, comme annoncé avant chaque exécution. Pour RFX1, le
+verdict avait même été écrit dans l'amendement **avant** de l'obtenir, et il est
+sorti identique.
+
+### RFX1, rendu après le quatrième amendement
+
+La [section 12](plans/PROTOCOLE-LOCUS-NON-PREPARE.md) retient le gène dont
+l'annotation MANE Select code une protéine, ce qui écarte DCAF15, annoté
+seulement en aval. RFX1 a alors traversé la chaîne et s'est abstenu sur sa
+classification, avec le code 0.
+
+**Une archive a été perdue à cette occasion, et c'est une faute.** La relance a
+retéléchargé la réponse VEP de RFX1 et écrasé celle dont l'empreinte était déjà
+publiée au [registre](SOURCES.md). Rien de faux n'a été publié — l'empreinte
+`60fb497f…` était bien celle de la première réponse — mais plus aucun fichier
+détenu ici ne lui correspond, et elle n'est donc plus recontrôlable. Le
+garde-fou posé plus tôt ne couvrait que les loci complets ; il est désormais à
+l'endroit où l'engagement est pris, dans l'inscription d'une empreinte, et le
+registre porte les deux lignes avec la première marquée comme non conservée.
 
 ## Ce que ce passage a réellement montré
 
@@ -115,7 +132,7 @@ hasard entrent simplement **dans** la chaîne :
 | Section 10, règle A | le transcrit et la position protéique étaient exigés déclarés | les cinq loci |
 | Section 10, règle B | une maladie MONDO était exigée déclarée | quatre loci sur cinq |
 | Section 11 | le gène était pris parmi les annotations AlphaMissense | ABI2, sans prédiction |
-| à faire | le gène est exigé unique parmi les transcrits MANE Select | RFX1, deux gènes MANE |
+| Section 12 | le gène était exigé unique parmi les transcrits MANE Select | RFX1, deux gènes MANE |
 
 **Chaque locus tiré a brisé une hypothèse différente du contrat d'entrée**, et
 aucune n'était visible sur HbS ni sur PAH. C'est la réponse la plus solide à la
@@ -152,7 +169,7 @@ l'ordre des opérations, y compris sur le locus qui a échoué.
 ## Ce que ce passage ne dit pas
 
 - Si la chaîne produirait une piste entièrement sourcée sur un locus non choisi.
-  Aucun des cinq ne déclare de maladie interrogeable, et quatre sur cinq sont de
+  Aucun des cinq ne déclare de maladie interrogeable, et les cinq sont de
   signification incertaine : la question reste entière.
 - Si les quatre abstentions auraient été les mêmes à une autre date, les
   services interrogés pouvant changer.

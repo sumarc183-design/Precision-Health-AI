@@ -280,6 +280,48 @@ class ResumeTests(unittest.TestCase):
                              "le manifeste doit rester intact")
 
 
+class FingerprintGuardTests(unittest.TestCase):
+    """Une empreinte inscrite ne se remplace pas, même partiellement déclarée."""
+
+    def manifest(self, directory, entry):
+        path = Path(directory) / "locus.json"
+        path.write_text(json.dumps({"version": 1, "loci": {"tire-1": entry}}),
+                        encoding="utf-8")
+        return path
+
+    def test_recording_the_same_response_twice_is_accepted(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = self.manifest(directory, {})
+            first = annotate_locus.record_fingerprint(
+                "tire-1", "vep", "v.json", b"meme contenu", path)
+            second = annotate_locus.record_fingerprint(
+                "tire-1", "vep", "v.json", b"meme contenu", path)
+            self.assertEqual(first, second)
+
+    def test_a_different_response_under_the_same_key_is_refused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = self.manifest(directory, {})
+            annotate_locus.record_fingerprint(
+                "tire-1", "vep", "v.json", b"premiere reponse", path)
+            before = path.read_bytes()
+            with self.assertRaises(annotate_locus.Refused) as raised:
+                annotate_locus.record_fingerprint(
+                    "tire-1", "vep", "v.json", b"autre reponse", path)
+            self.assertIn("ne se remplace pas", str(raised.exception))
+            self.assertEqual(path.read_bytes(), before,
+                             "le manifeste ne doit pas changer")
+
+    def test_a_partially_declared_locus_keeps_its_recorded_fingerprint(self):
+        """Le cas RFX1 : une seule empreinte inscrite, le reste à faire."""
+        with tempfile.TemporaryDirectory() as directory:
+            path = self.manifest(
+                directory, {"reponses": {"vep": ["v.json", "a" * 64]}})
+            self.assertFalse(annotate_locus.already_declared("tire-1", path))
+            with self.assertRaises(annotate_locus.Refused):
+                annotate_locus.record_fingerprint(
+                    "tire-1", "vep", "v.json", b"nouvelle reponse", path)
+
+
 class TransientRefusalTests(unittest.TestCase):
     def test_a_server_error_is_retried_then_named(self):
         import urllib.error

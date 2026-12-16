@@ -153,7 +153,15 @@ def record_fingerprint(case_id: str, key: str, name: str, content: bytes,
     declared = json.loads(path.read_bytes())
     fingerprint = sha256(content).hexdigest()
     entry = declared.setdefault("loci", {}).setdefault(case_id, {})
-    entry.setdefault("reponses", {})[key] = [name, fingerprint]
+    responses = entry.setdefault("reponses", {})
+    already = responses.get(key)
+    if already and already[1] != fingerprint:
+        raise Refused(
+            f"{case_id} : l'empreinte {key} est déjà inscrite "
+            f"({already[1][:12]}…) et la réponse récupérée en porte une autre "
+            f"({fingerprint[:12]}…). Une empreinte inscrite ne se remplace pas."
+        )
+    responses[key] = [name, fingerprint]
     path.write_text(
         json.dumps(declared, ensure_ascii=False, indent=2) + "\n", encoding="utf-8",
     )

@@ -184,15 +184,35 @@ d'Ensembl, et non d'une valeur écrite à la main.
 | MARF1 `p.Leu876Val` | `opentargets-locus-tire-4104092.json` | `053266bf3a8acbbb1a3240d171c239d8a2f586f78e33f2195c69826b8ae53de9` |
 | ABI2 `p.Pro434Leu` | `ensembl-locus-tire-3432147.json` | `26c88f11527da18e542e34b80e91d8239dff8ff2992f3f1095296fac5297a5a9` |
 | ABI2 `p.Pro434Leu` | `opentargets-locus-tire-3432147.json` | `804777044cf88a936d0b6697a3a3e010285aa3c6ecda74ca686b8914e0b5286e` |
-| RFX1 `p.Thr956Ile` | `ensembl-locus-tire-3313916.json` | `60fb497f92c8e98c34dd0afb86ef3527e067fa4e1a3eedd7536aaa8890e79f98` |
+| RFX1 `p.Thr956Ile` | `ensembl-locus-tire-3313916.json`, première réponse, **archive non conservée** | `60fb497f92c8e98c34dd0afb86ef3527e067fa4e1a3eedd7536aaa8890e79f98` |
+| RFX1 `p.Thr956Ile` | `ensembl-locus-tire-3313916.json`, réponse employée | `f0dd042047e28b676993c81468a5e68ebc434a2b16af8e67089c31ed2089000f` |
+| RFX1 `p.Thr956Ile` | `opentargets-locus-tire-3313916.json` | `786bb701504d2d82cdad1d57eb61843792430b24f3374637753b9972d498693a` |
 | SKP2 `p.Ile359Thr` | `ensembl-locus-tire-3162691.json` | `783d5dbb57710564c2b502113d3ecb89d68ee7bdc8e4226186e37071aa930d6e` |
 | SKP2 `p.Ile359Thr` | `opentargets-locus-tire-3162691.json` | `cf7df0276122f7f2d1dfd75d53621103ce00a1b1a10815b6b00237281804ada3` |
 
-RFX1 n'a pas de réponse Open Targets : la lecture de sa réponse VEP, faite après
-l'inscription de son empreinte, a montré deux gènes portant chacun un transcrit
-MANE Select, ce qui ne permet pas de construire une requête sans choisir. Le
-locus est rapporté comme non exercé dans le
-[résultat](RESULTAT-LOCUS-NON-PREPARE.md), sans remplacement.
+#### RFX1 : une archive publiée que je ne détiens plus, 15 décembre 2026
+
+Le registre a d'abord publié pour RFX1 la seule empreinte `60fb497f…`, celle de
+la réponse VEP inscrite avant lecture, la lecture ayant ensuite montré deux
+gènes portant chacun un transcrit MANE Select. Le locus a alors été rapporté
+comme non exercé.
+
+Après l'amendement qui tranche ce cas, la récupération de RFX1 a été relancée.
+**Elle a retéléchargé sa réponse VEP et écrasé l'archive** : le fichier porte
+désormais `f0dd0420…`. L'empreinte `60fb497f…` reste publiée et vérifiable dans
+l'historique, mais **plus aucun fichier détenu ici ne lui correspond**.
+
+Rien de faux n'a été publié : `60fb497f…` était bien l'empreinte de la réponse
+récupérée à ce moment. Ce qui est perdu est la possibilité de la recontrôler.
+Les deux lignes sont donc conservées ci-dessus, la première marquée comme non
+conservée, et c'est la seconde qui a servi.
+
+**Cause et correction.** Le garde-fou posé plus tôt dans la journée ne protégeait
+que les loci *complets* : RFX1 n'ayant qu'une empreinte sur trois, il a été
+traité comme non annoté. Le garde-fou est désormais à l'endroit où
+l'engagement est pris — `record_fingerprint` refuse de remplacer une empreinte
+déjà inscrite par une autre, quel que soit l'état du reste du locus. Un essai
+reproduit ce cas précis.
 
 Une première récupération, le même jour, a été interrompue par des réponses
 `HTTP 500` d'Ensembl, puis relancée après correction. Les empreintes

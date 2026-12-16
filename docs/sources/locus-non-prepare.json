@@ -81,9 +81,25 @@
       "reponses": {
         "vep": [
           "ensembl-locus-tire-3313916.json",
-          "60fb497f92c8e98c34dd0afb86ef3527e067fa4e1a3eedd7536aaa8890e79f98"
+          "f0dd042047e28b676993c81468a5e68ebc434a2b16af8e67089c31ed2089000f"
+        ],
+        "opentargets": [
+          "opentargets-locus-tire-3313916.json",
+          "786bb701504d2d82cdad1d57eb61843792430b24f3374637753b9972d498693a"
+        ],
+        "clinvar": [
+          "clinvar-3313916.json",
+          "a5163add42479f3be32c095fbbd2a0d4419e8707354adf17b33c43cb5f4b5de7"
         ]
-      }
+      },
+      "clinvar_id": "3313916",
+      "spdi": "NC_000019.10:13962767:G:A",
+      "chromosome": "19",
+      "contig_length": 58617616,
+      "gene_ensembl": "ENSG00000132005",
+      "outil_commit": "98d7cc711405b7105fad2096e2fc98f818f11239",
+      "variation_clinvar": "NM_002918.5(RFX1):c.2867C>T (p.Thr956Ile)",
+      "hypothese": "Examiner le locus tiré NM_002918.5(RFX1):c.2867C>T (p.Thr956Ile)."
     },
     "tire-3162691": {
       "reponses": {
