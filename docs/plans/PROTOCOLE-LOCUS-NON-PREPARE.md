@@ -346,3 +346,87 @@ quatre hypothèses n'était visible sur HbS ni sur PAH, parce que les deux avaie
 Un cinquième amendement reste probable sur un sixième locus. Ce n'est pas un
 défaut de méthode : c'est la mesure, désormais chiffrée, de ce que « sortir des
 deux variants connus » demande réellement.
+
+## 13. Amendement du 16 décembre 2026, avant un second tirage
+
+Cet amendement est écrit et commité **avant de lancer quoi que ce soit**, et
+avant d'avoir vu un seul des loci qu'il fera tirer. Il fixe la graine,
+l'effectif et la grille de lecture, pour qu'aucun de ces trois choix ne puisse
+être ajusté après coup.
+
+### Ce que ce second tirage mesure
+
+La section 12 conclut que chacun des cinq premiers loci a brisé une hypothèse
+différente du contrat d'entrée, et qu'un cinquième amendement « reste probable
+sur un sixième locus ». C'est une impression, pas une mesure. Dix loci de plus
+la transforment en taux : combien d'hypothèses non écrites restent, et à quel
+rythme elles apparaissent.
+
+C'est la seule inconnue de la note du 18 décembre qui porte sur la réserve
+centrale et qui soit mesurable avant le verdict. Les autres sont soit des
+travaux de plusieurs jours, soit bloquées faute de données.
+
+### Population
+
+La population est **requêtée à nouveau le 16 décembre**, avec la requête figée
+à la section 2, inchangée. Sa réponse reçoit sa propre empreinte et son propre
+effectif, consignés dans `docs/SOURCES.md` avant d'être lus.
+
+Elle n'est pas réutilisée telle quelle, et les deux tirages ne sont pas un seul
+tirage continué. Le fichier de population du 15 décembre porte son propre
+avertissement : « l'ordre des résultats n'est pas garanti stable dans le
+temps ». Comme le tirage sélectionne des **rangs**, un même rang peut désigner
+un autre variant d'un jour à l'autre, et l'effectif lui-même change quand
+ClinVar est mis à jour. Les deux tirages sont donc **deux échantillons
+indépendants de la même requête, pris à deux dates**. Si l'effectif du
+16 décembre diffère de 2 512 092, l'écart est écrit, pas corrigé.
+
+### Graine et effectif
+
+| Paramètre | Valeur | Pourquoi |
+| --- | --- | --- |
+| Graine | **43** | La graine 42 est celle du premier tirage, déjà publié et scellé. La rejouer avec un effectif plus grand ne produit pas un sur-ensemble des cinq premiers loci, mais un tirage entièrement différent : les cinq fiches publiées le 15 décembre seraient remplacées sans que rien ne le signale. 43 est déclarée ici, avant tout tirage, pour que les deux échantillons restent lisibles côte à côte. |
+| Effectif tiré | **10** | Assez pour distinguer « aucune hypothèse nouvelle » de « plusieurs », trop peu pour prétendre à une précision. Le tirage et l'annotation existent déjà, donc le coût est une demi-journée. |
+
+La graine 42 reste la graine du projet. 43 ne vaut que pour ce second tirage et
+n'est pas réutilisable ailleurs sans un amendement qui le dise.
+
+### Grille de lecture, fixée avant le tirage
+
+Une **hypothèse nouvelle** est une condition du contrat d'entrée qu'aucun des
+cinq premiers loci n'avait brisée : autre chose que le transcrit déclaré, la
+maladie déclarée, la prédiction AlphaMissense présente et le gène unique.
+
+| Résultat sur 10 loci | Ce que la note du 18 devra écrire |
+| --- | --- |
+| **0 hypothèse nouvelle** | Le contrat d'entrée est stabilisé pour cette classe de loci. Les quatre amendements du 15 décembre ont convergé. |
+| **1 hypothèse nouvelle** | Une lacune résiduelle, nommée. Le contrat est proche de la stabilité sans y être. |
+| **2 ou plus** | **Le contrat n'est pas stabilisé.** Les quatre amendements du 15 décembre n'étaient pas une convergence mais le début d'une série, et la note doit le dire en ces termes. |
+
+Second compte, indépendant du premier : **combien des dix produisent une piste
+de recherche**, et non une abstention. La note affirme aujourd'hui « aucune
+piste sur les loci tirés ». Si un seul des dix en produit une, cette phrase
+devient un taux et doit être réécrite.
+
+### Arrêt et passage unique
+
+Les dix loci sont lus **une fois**. Aucun nouveau tirage si le résultat déplaît,
+aucune graine de remplacement.
+
+Si la récupération échoue pour plus de cinq des dix loci — panne réseau, HTTP 5xx
+persistant —, le second tirage est déclaré **non mesurable** et rapporté comme
+tel, plutôt que publié sur la moitié de l'échantillon.
+
+Le confinement reste celui de la section 11 : un locus qui échoue n'interrompt
+pas les autres, et son motif est écrit à côté de son identifiant. Une empreinte
+déjà inscrite ne se remplace pas, garde-fou posé à la racine le 16 décembre.
+
+### Ce que ce second tirage ne dira pas
+
+Il ne dira pas si les moteurs 1 et 2 **classent** mieux que le hasard : cela
+demande un jeu d'évaluation admissible, qui n'existe pas. Il ne dira pas non
+plus si la chaîne tient sur un génome complet. Il mesure une seule chose, la
+solidité du contrat d'entrée face à des loci que personne n'a choisis.
+
+Il peut rendre la note du 18 moins favorable qu'elle ne l'est aujourd'hui.
+C'est la raison de l'écrire, et c'est écrit avant de savoir.
