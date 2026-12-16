@@ -442,6 +442,8 @@ class AnnotationDemoTests(unittest.TestCase):
                 )
 
         insufficient = {"statut": "données insuffisantes"}
+        with patch.dict(prediction, {"am_pathogenicity": None}):
+            self.assertEqual(check_annotation_demo.compare_hbs_evidence(vep, clinvar), insufficient)
         self.assertEqual(check_annotation_demo.compare_hbs_evidence(vep, None), insufficient)
         accession = variant.pop("accession_version")
         self.assertEqual(check_annotation_demo.compare_hbs_evidence(vep, clinvar), insufficient)
@@ -536,6 +538,53 @@ class LocusManifestTests(unittest.TestCase):
             check_annotation_demo.write_synthetic_vep_query(allele)
             check_annotation_demo.main(argv)
         return stdout.getvalue(), [call.args[0] for call in load.call_args_list]
+
+    def test_hypothesis_requires_numeric_scores_from_both_engines(self):
+        allele = check_annotation_demo.HBS
+        with tempfile.TemporaryDirectory() as directory:
+            manifest = self.manifest(directory, allele)
+            invalid = (None, False, True, "0.5", [], {}, -0.01, 1.01, float("nan"), float("inf"))
+            for value, expected in (
+                *((value, "données insuffisantes") for value in invalid),
+                (0, "piste de recherche"),
+                (1, "piste de recherche"),
+            ):
+                responses = self.responses(allele)
+                vep, platform, _ = responses
+                prediction = vep[0]["transcript_consequences"][0]["alphamissense"]
+                row = platform["data"]["target"]["associatedDiseases"]["rows"][0]
+                for name, mapping, field in (
+                    ("AlphaMissense", prediction, "am_pathogenicity"),
+                    ("association", row, "score"),
+                    ("source", row["datasourceScores"][0], "score"),
+                ):
+                    with (
+                        self.subTest(source=name, value=value),
+                        patch.dict(mapping, {field: value}),
+                        patch.object(self, "responses", return_value=responses),
+                        patch.object(check_annotation_demo, "LOCUS_MANIFEST", manifest),
+                    ):
+                        output, _ = self.run_case(
+                            directory, allele, ["--locus", allele.case_id, "--hypothesis", "complet"]
+                        )
+                        result = json.loads(output, parse_constant=self.fail)
+                        self.assertEqual(result["statut"], expected)
+                        if expected == "données insuffisantes":
+                            self.assertNotIn("piste", result)
+
+    def test_bad_score_cannot_hide_a_second_gene_in_the_target_query(self):
+        vep = [{"transcript_consequences": [
+            {"gene_id": "GENE_1", "alphamissense": {"am_pathogenicity": 0.3}},
+            {"gene_id": "GENE_2", "alphamissense": {"am_pathogenicity": False}},
+        ]}]
+        with (
+            patch.object(check_annotation_demo, "load_verified_response", return_value=vep),
+            redirect_stdout(io.StringIO()) as stdout,
+        ):
+            check_annotation_demo.main(["--target-query"])
+        result = json.loads(stdout.getvalue())
+        self.assertEqual(result["statut"], "données insuffisantes")
+        self.assertNotIn("query", result)
 
     def test_known_alleles_give_the_same_output_through_the_manifest(self):
         for allele, flag in (

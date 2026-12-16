@@ -316,6 +316,20 @@ Les retraits sur les réponses HBB et PAH ont donné le même résultat.
 | Au moins une source par association, avec identifiant et score | Open Targets | La provenance de l’association est incomplète. | Oui |
 | Itération de version | Open Targets | L’année et le mois suffisent au contrôle de version. | Non |
 
+### Contrôle des scores des moteurs 1 et 2 — 16 décembre 2026
+
+Pour produire une piste, la chaîne exige des nombres JSON entre 0 et 1
+inclus pour la prédiction AlphaMissense, l’association Open Targets et
+chacune de ses sources. Un zéro est recevable. Une valeur nulle (`null`),
+un booléen, du texte, une valeur non finie ou hors intervalle entraînent
+« données insuffisantes ». Une prédiction AlphaMissense fournie avec un
+score invalide bloque aussi la requête de cible pour éviter de masquer
+un gène concurrent.
+
+Le test sur manifeste synthétique modifie un seul score à la fois, aux
+trois niveaux. Il vérifie la validité des entrées. Il ne mesure ni la
+pertinence d’une piste ni le gain de classement.
+
 ### Moteur 3 — Simuler
 
 | Champ | Source | Effet de l’absence | Abstention |

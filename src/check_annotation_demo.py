@@ -85,6 +85,15 @@ def normalize_classification(label: str) -> str:
     return label.strip().casefold().replace("_", " ")
 
 
+def valid_score(value: object) -> bool:
+    """Score JSON dans [0, 1]. Les booléens ne sont pas des mesures."""
+    return type(value) in (int, float) and 0 <= value <= 1
+
+
+def has_prediction_score(prediction: object) -> bool:
+    return isinstance(prediction, dict) and valid_score(prediction.get("am_pathogenicity"))
+
+
 def vcf_variant_fields(allele: ReferenceAllele) -> tuple[str, ...]:
     _, interbase_position, reference, alternate = allele.spdi.split(":")
     return (allele.chromosome, str(int(interbase_position) + 1), ".", reference, alternate,
@@ -222,7 +231,7 @@ def compare_variant_evidence(
         return insufficient
 
     prediction = matches[0]
-    if "am_pathogenicity" not in prediction or not prediction.get("am_class"):
+    if not has_prediction_score(prediction) or not prediction.get("am_class"):
         return insufficient
     predicted_class = normalize_classification(prediction["am_class"])
     clinical_class = normalize_classification(classification)
@@ -270,10 +279,10 @@ def document_associations(platform: dict) -> dict:
         raise InsufficientData("aucune association à documenter.")
     for row in rows:
         disease = row.get("disease") or {}
-        if not disease.get("id") or not disease.get("name") or row.get("score") is None:
+        if not disease.get("id") or not disease.get("name") or not valid_score(row.get("score")):
             raise InsufficientData("association Open Targets incomplète.")
         sources = row.get("datasourceScores") or []
-        if not sources or any(not item.get("id") or item.get("score") is None for item in sources):
+        if not sources or any(not item.get("id") or not valid_score(item.get("score")) for item in sources):
             raise InsufficientData("sources Open Targets incomplètes.")
 
     return {"version_opentargets": version, "associations_documentees": rows}
@@ -433,12 +442,16 @@ def resolve_transcript(vep: list[dict], allele: ReferenceAllele) -> ReferenceAll
 
 def scored_annotations(vep: list[dict]) -> list[dict]:
     """Conséquences portant une prédiction AlphaMissense."""
-    return [
+    annotations = [
         transcript
         for record in vep
         for transcript in record.get("transcript_consequences", [])
         if transcript.get("alphamissense") is not None
     ]
+    # Ne pas masquer un second gène en filtrant une prédiction mal formée.
+    if any(not has_prediction_score(item["alphamissense"]) for item in annotations):
+        raise InsufficientData("score AlphaMissense absent ou invalide.")
+    return annotations
 
 
 def unique_gene(annotations: list[dict]) -> str:
