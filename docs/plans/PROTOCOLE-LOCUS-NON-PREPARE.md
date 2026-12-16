@@ -464,3 +464,24 @@ solidité du contrat d'entrée face à des loci que personne n'a choisis.
 
 Il peut rendre la note du 18 moins favorable qu'elle ne l'est aujourd'hui.
 C'est la raison de l'écrire, et c'est écrit avant de savoir.
+
+### Résultat du second tirage, 16 décembre 2026
+
+Les dix loci ont été passés le jour même. **Dix abstentions nommées, code 0 pour
+les dix, aucun échec, aucune piste.** Huit s'arrêtent sur la classification
+« Uncertain significance », un sur l'absence de transcrit MANE Select parmi les
+annotations AlphaMissense, un sur l'absence de maladie interrogeable.
+
+Les deux motifs non majoritaires sont ceux des règles C et B, écrites le
+15 décembre. **Zéro hypothèse nouvelle.** La grille ci-dessus donne donc, sans
+interprétation : le contrat d'entrée est stabilisé pour cette classe de loci,
+et les quatre amendements du 15 décembre ont convergé.
+
+La phrase de la section 12, « un cinquième amendement reste probable sur un
+sixième locus », est démentie. Elle reste écrite, avec ce démenti.
+
+Second compte : zéro piste sur dix, donc zéro sur quinze. Détail et commandes
+exécutées dans le [rapport](../RESULTAT-LOCUS-NON-PREPARE.md#second-tirage-dix-loci-16-décembre-2026).
+
+**Aucun amendement n'a été nécessaire pendant ce second tirage.** C'est la
+première fois depuis le début de ce protocole, et c'est son résultat principal.

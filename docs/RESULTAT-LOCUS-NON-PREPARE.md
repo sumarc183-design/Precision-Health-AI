@@ -176,3 +176,126 @@ l'ordre des opérations, y compris sur le locus qui a échoué.
 - Ce que donnerait un locus de la même population mais de classification
   pathogène : ce serait un troisième passage, avec une autre graine et une
   population redéfinie, et il n'est pas engagé.
+
+## Second tirage, dix loci, 16 décembre 2026
+
+Protocole : [section 13](plans/PROTOCOLE-LOCUS-NON-PREPARE.md), écrite, commitée
+et poussée (`4be33d1`, corrigée par `15ed50b`) **avant** le tirage. Graine 43,
+effectif 10, grille de lecture et seuil arrêtés d'avance.
+
+### Ce qui a été lancé, exactement
+
+La commande compte, pour une raison expliquée plus bas :
+
+```
+python -m src.draw_locus --population --graine 43 --effectif 10 --suffixe 2
+python -m src.draw_locus --tirage  --suffixe 2
+python -m src.draw_locus --fiches  --suffixe 2
+python -m src.annotate_locus --annoter --suffixe 2
+python -m src.check_annotation_demo --locus tire-<id> --vep-query
+python -m src.check_annotation_demo --locus tire-<id> --hypothesis complet
+```
+
+Population du 16 décembre : **2 513 090 variants**, soit 998 de plus que les
+2 512 092 de la veille. L'écart est écrit et non corrigé.
+
+### Les dix loci et leur verdict
+
+| Cas | Gène | Variant ClinVar | Verdict |
+| --- | --- | --- | --- |
+| `tire-4863042` | RBBP5 | `c.473C>A (p.Ser158Tyr)` | Classification « Uncertain significance » hors des classes pathogènes |
+| `tire-4675180` | HDAC5 | `c.1225C>A (p.Gln409Lys)` | idem |
+| `tire-4171064` | SNCAIP | `c.2573A>G (p.Lys858Arg)` | idem |
+| `tire-3948839` | ARRB2 | `c.1121T>C (p.Ile374Thr)` | idem |
+| `tire-3115863` | KLK5 | `c.623A>G (p.Asn208Ser)` | idem |
+| `tire-2397074` | HOXA2 | `c.952G>C (p.Glu318Gln)` | idem |
+| `tire-1767973` | CHST14 | `c.971G>A (p.Arg324His)` | idem |
+| `tire-1344333` | FA2H | `c.599C>T (p.Thr200Met)` | idem |
+| `tire-1698420` | SPR | `c.1A>C (p.Met1Leu)` | Aucun transcrit MANE Select parmi les annotations AlphaMissense |
+| `tire-3113` | KCNQ1 | `c.532G>C (p.Ala178Pro)` | Aucune maladie interrogeable déclarée dans ClinVar |
+
+**Dix abstentions nommées, code 0 pour les dix, aucun échec, aucune piste.**
+
+### Le verdict de la grille
+
+La grille fixée avant le tirage demandait de compter les **hypothèses
+nouvelles** : une condition du contrat d'entrée qu'aucun des cinq premiers loci
+n'avait brisée. Les deux motifs non majoritaires sont ceux des règles C et B,
+écrites le 15 décembre. **Aucune condition nouvelle n'a été brisée.**
+
+Selon la grille : *le contrat d'entrée est stabilisé pour cette classe de loci ;
+les quatre amendements du 15 décembre ont convergé.* La phrase de la section 12,
+« un cinquième amendement reste probable sur un sixième locus », est **démentie
+par dix loci**.
+
+Second compte : **0 piste sur 10**, donc **0 sur 15** depuis le premier tirage.
+La note du 18 peut garder cette affirmation, désormais appuyée sur quinze loci
+au lieu de cinq.
+
+### Ce que les deux comptes disent ensemble
+
+Ils pointent deux choses opposées, et il faut les lire ensemble.
+
+La chaîne **ne casse plus**. Quinze loci que personne n'a choisis, quatre
+amendements, puis dix loci sans amendement : le contrat d'entrée tient.
+
+Elle **ne produit rien non plus**. Huit des dix s'arrêtent sur la même cause,
+« Uncertain significance », qui n'est pas un défaut de la chaîne mais le
+contenu de ClinVar : un tirage uniforme y trouve surtout des variants de
+signification incertaine. Le goulot n'est pas la mécanique, c'est la population
+tirée.
+
+### Une erreur de chemin, évitée de justesse
+
+Les dix loci ont d'abord été passés **sans** `--hypothesis complet`. Sur ce
+chemin, neuf des dix rendent un gène et un statut « preuves à examiner », et
+le dixième s'abstient : lu tel quel, cela ressemblait à un renversement complet
+du premier tirage.
+
+C'en était un faux. Le même chemin appliqué à `tire-4825177`, un locus du
+premier tirage dont l'abstention est publiée, rend lui aussi « preuves à
+examiner » :
+
+```
+tire-4825177  sans option            → "preuves à examiner"
+tire-4825177  --hypothesis complet   → abstention, « Uncertain significance »
+```
+
+Les deux chemins ne font pas le même travail : sans `--hypothesis`, la fiche
+ClinVar n'est pas jointe et la classification n'est pas contrôlée. Comparer un
+tirage passé sur un chemin à un tirage passé sur l'autre aurait produit un
+résultat inverse de la réalité, deux jours avant le verdict.
+
+Ce que cela apprend : **aucun des rapports précédents n'écrivait la commande
+exécutée**. C'est pourquoi elle est écrite ci-dessus, et pourquoi elle le sera
+désormais.
+
+### Un détail qui mérite d'être nommé
+
+`tire-1698420` est `SPR c.1A>C (p.Met1Leu)` : une **perte du codon
+d'initiation**, que ClinVar classe parmi les « missense variant » et pour
+laquelle AlphaMissense n'a aucune prédiction. La condition brisée est la même
+qu'ABI2 au premier tirage, mais la cause diffère : ABI2 était un faux-sens
+ordinaire sans prédiction, celui-ci n'est pas vraiment un faux-sens. La limite
+d'AlphaMissense déjà consignée s'étend donc à une seconde cause.
+
+`tire-3113` est l'inverse instructif : **KCNQ1**, gène très étudié, 2 479
+associations annoncées par Open Targets — et pourtant aucune maladie
+interrogeable déclarée dans ClinVar **pour ce variant**. Le gène est connu, le
+variant ne l'est pas.
+
+### Traçabilité
+
+Trente-trois empreintes dans [SOURCES.md](SOURCES.md) : population, tirage, dix
+fiches ClinVar scellées avant lecture, vingt réponses d'annotation. Les dix ont
+été annotés à la révision `15ed50b` **avec `src/` modifié** — l'option
+`--suffixe` n'était pas encore commitée au moment de la récupération — et le
+registre porte `15ed50b+modifié` pour chacun.
+
+### Limites
+
+Dix loci ne mesurent pas un taux avec précision ; ils distinguent « aucune
+hypothèse nouvelle » de « plusieurs », ce qui était leur seul objet. Rien ici ne
+dit si les moteurs 1 et 2 **classent** mieux que le hasard, ni si la chaîne
+tient sur un génome complet. Le tirage porte sur les faux-sens germinaux de
+ClinVar, pas sur l'ensemble du génome.
