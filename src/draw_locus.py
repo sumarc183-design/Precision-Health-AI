@@ -91,7 +91,26 @@ def request_ids(retstart: int, retmax: int) -> dict:
     return {"count": int(result["count"]), "idlist": result.get("idlist") or []}
 
 
-def record_population(path: Path | None = None) -> dict:
+def seal(path: Path, content: bytes) -> str:
+    """Écrit un fichier scellé et rend son empreinte, sans jamais en remplacer un.
+
+    Une archive dont l'empreinte est publiée ne se réécrit pas : un second
+    tirage qui repasserait sur les fichiers du premier effacerait la trace de
+    ce qui a été rendu. Le refus est plus utile qu'un écrasement silencieux.
+    """
+    if path.exists():
+        raise FileExistsError(
+            f"{path.name} existe déjà : un fichier scellé ne se remplace pas. "
+            "Choisir un autre suffixe, ou retirer le fichier à la main après "
+            "avoir vérifié que son empreinte n'est pas publiée."
+        )
+    path.parent.mkdir(exist_ok=True)
+    path.write_bytes(content)
+    return sha256(content).hexdigest()
+
+
+def record_population(path: Path | None = None, seed: int = SEED,
+                      count: int = DRAW_SIZE) -> dict:
     """Fixe la population : requête, date et effectif, avant tout tirage."""
     from datetime import date
 
@@ -101,16 +120,14 @@ def record_population(path: Path | None = None) -> dict:
         "base": "clinvar",
         "date": date.today().isoformat(),
         "effectif": answer["count"],
-        "graine": SEED,
-        "tirage_prevu": DRAW_SIZE,
+        "graine": seed,
+        "tirage_prevu": count,
         "note": "Effectif renvoye par ClinVar a cette date. L'ordre des resultats"
                 " n'est pas garanti stable dans le temps.",
     }
     destination = path or DATA_DIR / POPULATION_FILE
-    destination.parent.mkdir(exist_ok=True)
     content = json.dumps(population, ensure_ascii=False, indent=2) + "\n"
-    destination.write_text(content, encoding="utf-8", newline="\n")
-    population["sha256"] = sha256(content.encode("utf-8")).hexdigest()
+    population["sha256"] = seal(destination, content.encode("utf-8"))
     return population
 
 
@@ -146,19 +163,19 @@ def draw(population_path: Path | None = None, destination: Path | None = None) -
     }
     target = destination or DATA_DIR / DRAW_FILE
     content = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
-    target.write_text(content, encoding="utf-8", newline="\n")
-    result["sha256"] = sha256(content.encode("utf-8")).hexdigest()
+    result["sha256"] = seal(target, content.encode("utf-8"))
     return result
 
 
-def fetch_records(destination: Path | None = None) -> list[dict]:
+def fetch_records(destination: Path | None = None,
+                  draw_file: str = DRAW_FILE) -> list[dict]:
     """Récupère la fiche ClinVar de chaque locus tiré et rend leurs empreintes.
 
     Seules les empreintes sont rendues, pas le contenu : le registre doit être
     rempli avant que la fiche serve à quoi que ce soit.
     """
     folder = destination or DATA_DIR
-    drawn = json.loads((folder / DRAW_FILE).read_bytes())
+    drawn = json.loads((folder / draw_file).read_bytes())
     records = []
     for locus in drawn["loci"]:
         identifier = locus["clinvar_id"]
@@ -167,10 +184,9 @@ def fetch_records(destination: Path | None = None) -> list[dict]:
         })
         content = request_bytes(f"{ESUMMARY}?{query}")
         name = f"clinvar-{identifier}.json"
-        (folder / name).write_bytes(content)
         records.append({
             "clinvar_id": identifier, "rang": locus["rang"],
-            "fichier": name, "sha256": sha256(content).hexdigest(),
+            "fichier": name, "sha256": seal(folder / name, content),
             "octets": len(content),
         })
     return records
@@ -185,20 +201,32 @@ def main(argv: list[str] | None = None) -> None:
                          help="Tire les loci dans la population déjà fixée.")
     actions.add_argument("--fiches", action="store_true",
                          help="Récupère la fiche ClinVar de chaque locus tiré.")
+    parser.add_argument("--graine", type=int, default=SEED,
+                        help="Graine du tirage, déclarée au protocole.")
+    parser.add_argument("--effectif", type=int, default=DRAW_SIZE,
+                        help="Nombre de loci à tirer.")
+    parser.add_argument("--suffixe", default="",
+                        help="Suffixe des fichiers, pour un tirage distinct du"
+                             " premier sans le remplacer (exemple : 2).")
     args = parser.parse_args(argv)
+    mark = f"-{args.suffixe}" if args.suffixe else ""
+    population_name = POPULATION_FILE.replace(".json", f"{mark}.json")
+    draw_name = DRAW_FILE.replace(".json", f"{mark}.json")
     if args.population:
-        population = record_population()
+        population = record_population(DATA_DIR / population_name,
+                                       args.graine, args.effectif)
         print(json.dumps(population, ensure_ascii=False))
         return
     if args.fiches:
-        print(json.dumps(fetch_records(), ensure_ascii=False, indent=2))
+        print(json.dumps(fetch_records(draw_file=draw_name),
+                         ensure_ascii=False, indent=2))
         return
-    source = DATA_DIR / POPULATION_FILE
+    source = DATA_DIR / population_name
     if not source.is_file():
         print(f"Population absente : lancer --population d'abord ({source.name}).",
               file=sys.stderr)
         raise SystemExit(2)
-    result = draw()
+    result = draw(source, DATA_DIR / draw_name)
     print(json.dumps({
         "graine": result["graine"], "rangs": result["rangs"],
         "loci": result["loci"], "sha256": result["sha256"],

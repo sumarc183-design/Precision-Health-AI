@@ -385,11 +385,45 @@ indépendants de la même requête, pris à deux dates**. Si l'effectif du
 
 | Paramètre | Valeur | Pourquoi |
 | --- | --- | --- |
-| Graine | **43** | La graine 42 est celle du premier tirage, déjà publié et scellé. La rejouer avec un effectif plus grand ne produit pas un sur-ensemble des cinq premiers loci, mais un tirage entièrement différent : les cinq fiches publiées le 15 décembre seraient remplacées sans que rien ne le signale. 43 est déclarée ici, avant tout tirage, pour que les deux échantillons restent lisibles côte à côte. |
+| Graine | **43** | Voir la correction ci-dessous : la raison d'abord écrite ici était fausse. 43 est conservée pour une autre raison, l'indépendance vis-à-vis du premier tirage. |
 | Effectif tiré | **10** | Assez pour distinguer « aucune hypothèse nouvelle » de « plusieurs », trop peu pour prétendre à une précision. Le tirage et l'annotation existent déjà, donc le coût est une demi-journée. |
 
 La graine 42 reste la graine du projet. 43 ne vaut que pour ce second tirage et
 n'est pas réutilisable ailleurs sans un amendement qui le dise.
+
+#### Correction du 16 décembre 2026, avant le tirage
+
+Ce tableau justifiait d'abord la graine 43 en affirmant que rejouer la graine 42
+avec un effectif plus grand « ne produit pas un sur-ensemble des cinq premiers
+loci, mais un tirage entièrement différent ». **C'est faux**, et un essai écrit
+en préparant le tirage l'a montré avant qu'il ne serve :
+
+```
+cinq (graine 42)   [104902, 466956, 936213, 1027150, 1153556]
+quinze (graine 42) contient les cinq ?   True
+```
+
+`random.Random(42).sample` consomme le même flux pour ses cinq premiers
+tirages : un effectif plus grand **étend** le tirage au lieu de le remplacer.
+L'affirmation était donc une conjecture sur une bibliothèque standard, présentée
+comme un fait, dans un amendement destiné à figer un choix. Elle est conservée
+ici plutôt qu'effacée, avec son correctif.
+
+Les deux options réelles, une fois le fait établi :
+
+| Option | Ce qu'elle donne | Ce qu'elle coûte |
+| --- | --- | --- |
+| Graine 42, effectif 15 | Un seul tirage étendu : les cinq rangs publiés sont préservés à l'identique, dix s'y ajoutent | Les rangs 1 à 5 sont redemandés à ClinVar aujourd'hui. L'ordre n'étant pas garanti stable, ils peuvent désigner d'autres variants que ceux publiés le 15, et contredire des fiches déjà scellées |
+| Graine 43, effectif 10 | Deux échantillons indépendants, sans aucun contact avec les cinq premiers | Les deux tirages ne se cumulent pas en un échantillon de quinze ; ils se lisent côte à côte |
+
+**La graine 43 est conservée**, pour la seconde raison et non pour la première :
+un tirage indépendant ne peut rien contredire de ce qui est déjà publié, alors
+qu'un tirage étendu redemande des rangs dont la correspondance peut avoir
+changé. Le gain d'un échantillon de quinze d'un seul tenant ne vaut pas ce
+risque à deux jours du verdict.
+
+La grille de lecture ci-dessous est inchangée : elle portait déjà sur dix loci,
+et le seuil de deux hypothèses nouvelles a été arrêté avant cette correction.
 
 ### Grille de lecture, fixée avant le tirage
 

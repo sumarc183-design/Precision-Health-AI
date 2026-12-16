@@ -174,3 +174,73 @@ class MainTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SealTests(unittest.TestCase):
+    """Un fichier scellé ne se remplace pas, même par un tirage plus récent."""
+
+    def test_sealing_writes_the_bytes_and_returns_their_fingerprint(self):
+        from hashlib import sha256
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "nouveau.json"
+            digest = draw_locus.seal(path, b'{"a":1}')
+            self.assertEqual(path.read_bytes(), b'{"a":1}')
+            self.assertEqual(digest, sha256(b'{"a":1}').hexdigest())
+
+    def test_sealing_refuses_an_existing_file_without_touching_it(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "scelle.json"
+            path.write_bytes(b'{"premier":true}')
+            with self.assertRaises(FileExistsError) as caught:
+                draw_locus.seal(path, b'{"second":true}')
+            self.assertIn("scelle.json", str(caught.exception))
+            self.assertEqual(path.read_bytes(), b'{"premier":true}')
+
+
+class SecondDrawTests(unittest.TestCase):
+    """Le second tirage prend sa graine et son effectif sans toucher au premier."""
+
+    def test_the_population_records_the_seed_and_count_it_was_given(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "population-2.json"
+            with patch.object(draw_locus, "request_ids",
+                              return_value={"count": 2512092, "idlist": []}):
+                population = draw_locus.record_population(path, seed=43, count=10)
+        self.assertEqual(population["graine"], 43)
+        self.assertEqual(population["tirage_prevu"], 10)
+        self.assertEqual(population["requete"], draw_locus.POPULATION_QUERY)
+
+    def test_a_second_draw_with_another_seed_is_not_a_superset_of_the_first(self):
+        first = draw_locus.drawn_ranks(2512092, seed=42, count=5)
+        second = draw_locus.drawn_ranks(2512092, seed=43, count=10)
+        self.assertEqual(len(set(second)), 10)
+        self.assertFalse(set(first) <= set(second))
+
+    def test_the_same_seed_with_a_larger_count_does_keep_the_first_ranks(self):
+        """Fait vérifié le 16 décembre, contre ce que le protocole affirmait.
+
+        random.Random(42).sample consomme le même flux pour ses cinq premiers
+        tirages, donc un effectif plus grand étend le tirage au lieu de le
+        remplacer. La première rédaction du paragraphe sur la graine disait
+        l'inverse ; cet essai empêche de la réécrire.
+        """
+        five = draw_locus.drawn_ranks(2512092, seed=42, count=5)
+        fifteen = draw_locus.drawn_ranks(2512092, seed=42, count=15)
+        self.assertTrue(set(five) <= set(fifteen))
+        self.assertEqual(len(set(fifteen) - set(five)), 10)
+
+    def test_the_suffix_sends_each_file_beside_the_first_draw(self):
+        seen = {}
+
+        def remember(path, seed=draw_locus.SEED, count=draw_locus.DRAW_SIZE):
+            seen["path"] = path
+            seen["seed"] = seed
+            seen["count"] = count
+            return {"effectif": 2512092}
+
+        with patch.object(draw_locus, "record_population", remember):
+            with redirect_stdout(io.StringIO()):
+                draw_locus.main(["--population", "--graine", "43",
+                                 "--effectif", "10", "--suffixe", "2"])
+        self.assertEqual(seen["path"].name, "clinvar-population-locus-2.json")
+        self.assertEqual((seen["seed"], seen["count"]), (43, 10))
