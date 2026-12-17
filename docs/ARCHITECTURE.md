@@ -105,7 +105,7 @@ d'intégration simultanés sur toutes est explicitement exclu.
 
 | Rang | Composante | Technologie retenue | Licence lue | État |
 | ---: | --- | --- | --- | --- |
-| 1 | Métabolique et mitochondriale | Human-GEM + COBRApy | CC-BY-4.0 / **GPL-2.0** | Première brique retenue |
+| 1 | Métabolique et mitochondriale | Human-GEM + COBRApy | CC-BY-4.0 / **GPL-2.0 ou LGPL-2.1, au choix** | Première brique retenue |
 | 2 | Perturbations chimiques, combinaisons, repositionnement | MAP | MIT | Premier candidat retenu |
 | 3 | Simulation cellulaire et transcriptomique | Tahoe-x1 70M | Apache-2.0, code et poids | Gardée en feuille de route |
 | 4 | Modélisation de réseaux biologiques | — | — | Non engagée |
@@ -121,6 +121,10 @@ C'est le premier travail de communication entre moteurs, et il est plus
 intéressant que l'ajout d'un modèle : il relie une preuve génomique à une
 conséquence métabolique calculable.
 
+Son protocole, écrit le 17 décembre 2026 avant toute exécution, fixe les six cas,
+la règle de traduction, le balayage de l'activité résiduelle et la référence
+simple : [PROTOCOLE-MOTEUR-1-VERS-3.md](plans/PROTOCOLE-MOTEUR-1-VERS-3.md).
+
 - **Principe.** Une perte de fonction établie par le moteur 1 se traduit en
   contrainte sur la ou les réactions que l'enzyme catalyse, puis Human-GEM et
   COBRApy en calculent les conséquences sur les flux.
@@ -131,9 +135,40 @@ conséquence métabolique calculable.
   résiduelle** est incertaine : une perte de fonction n'est presque jamais une
   activité nulle. Une contrainte posée à zéro est une hypothèse, pas une mesure,
   et le résultat doit montrer ce qu'il devient quand cette hypothèse varie.
-- **Réserve de licence.** COBRApy est en **GPL-2.0** alors que le dépôt est en
-  « tous droits réservés ». Usage recherche : possible. Distribution : à vérifier
-  avant, et ce n'est pas un avis que je peux donner seul.
+- **Réserve de licence, corrigée le 17 décembre 2026.** La première lecture, faite
+  par l'API GitHub, ne donnait que **GPL-2.0** : c'était incomplet. Le fichier
+  `LICENSE` du dépôt contient **deux** textes, la GPL-2.0 puis la LGPL-2.1, et le
+  `setup.cfg` déclare `license = LGPL-2.0-or-later OR GPL-2.0-or-later`. COBRApy
+  est donc **à double licence**, et la branche LGPL est disponible.
+  - Ce que cela change : sous LGPL, un programme sous une autre licence peut
+    utiliser la bibliothèque sans devenir lui-même libre. Le verrou que la
+    première lecture faisait peser sur une distribution commerciale **n'existe
+    pas** tel qu'il était écrit.
+  - Ce que cela ne change pas : la LGPL pose ses propres obligations — citer la
+    bibliothèque, permettre de la remplacer par une autre version, et ne pas
+    l'incorporer statiquement sans prévoir ce remplacement. Elles sont à tenir,
+    pas à ignorer.
+  - Ce qui reste hors de ma portée : dire si ces obligations conviennent au modèle
+    de distribution retenu n'est pas un avis que je peux donner seul. Ce qui est
+    établi, c'est le fait ; l'arbitrage reste à prendre.
+  - Vérifié le 17 décembre 2026 sur `setup.cfg` et sur le fichier `LICENSE`
+    (SHA-256 `f545869994ddac0ef10e761fe5d2c061e483c040216d29dd81ab5ce1d2a41645`).
+    **Human-GEM** est en **CC BY 4.0**, confirmé par son fichier `LICENSE.md`.
+- **Seconde correction, le même jour : la contrainte existe, mais elle ne vient
+  pas de COBRApy.** Lire la licence d'une bibliothèque ne suffit pas ; il faut
+  lire celles dont elle dépend. `cobra` 0.32.1 exige **`swiglpk`**, qui est en
+  **GPL-3.0**, et l'exige deux fois : directement, et à travers `optlang`
+  (pourtant en Apache-2.0). `python-libsbml`, également exigé, est en LGPL.
+  - Usage recherche local : aucune obligation déclenchée, rien n'est distribué.
+  - Distribution d'un ensemble contenant cet environnement : elle emporte du
+    code **GPL-3.0**, quelle que soit la branche choisie pour COBRApy.
+  - Une voie sans GPL existe et n'est pas écartée : l'analyse de flux est un
+    programme linéaire ordinaire, que `scipy.optimize.linprog` (BSD) résout, la
+    lecture du modèle se faisant par `libsbml` (LGPL) ou directement sur le
+    fichier YAML. Elle demande d'écrire ce que COBRApy fournit, et ce coût n'a
+    pas été évalué.
+  - **Ce point est un arbitrage, pas un constat**, et il revient à Marc : aucune
+    de ces deux voies n'a été engagée le 17 décembre 2026.
 
 ### 5.2 Deuxième brique — MAP
 

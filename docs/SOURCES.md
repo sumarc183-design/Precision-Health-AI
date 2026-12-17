@@ -63,6 +63,8 @@ d’origine avec `git hash-object --no-filters` le 9 décembre.
 | --- | --- | --- | --- | --- |
 | PharmCAT (`pharmcat-3.4.0-all.jar`) | 3.4.0 (2026-07-14) | MPL-2.0 | 2026-12-08 | SHA-256 publié : `9317ef632bf6c9786ff0d9d455d4c9f6d2882ebd66ad7256b4ae958ddf454741` |
 | Positions de référence PharmCAT (`pharmcat_positions_3.4.0.vcf`) | 3.4.0 (2026-07-14) | MPL-2.0 du dépôt amont | 2026-12-08 | SHA-256 publié : `63f49b9004b6a5ca921deebe8ec59f8e45f6990543e07b7890c0d6201f5e69fc` |
+| [COBRApy](https://github.com/opencobra/cobrapy) | `cobra` 0.32.1 sur PyPI ; fichier `LICENSE` de la branche `devel` | **double licence** : `LGPL-2.0-or-later OR GPL-2.0-or-later` (`setup.cfg`) ; le fichier porte les textes GPL-2.0 **et** LGPL-2.1 | 2026-12-17 | `LICENSE`, SHA-256 `f545869994ddac0ef10e761fe5d2c061e483c040216d29dd81ab5ce1d2a41645` |
+| [Human-GEM](https://github.com/SysBioChalmers/Human-GEM) | **v2.2.0**, publiée le 2026-12-16 | CC BY 4.0, `LICENSE.md` | 2026-12-17 | `Human-GEM.yml` SHA-256 `f93cab9335f919fb6a9125392191f558706eca4cbe44403508db94f8dde0a495` ; `genes.tsv` SHA-256 `fef873bc00b86b254ee3ecd72270c52be7f2e5ba4dc8b8e2ce44f40462be74ab` ; `LICENSE.md` SHA Git `d7244c0d623e` |
 | Eclipse Temurin JRE Windows x64 | 21.0.13.1+2 | GPL-2.0 avec exception Classpath | 2026-12-08 | SHA-256 publié : `e15ee1e54a5a3b38027a09cedfa87bc3348d7dd3ce50866dd3d9671d7fffc6c1` |
 
 Notes PharmCAT :
@@ -74,6 +76,15 @@ Notes PharmCAT :
 - [Publication officielle v3.4.0](https://github.com/PharmGKB/PharmCAT/releases/tag/v3.4.0).
   Le JAR et le VCF des positions ont été récupérés le 8 décembre 2026 dans
   `data/`. Les empreintes ont été vérifiées avant usage.
+- COBRApy et Human-GEM sont recensés pour la première brique mécanistique du
+  moteur 3. Au 17 décembre 2026, **aucun des deux n'a été installé ni exécuté** :
+  seules leurs licences ont été lues, parce que le cadre demande de les vérifier
+  avant toute distribution. La conséquence de la double licence de COBRApy est
+  écrite dans [ARCHITECTURE.md](ARCHITECTURE.md#51-première-brique--contraintes-du-moteur-1-vers-le-moteur-3),
+  et les cas retenus dans
+  [PROTOCOLE-MOTEUR-1-VERS-3.md](plans/PROTOCOLE-MOTEUR-1-VERS-3.md). Le modèle a
+  été **lu** le 17 décembre 2026 pour relever les réactions des six cas ; aucun
+  flux n'a été calculé.
 - [Eclipse Temurin 21.0.13.1+2](https://github.com/adoptium/temurin21-binaries/releases/tag/jdk-21.0.13.1%2B2).
   L'archive a été récupérée et vérifiée le 8 décembre 2026, puis extraite sous
   `data/temurin/` pour une exécution locale.
@@ -92,10 +103,16 @@ Notes PharmCAT :
 | Ensembl VEP + AlphaMissense, cas PAH | Ensembl 116 ; option `AlphaMissense=1` | prédictions CC BY 4.0 | 2026-12-08 | Réponse rs5030858, SHA-256 brut `cbd3d1d26e893028c1b3f882eb57585f480114ea52353b3eb8f0a0b6638078ae`. [Empreinte normalisée](#contrôle-de-récupération-du-9-décembre-2026) |
 | [Ensembl VEP, cas synthétique HbS](https://rest.ensembl.org/documentation/info/vep_region_post) | Ensembl 116 ; option `AlphaMissense=1` | prédictions CC BY 4.0 | 2026-12-08 | Réponse GRCh38 11:5227002 T>A, SHA-256 brut `8c2717e7cc1aa8eabc5c091042af1c33e2ffe7d2f5a637222241a6546de59d10`. [Empreinte normalisée](#contrôle-de-récupération-du-9-décembre-2026) |
 | [Ensembl VEP, cas synthétique PAH](https://rest.ensembl.org/documentation/info/vep_region_post) | Ensembl 116 ; option `AlphaMissense=1` | prédictions CC BY 4.0 | 2026-12-15 | Réponse GRCh38 12:102840493 G>A, SHA-256 brut `3ee6658751cc46b7e0862e3a1fe4661f5d3cca4904ac2b6adaa87c2337604740`, SHA-256 du JSON normalisé `2118bf30036a8e01b2557722dc490fe1e48d6f612de2382f83c3d35169d09347` |
+| [UniProt, six fiches enzymes](https://rest.uniprot.org/uniprotkb/P00439.json) | version du 2026-12-17 servie par l'interface publique | CC BY 4.0 | 2026-12-17 | Accessions `P00439`, `P16930`, `P07902`, `P00966`, `P00480`, `P11413` ; champs `cc_catalytic_activity` et `cc_disease` seulement |
 | [UniProt `humsavar.txt`](https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/variants/humsavar.txt) | Release 2026_04 du 04-Nov-2026 | CC BY 4.0, déclarée dans le fichier | 2026-12-17 | Fichier entier, 8 728 306 octets, SHA-256 `ab4c690830d07798b862649da5e145a71450ba491309f10b016ed7eae27f1222` |
 | [Correspondances MONDO (`mondo.sssom.tsv`)](https://purl.obolibrary.org/obo/mondo/mappings/mondo.sssom.tsv) | fichier servi le 2026-12-17 ; l'en-tête ne porte pas de numéro de version | en-tête : `license: unspecified` — MONDO est annoncé CC BY 4.0 sur son dépôt, **non confirmé par le fichier**, à vérifier avant toute distribution | 2026-12-17 | Fichier entier, 13 144 868 octets, SHA-256 `3e44d8d186d83ab44e3b2a5a62d57e46495e2bdf1dbec03302f9c82b70f3b30f` |
 
-Les deux dernières lignes servent la vérité du jeu d'évaluation de l'objectif B
+Les six fiches enzymes servent les conséquences attendues de la
+[première brique mécanistique](plans/PROTOCOLE-MOTEUR-1-VERS-3.md#8-les-conséquences-attendues-écrites-avant-le-calcul) :
+elles sont la source **indépendante de Human-GEM** à laquelle le modèle est
+comparé. Elles ont été lues sans jeton ni adresse de contact.
+
+Les deux lignes suivantes servent la vérité du jeu d'évaluation de l'objectif B
 (voir la [section 13 du protocole](plans/PROTOCOLE-MOTEURS-1-2-CLASSEMENT.md#13-amendement-du-17-décembre-2026-second--une-vérité-au-niveau-du-variant-sans-inscription)).
 Aucun moteur ne les lit. Au 17 décembre 2026, seules leur accessibilité, leur
 version et la taille du jeu disponible ont été contrôlées : aucune mesure n'a
