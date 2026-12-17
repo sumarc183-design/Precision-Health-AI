@@ -8,6 +8,11 @@ Ce document ne choisit aucune technologie. Il fixe **comment on mesurera**, de
 sorte que le choix du modèle, qui dépend de la réunion du 17 décembre, ne puisse
 plus être suivi d’un choix de mesure.
 
+**Portée : le moteur 3 seulement.** Ce protocole mesure la capacité du moteur 3
+à prédire une réponse biologique. Il ne mesure pas, et ne doit jamais servir à
+mesurer, la capacité des moteurs 1 et 2 à produire et hiérarchiser des pistes.
+Ce sont deux évaluations distinctes : voir la section 11.
+
 ## 1. Pourquoi une nouvelle mesure
 
 Le [diagnostic du 16 décembre](../REVUE-MOTEUR-3.md) a corrigé une erreur que
@@ -252,3 +257,43 @@ c’est de choisir la strate après avoir vu les deux résultats.
 - Diagnostic qui motive la mesure : commit `cdfbbb4`, 16 décembre 2026.
 - Les données restent hors du dépôt ; leurs empreintes sont dans
   [SOURCES.md](../SOURCES.md).
+
+## 11. Amendement du 17 décembre 2026 — deux évaluations, jamais une
+
+Écrit après la réunion du 17 décembre, avant tout calcul sur un lot de test. Ni
+la mesure principale, ni le seuil, ni la décision ne changent : cet amendement
+borne ce que ce protocole mesure, et nomme ce qu'il ne mesure pas.
+
+**On a décidé** de séparer explicitement deux objectifs d'évaluation, et de ne
+jamais les confondre :
+
+| | Objectif | Ce qui est mesuré | Où |
+| --- | --- | --- | --- |
+| **A** | Moteur 3 | Prédire une réponse biologique ou métabolique à une perturbation | **Ce protocole** |
+| **B** | Moteurs 1 et 2 | Produire et **hiérarchiser** des pistes pertinentes, avec une valeur ajoutée sur les références existantes | Un protocole à part |
+
+**Pourquoi cette séparation est nécessaire et pas seulement propre.** Les deux
+objectifs n'ont ni la même unité, ni la même référence, ni le même jeu.
+L'objectif A se mesure par une corrélation à une réponse observée, contre une
+référence qui est la réponse moyenne. L'objectif B se mesurerait par un rang,
+contre des références qui sont des outils existants. Une mesure unique qui
+mélangerait les deux rendrait un chiffre qu'aucun des deux résultats ne pourrait
+expliquer — et c'est précisément le défaut que la section 3 vient de corriger
+sur une seule mesure.
+
+**Ce que la séparation coûte.** Elle interdit d'invoquer un bon résultat sur A
+pour soutenir B, ou l'inverse. En particulier : le présent protocole, même
+entièrement satisfait, ne dira **rien** sur l'utilité des moteurs 1 et 2.
+
+**État de l'objectif B.** Il n'est pas écrit ici, et son protocole est le travail
+suivant. Son obstacle est connu et il est sérieux : sur quinze loci tirés au
+hasard, les moteurs 1 et 2 ont produit **zéro piste**, et on ne hiérarchise pas
+une liste vide. La voie décidée le 17 décembre est de ne plus tirer au hasard mais
+de partir de **cas de référence indépendants disposant de preuves suffisantes**,
+et d'y mesurer trois choses à la fois : la pertinence des pistes, leur classement,
+et l'abstention quand elle est due. Le tirage au hasard garde sa fonction propre,
+qui est de vérifier que la chaîne se tait proprement ; il ne peut pas servir à
+mesurer un classement.
+
+Cet amendement ne résout pas l'objectif B. Il refuse seulement qu'on le contourne
+en comptant la mesure du moteur 3 pour les deux.
