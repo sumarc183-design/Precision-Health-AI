@@ -28,6 +28,9 @@ ou un diagnostic.
 from __future__ import annotations
 
 import json
+import re
+from http.client import HTTPException
+from src.check_annotation_demo import valid_score
 from collections.abc import Mapping, Sequence
 from urllib.parse import urlencode
 
@@ -64,7 +67,7 @@ def ensembl_identifier(payload: Mapping[str, object]) -> str:
     return identifier
 
 
-def candidate_rows(payload: Mapping[str, object]) -> list[dict[str, object]]:
+def candidate_rows(payload: Mapping[str, object], expected_gene: str | None = None) -> list[dict[str, object]]:
     """Maladies candidates d'Open Targets, dans l'ordre où elles arrivent.
 
     L'ordre n'est pas retrié : c'est lui le bras B. Le retrier, même « pour
@@ -73,14 +76,31 @@ def candidate_rows(payload: Mapping[str, object]) -> list[dict[str, object]]:
     target = ((payload.get("data") or {}).get("target")) or {}
     if not target:
         raise InsufficientData("Open Targets ne connaît pas ce gène.")
+    if expected_gene is not None:
+        version = ((payload["data"].get("meta") or {}).get("dataVersion") or {})
+        if payload.get("errors") or target.get("id") != expected_gene:
+            raise ValueError("Réponse partielle ou mauvaise cible Open Targets.")
+        if not version.get("year") or not version.get("month"):
+            raise ValueError("Version Open Targets absente.")
     associated = target.get("associatedDiseases") or {}
     rows = associated.get("rows") or []
+    if expected_gene is not None:
+        count = associated.get("count")
+        if type(count) is not int or count < 0 or len(rows) != min(count, CANDIDATES):
+            raise ValueError("Liste de candidates incomplète.")
     if not rows:
         raise InsufficientData("Open Targets ne rend aucune association pour ce gène.")
     candidates = []
     for row in rows:
         disease = row.get("disease") or {}
         identifier = str(disease.get("id") or "").replace("_", ":")
+        if expected_gene is not None:
+            if not identifier.strip() or not disease.get("name") or not valid_score(row.get("score")):
+                raise ValueError("Association invalide.")
+            if any(previous["id"] == identifier for previous in candidates):
+                raise ValueError("Candidate en double.")
+            if candidates and row["score"] > candidates[-1]["score"]:
+                raise ValueError("Ordre des scores incohérent.")
         if not identifier:
             continue
         candidates.append(
@@ -99,7 +119,7 @@ def clinvar_uid(payload: Mapping[str, object]) -> str:
     """
     result = payload.get("esearchresult") or {}
     identifiers = result.get("idlist") or []
-    if len(identifiers) != 1:
+    if len(identifiers) != 1 or str(result.get("count", 1)) != "1":
         raise InsufficientData(
             f"La recherche ClinVar rend {len(identifiers)} enregistrements, il en faut un."
         )
@@ -130,22 +150,27 @@ def search_term(dbsnp: str) -> str:
     return f"{dbsnp}[Variant ID]"
 
 
-def fetch_case(case: Mapping[str, object]) -> dict[str, object]:
+def fetch_case(case: Mapping[str, object], *, request=None) -> dict[str, object]:
     """Données d'un cas, ou le motif de son abstention. Ne lève jamais sur réseau.
 
     Une requête refusée est une abstention, pas un arrêt : le protocole compte les
     cas tombés, il ne les retire pas du jeu. Un seul service en panne ne doit pas
     pouvoir vider la mesure.
     """
+    if request is None:
+        request = request_json
     gene = str(case.get("gene") or "")
     report: dict[str, object] = {"gene": gene, "variant": case.get("variant")}
+    stage = "conditions"
     try:
+        term = search_term(str(case.get("dbsnp") or "-"))
+        stage = "candidates"
         lookup = json.loads(
-            request_json(f"{ENSEMBL_LOOKUP}{gene}?content-type=application/json")
+            request(f"{ENSEMBL_LOOKUP}{gene}?content-type=application/json")
         )
         ensembl = ensembl_identifier(lookup)
         diseases = json.loads(
-            request_json(
+            request(
                 OPENTARGETS,
                 {
                     "query": DISEASES_QUERY,
@@ -154,32 +179,44 @@ def fetch_case(case: Mapping[str, object]) -> dict[str, object]:
             )
         )
         report["ensembl"] = ensembl
-        report["candidates"] = candidate_rows(diseases)
-    except (Refused, InsufficientData, ValueError) as refus:
-        report["abstention"] = f"candidates : {refus}"
-        return report
-    try:
+        report["candidates"] = candidate_rows(diseases, ensembl)
+        report["version_opentargets"] = diseases["data"]["meta"]["dataVersion"]
+        stage = "conditions"
         query = urlencode(
             {
                 "db": "clinvar",
-                "term": search_term(str(case.get("dbsnp") or "-")),
+                "term": term,
                 "retmode": "json",
                 "tool": TOOL,
             }
         )
-        found = json.loads(request_json(f"{EUTILS}esearch.fcgi?{query}"))
+        found = json.loads(request(f"{EUTILS}esearch.fcgi?{query}"))
         uid = clinvar_uid(found)
         summary = json.loads(
-            request_json(
+            request(
                 f"{EUTILS}esummary.fcgi?"
                 + urlencode({"db": "clinvar", "id": uid, "retmode": "json", "tool": TOOL})
             )
         )
         record = ((summary.get("result") or {}).get(uid)) or {}
+        if not record or record.get("error"):
+            raise ValueError("Fiche ClinVar absente de la réponse.")
+        symbols = {g.get("symbol") for g in record.get("genes") or []}
+        variants = record.get("variation_set") or []
+        change = str(case.get("change") or "").removeprefix("p.")
+        if (symbols != {gene} or len(variants) != 1 or not change
+                or not re.search(r"(?<![A-Za-z0-9])" + re.escape(change) + r"(?![A-Za-z0-9])",
+                                 variants[0].get("variation_name") or "")):
+            raise InsufficientData("Correspondance gène–substitution non établie.")
+        if not (record.get("germline_classification") or {}).get("trait_set"):
+            raise InsufficientData("Aucun trait ClinVar.")
         report["clinvar_uid"] = uid
         report["conditions"] = sorted(clinvar_conditions(record))
-    except (Refused, InsufficientData, ValueError) as refus:
-        report["abstention"] = f"conditions : {refus}"
+    except InsufficientData as refus:
+        report["abstention"] = f"{stage} : {refus}"
+    except (Refused, OSError, HTTPException, ValueError, TypeError, AttributeError, KeyError) as error:
+        report["abstention"] = f"{stage} : incident de récupération ({type(error).__name__})"
+        report["echec_technique"] = True
     return report
 
 

@@ -8,6 +8,9 @@ fausseraient la mesure sans la faire échouer.
 from __future__ import annotations
 
 import unittest
+import json
+from unittest.mock import patch
+from src.collecte_objectif_b import fetch_case
 
 from src.classement_moteurs_1_2 import InsufficientData
 from src.collecte_objectif_b import (
@@ -128,6 +131,47 @@ class SummaryTests(unittest.TestCase):
 
     def test_a_full_collection_reports_no_cause(self) -> None:
         self.assertEqual(summarise([{"gene": "A"}])["motifs"], {})
+
+
+class FetchTests(unittest.TestCase):
+    case = dict(gene="DEMO", variant="V", change="p.Ala1Gly", dbsnp="rs123")
+
+    def setUp(self):
+        self.target = dict(id="ENSG1", associatedDiseases=dict(count=1, rows=[
+            dict(disease=dict(id="MONDO_1", name="demo"), score=0)]))
+        self.record = dict(genes=[dict(symbol="DEMO")],
+                           variation_set=[dict(variation_name="demo (p.Ala1Gly)")],
+                           germline_classification=dict(trait_set=[dict(trait_xrefs=[])]))
+        self.version = dict(year="26", month="09")
+
+    def collect(self):
+        payloads = [dict(id="ENSG1", object_type="Gene"),
+                    dict(data=dict(target=self.target, meta=dict(dataVersion=self.version))),
+                    dict(esearchresult=dict(idlist=["1"])), dict(result={"1": self.record})]
+        with patch("src.collecte_objectif_b.request_json", side_effect=list(map(json.dumps, payloads))):
+            return fetch_case(self.case)
+
+    def test_scientific_and_technical_failures_are_distinct(self):
+        with patch("src.collecte_objectif_b.request_json", side_effect=TimeoutError()) as request:
+            self.assertIn("abstention", fetch_case(dict(self.case, dbsnp="-")))
+            request.assert_not_called()
+            self.assertTrue(fetch_case(self.case)["echec_technique"])
+        self.assertEqual(self.collect()["conditions"], [])
+        self.record["germline_classification"]["trait_set"] = []
+        self.assertIn("abstention", self.collect())
+
+    def test_wrong_target_release_count_and_score(self):
+        associations = self.target["associatedDiseases"]
+        for obj, change in [(self.target, dict(id="ENSG2")), (self.version, dict(month=None)),
+                            (associations, dict(count=2)), (associations["rows"][0], dict(score=False))]:
+            with patch.dict(obj, change):
+                self.assertTrue(self.collect()["echec_technique"])
+
+    def test_mismatch_rejects_clinvar(self):
+        for change in (dict(genes=[dict(symbol="OTHER")]),
+                       dict(variation_set=[dict(variation_name="p.Ala1Glyfs")])):
+            with patch.dict(self.record, change):
+                self.assertIn("abstention", self.collect())
 
 
 if __name__ == "__main__":  # pragma: no cover
