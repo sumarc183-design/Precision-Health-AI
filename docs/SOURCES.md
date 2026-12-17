@@ -92,6 +92,14 @@ Notes PharmCAT :
 | Ensembl VEP + AlphaMissense, cas PAH | Ensembl 116 ; option `AlphaMissense=1` | prédictions CC BY 4.0 | 2026-12-08 | Réponse rs5030858, SHA-256 brut `cbd3d1d26e893028c1b3f882eb57585f480114ea52353b3eb8f0a0b6638078ae`. [Empreinte normalisée](#contrôle-de-récupération-du-9-décembre-2026) |
 | [Ensembl VEP, cas synthétique HbS](https://rest.ensembl.org/documentation/info/vep_region_post) | Ensembl 116 ; option `AlphaMissense=1` | prédictions CC BY 4.0 | 2026-12-08 | Réponse GRCh38 11:5227002 T>A, SHA-256 brut `8c2717e7cc1aa8eabc5c091042af1c33e2ffe7d2f5a637222241a6546de59d10`. [Empreinte normalisée](#contrôle-de-récupération-du-9-décembre-2026) |
 | [Ensembl VEP, cas synthétique PAH](https://rest.ensembl.org/documentation/info/vep_region_post) | Ensembl 116 ; option `AlphaMissense=1` | prédictions CC BY 4.0 | 2026-12-15 | Réponse GRCh38 12:102840493 G>A, SHA-256 brut `3ee6658751cc46b7e0862e3a1fe4661f5d3cca4904ac2b6adaa87c2337604740`, SHA-256 du JSON normalisé `2118bf30036a8e01b2557722dc490fe1e48d6f612de2382f83c3d35169d09347` |
+| [UniProt `humsavar.txt`](https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/variants/humsavar.txt) | Release 2026_04 du 04-Nov-2026 | CC BY 4.0, déclarée dans le fichier | 2026-12-17 | Fichier entier, 8 728 306 octets, SHA-256 `ab4c690830d07798b862649da5e145a71450ba491309f10b016ed7eae27f1222` |
+| [Correspondances MONDO (`mondo.sssom.tsv`)](https://purl.obolibrary.org/obo/mondo/mappings/mondo.sssom.tsv) | fichier servi le 2026-12-17 ; l'en-tête ne porte pas de numéro de version | en-tête : `license: unspecified` — MONDO est annoncé CC BY 4.0 sur son dépôt, **non confirmé par le fichier**, à vérifier avant toute distribution | 2026-12-17 | Fichier entier, 13 144 868 octets, SHA-256 `3e44d8d186d83ab44e3b2a5a62d57e46495e2bdf1dbec03302f9c82b70f3b30f` |
+
+Les deux dernières lignes servent la vérité du jeu d'évaluation de l'objectif B
+(voir la [section 13 du protocole](plans/PROTOCOLE-MOTEURS-1-2-CLASSEMENT.md#13-amendement-du-17-décembre-2026-second--une-vérité-au-niveau-du-variant-sans-inscription)).
+Aucun moteur ne les lit. Au 17 décembre 2026, seules leur accessibilité, leur
+version et la taille du jeu disponible ont été contrôlées : aucune mesure n'a
+été calculée dessus.
 
 ClinPGx est recensé pour la pharmacogénomique. Le sprint a utilisé le matcher
 de PharmCAT pour vérifier les appels CYP3A5, puis consulté une fiche variant

@@ -100,6 +100,11 @@ elle, le repli est ClinGen, au niveau du gène seulement, et la revendication
 devient plus faible — il faut alors l'écrire comme telle au lieu de la
 présenter pour ce qu'elle n'est pas.
 
+> **Amendement du 17 décembre 2026.** Une quatrième source, au niveau du
+> variant et sans inscription, a été vérifiée depuis : voir la
+> [section 13](#13-amendement-du-17-décembre-2026-second--une-vérité-au-niveau-du-variant-sans-inscription).
+> Le tableau ci-dessus reste tel qu'il a été écrit ; il n'est plus complet.
+
 **Restriction qui rend la mesure non triviale.** Le jeu ne retient que des
 **gènes porteurs d'au moins deux maladies distinctes**. Sur un gène à maladie
 unique, tout classement met la bonne réponse en tête, y compris le plancher, et
@@ -243,11 +248,203 @@ n'existe pas. Si la borne basse de C − B est sous 0, le résultat est publié
 ainsi, sans reformulation, et l'architecture n'est pas défendue par le fait
 qu'elle est la nôtre.
 
-## 12. Traçabilité
+## 12. Amendement du 17 décembre 2026 — l'appariement exact, gardé avec son défaut
+
+Écrit en construisant le bras C, avant tout calcul sur un jeu d'évaluation.
+L'amendement ne change ni la mesure principale, ni les bras, ni la décision : il
+fixe la règle d'appariement et nomme ce qu'elle rate.
+
+### La règle retenue
+
+Une maladie de ClinVar et une maladie d'Open Targets sont la même si leurs
+identifiants sont **identiques**, dans une ontologie que les deux sources
+partagent. Le séparateur est unifié avant comparaison : Open Targets écrit
+`MONDO_0012866`, ClinVar écrit tantôt `MONDO:0020989`, tantôt `mondo_0020989`,
+tantôt l'identifiant nu. Les ontologies propres à ClinVar — MedGen, OMIM, MeSH —
+sont ignorées faute de pouvoir les apparier ; les apparier par nom serait une
+heuristique, et une heuristique est un réglage déguisé.
+
+### Premier constat : sur un variant incertain, ClinVar ne nomme pas de maladie
+
+Sur les quinze loci déjà tirés, **treize n'ont aucune condition portant un
+identifiant partagé**. Ce n'est pas un défaut d'appariement : ClinVar y inscrit
+une étiquette de remplissage, avec un MedGen seul.
+
+| Locus | Étiquette ClinVar | Identifiants |
+| --- | --- | --- |
+| `tire-3115863` | « not specified » | MedGen CN169374 |
+| `tire-1767973` | « Cardiovascular phenotype » | MedGen CN230736 |
+| `tire-1344333` | « Inborn genetic diseases » | MedGen C0950123, MeSH D030342 |
+
+Ces quinze loci sont le **bras d'abstention** de la section 7, pas le jeu
+d'évaluation. Le bras C y est inerte, et il l'est **à juste titre** : ce sont
+exactement les variants sur lesquels la chaîne s'abstient. Ce constat confirme ce
+que la section 4 exigeait déjà — le jeu d'évaluation ne peut pas venir d'un
+tirage au hasard, mais de variants à preuves suffisantes.
+
+### Second constat : les deux sources ne nomment pas au même niveau
+
+Pour *FA2H*, ClinVar dit « Hereditary spastic paraplegia » (`MONDO:0019064`) et
+Open Targets dit « hereditary spastic paraplegia 35 » (`MONDO:0012866`). Les deux
+désignent le même cas à des granularités différentes, et l'appariement exact les
+sépare. Vérifié le 17 décembre 2026 auprès d'Open Targets, requête
+`{ disease(efoId: "MONDO_0012866") { ancestors } }` : `MONDO_0019064` figure bien
+parmi les **18 ancêtres** du terme d'Open Targets. Rien n'a été conservé de cette
+réponse, qui sert de vérification et non de donnée ; la requête est écrite ici
+pour être rejouable.
+
+### Pourquoi la correction évidente est refusée
+
+Apparier sur l'ascendance paraît la réponse. Elle est refusée, et la raison est
+dans la liste même de ces 18 ancêtres : on y trouve « hereditary disease » et
+d'autres termes très généraux. Dès que ClinVar emploie un terme vague — ce qu'il
+fait souvent, voir le premier constat — un appariement par ascendance
+promouvrait presque toutes les candidates, et le bras C cesserait de distinguer
+quoi que ce soit.
+
+Le seul garde-fou serait un **seuil de généralité** : jusqu'où remonter dans
+l'ontologie. C'est un paramètre libre, que la section 3 interdit, et qui se
+réglerait inévitablement sur le jeu d'évaluation.
+
+### Ce que cela coûte, écrit dans le bon sens
+
+**La mesure sous-lit notre propre système.** Un gain obtenu avec l'appariement
+exact est un **plancher**, jamais un artefact de la règle d'appariement. La
+direction de l'erreur est donc nommée : on peut manquer un gain réel, on ne peut
+pas en inventer un. C'est la direction sûre pour une revendication de
+supériorité, et c'est pourquoi la règle est gardée telle quelle.
+
+Si cette règle est un jour relâchée, ce sera par un amendement daté **et sur un
+jeu neuf**, jamais par une relecture des mêmes cas : relâcher une règle après
+avoir vu un résultat est la définition même du réglage.
+
+### Une mesure secondaire rendue plus précise
+
+La section 6 compte « la part des cas où le bras C est identique au bras B, faute
+de condition ClinVar exploitable ». Le contrôle sur les quinze loci montre que
+cette inertie a **deux causes distinctes**, qui doivent être comptées séparément
+parce qu'elles ne disent pas la même chose :
+
+| Cause de l'inertie | Ce qu'elle signifie | Sur les quinze loci |
+| --- | --- | ---: |
+| Aucune condition appariable | Le moteur 1 n'a rien à dire sur ce cas | 13 |
+| La condition est déjà première chez Open Targets | L'outil existant avait déjà raison | 2 |
+
+La seconde est la plus importante pour la décision : si elle domine le jeu
+d'évaluation, le classement d'Open Targets est déjà juste et il n'y a aucune
+place pour une valeur ajoutée. Ce n'est pas un échec de l'architecture, mais
+c'est une réponse, et elle doit être publiée comme telle.
+
+## 13. Amendement du 17 décembre 2026 (second) — une vérité au niveau du variant, sans inscription
+
+La section 4 laissait le jeu d'évaluation suspendu à une inscription à OMIM :
+c'était la seule source citée au niveau du variant. ClinGen, le repli prévu, a
+été vérifié libre d'accès, mais sa vérité est **gène → maladie**, et la
+section 4 exige précisément des gènes porteurs de plusieurs maladies. Un gène à
+plusieurs maladies ne dit pas laquelle *ce variant* cause : le repli ne pouvait
+donc pas servir le jeu restreint, et la mesure restait non construisible.
+
+**Une quatrième source a été vérifiée, pas supposée.** `humsavar.txt`, l'index
+UniProt des variants humains annotés à partir de la littérature, est accessible
+sans inscription et donne la maladie **par variant**.
+
+| Fait | Valeur vérifiée |
+| --- | --- |
+| Accès | HTTP 200, sans compte ni signature |
+| Version | Release 2026_04 du 04-Nov-2026 |
+| Taille | 8 728 306 octets |
+| Empreinte SHA-256 | `ab4c6908…e27f1222` (complète dans [SOURCES.md](../SOURCES.md)) |
+| Licence déclarée dans le fichier | Creative Commons Attribution (CC BY 4.0) |
+| Variants classés `LP/P` | 33 390 |
+| Niveau de la vérité | Variant → maladie, avec identifiant OMIM (`[MIM:…]`) |
+
+Les identifiants y sont des numéros MIM, que le moteur 2 ne sait pas apparier.
+La conversion passe par le fichier de correspondances de MONDO
+(`mondo.sssom.tsv`, 13 144 868 octets, empreinte `3e44d8d1…70f3b30f`), dont
+l'en-tête déclare `license: unspecified` — MONDO est annoncé CC BY 4.0 sur son
+dépôt, mais **le fichier ne le dit pas** : à vérifier avant toute distribution,
+pas à supposer. Seules les correspondances `skos:exactMatch` sont retenues, soit
+10 045 couples MIM → MONDO.
+
+**Ce que le jeu devient, chiffré.** Sur les variants `LP/P` : 3 458 gènes ont au
+moins une maladie convertie en MONDO ; **820 gènes portent au moins deux
+maladies MONDO distinctes**, pour 2 166 couples gène–maladie. La section 4
+demandait au moins 30 cas ; il y en a vingt-sept fois plus. **L'inscription à
+OMIM n'est plus la condition qui décide si l'objectif B est mesurable.** Elle
+reste une décision de Marc, mais c'est désormais un choix de confort, pas un
+verrou.
+
+**Le défaut de cette source, écrit avant de l'utiliser.** UniProt annote à
+partir de la littérature, et ClinVar aussi : les deux décrivent souvent le même
+variant à partir des mêmes publications. Le moteur 1 lit ClinVar, donc une part
+des cas est connue d'avance par le bras A. Cette part n'est pas estimée ici et
+ne sera pas devinée : avant la mesure, **la proportion de cas dont la condition
+ClinVar désigne déjà la maladie de référence sera comptée et publiée**, et la
+mesure principale sera rendue deux fois — sur tous les cas, puis sur le
+sous-ensemble où ClinVar ne donne pas la réponse. Si les deux chiffres
+divergent, c'est le second qui compte.
+
+**Ce que cet amendement ne change pas.** La restriction aux gènes à plusieurs
+maladies, l'exclusion des quinze loci tirés et des deux variants préparés, le
+minimum de 30 cas, la règle de l'appariement exact de la section 12, et le
+scellement des empreintes avant lecture restent inchangés. Aucune mesure n'a été
+calculée sur ces fichiers : seules leur accessibilité, leur version et la taille
+du jeu disponible l'ont été.
+
+## 14. Amendement du 17 décembre 2026 (troisième) — la règle de tirage, fixée avant toute mesure
+
+Le jeu construit à la section 13 ne souffre pas de rareté mais d'abondance :
+**16 560 cas sur 818 gènes** satisfont les trois règles du protocole, une fois
+retirés les dix-sept gènes déjà lus. Le chiffre est reproductible par
+`python -m src.jeu_evaluation_objectif_b`, qui n'écrit rien.
+
+Cette abondance est un problème, pour deux raisons que rien ne résout en
+mesurant tout :
+
+- **Le coût.** Chaque cas demande trois interrogations publiques — VEP, ClinVar,
+  Open Targets. Seize mille cas, c'est environ cinquante mille requêtes sur des
+  interfaces gratuites : ce n'est ni poli ni tenable.
+- **La domination d'un gène.** Certains gènes portent des centaines de variants
+  pathogènes. Sans règle, la mesure principale serait la moyenne de quelques
+  gènes très annotés, et non celle du jeu.
+
+**La règle est donc fixée ici, avant qu'aucun cas ne soit interrogé.**
+
+1. **Un cas par gène.** Dans chaque gène, un variant est tiré au sort avec la
+   graine 42, graine du projet. Un gène très annoté pèse alors autant qu'un gène
+   décrit une fois.
+2. **Cent vingt gènes**, tirés au sort parmi les 818 avec la même graine. Cela
+   fait 360 interrogations, et quatre fois l'effectif minimal de trente que fixe
+   la section 4.
+3. **Le tirage est exécuté une fois.** Son résultat est scellé et son empreinte
+   SHA-256 inscrite dans [SOURCES.md](../SOURCES.md) **avant** qu'un moteur ne
+   lise le premier cas.
+4. **Un cas tiré n'est jamais remplacé.** Si Open Targets ne rend aucune
+   association, si ClinVar ne nomme aucune condition, ou si une requête échoue,
+   le cas est compté comme **abstention** selon la section 7 — il n'est pas retiré
+   du jeu et aucun cas de rechange n'est tiré. Remplacer un cas tombé, c'est
+   choisir son jeu d'évaluation après l'avoir regardé, et c'est la plus discrète
+   des huit façons de truquer la mesure recensées à la section 11.
+5. **Un seul tirage.** Augmenter l'effectif après avoir vu un résultat demanderait
+   un amendement daté **et** le rejet du premier tirage, pas son extension.
+
+Ce que cette règle coûte : la mesure portera sur 120 gènes et non sur 818, donc
+les intervalles seront plus larges qu'ils n'auraient à l'être. Ils seront publiés
+tels quels. Ce qu'elle évite : un effectif choisi après coup, et une moyenne
+dictée par les gènes les mieux décrits.
+
+## 15. Traçabilité
 
 - Constat de la section 1 : vérifié dans `src/check_annotation_demo.py`, requête
   `associatedDiseases(page: {index: 0, size: 3})`, et sur les réponses Open
   Targets enregistrées dont les empreintes sont dans [SOURCES.md](../SOURCES.md).
+- Les quatre bras, la règle d'appariement et la mesure principale :
+  `src/classement_moteurs_1_2.py`, fonctions pures, testées dans
+  `tests/test_classement_moteurs_1_2.py`. Le module ne lit aucun fichier et
+  n'interroge aucune interface.
+- Le jeu d'évaluation et ses trois règles : `src/jeu_evaluation_objectif_b.py`,
+  fonctions pures, testées dans `tests/test_jeu_evaluation_objectif_b.py`. Seule
+  son interface en ligne de commande lit des fichiers, et elle n'en écrit aucun.
 - Les données restent hors du dépôt.
 - Décisions du 17 décembre 2026 : séparation des deux objectifs, priorité au
   gain de classement, cas de référence indépendants disposant de preuves
