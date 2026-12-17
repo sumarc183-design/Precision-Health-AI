@@ -496,3 +496,40 @@ compter, et il fonctionne.
   gain de classement, cas de référence indépendants disposant de preuves
   suffisantes, et mesure de la contribution de chaque moteur puis de leur
   association.
+
+## 17. Amendement du 17 décembre 2026 avant mesure — portée et abstention
+
+Le tirage scellé reste inchangé. Contrairement à l'ordre annoncé au §14, le
+code tire les 120 gènes puis un variant pour chacun. Le plancher P mélange
+désormais les identifiants triés avec la graine 42 afin de ne pas réutiliser
+les rangs Open Targets. Tous les bras reclassent ses mêmes candidates.
+
+**Limite de la règle C.** Quand ClinVar ne cite aucune réponse attendue,
+chaque bonne réponse conserve son rang ou recule du nombre de conditions
+ClinVar initialement derrière elle. Même le meilleur de ces rangs ne peut
+progresser. Le contraste C − B sur ce sous-ensemble sert donc à détecter une
+dégradation. Il ne peut établir une découverte. Le §13 reste visible et les
+deux analyses sont conservées. Aucun gain global ne renverse cette limite.
+
+La question mesurable est la restitution d'associations déjà documentées.
+Le seul critère principal reste la différence appariée de MRR C − B. Le
+rappel à 3, les vérités hors liste, la couverture et l'inertie sont secondaires.
+Publier les deux effectifs, tous les motifs et les quatre bras. En dessous
+de deux cas, aucun intervalle. En dessous de 30, aucune conclusion de gain.
+Borne basse nulle ou négative signifie gain non démontré.
+
+Une fiche valide avec des traits mais sans correspondance exploitable garde
+C = B (§3). Absence de fiche, de traits, de rsID, ambiguïté ou absence de
+candidates entraîne l'abstention commune, sans remplacement. Un rapport
+manquant ou un incident de service compte en plus comme échec de récupération.
+Au-delà de cinq, la mesure reste descriptive. Une fausse piste sur les
+contrôles négatifs invalide la barrière. Sans preuve d'indépendance ni contrôle
+complet de cette barrière, aucun gain n'est autorisé.
+
+L'indépendance doit porter sur la provenance des preuves, car UniProt
+contribue aussi à ClinVar ([publication](https://doi.org/10.1093/database/baz040)).
+Un simple écart de libellé ne suffit pas. Pour tester la découverte, une
+expérience distincte devra disposer d'un signal indépendant des réponses
+attendues, défini avant le calcul. Ne pas fabriquer ce signal à partir de
+la maladie de référence. Aucun passage sur le tirage n'est autorisé par cet
+amendement seul.

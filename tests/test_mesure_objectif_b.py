@@ -16,6 +16,7 @@ from src.mesure_objectif_b import (
     diagnostics,
     measure,
     reciprocal_ranks,
+    retrieval_decision,
     usable_cases,
 )
 
@@ -144,6 +145,47 @@ class MeasureTests(unittest.TestCase):
         reports = [report(f"G{i}", "V", ("MONDO:0000001", "MONDO:0000002", "MONDO:0000003")) for i in range(3)]
         result = measure(cases, reports)
         self.assertEqual(set(result["comparaisons"]), {"C-B", "A-P", "B-P", "C-A"})
+
+
+class GuardTests(unittest.TestCase):
+    def test_duplicates_foreign_keys_and_missing_keys(self):
+        cases = [case("A", "V", ("MONDO:1",))]
+        r = report("A", "V", ("MONDO:1",))
+        for rows in ([r, r], [dict(r, gene="B")], [dict(r, variant=None)],
+                     [report("A", "V", ("MONDO_1", "MONDO:1"))]):
+            with self.assertRaises(InsufficientData):
+                usable_cases(cases, rows)
+
+    def test_non_discovery_and_coverage(self):
+        cases = [case(g, "V", ("MONDO_1",)) for g in "ABCD"]
+        rows = [report("A", "V", ("MONDO:2", "MONDO:1"), ("MONDO:1",)),
+                report("B", "V", ("MONDO:1", "MONDO:2"), ("MONDO:2",)),
+                report("C", "V", ("MONDO:2",))]
+        result = measure(cases, rows)
+        self.assertEqual(result["couverture"], .75)
+        self.assertEqual(result["echecs_recuperation"], 1)
+        self.assertEqual(result["hors_candidats"], 1)
+        self.assertEqual(result["bras"]["C"]["rappel_3"], 2 / 3)
+        subset = result["sans_reponse_clinvar"]
+        self.assertEqual(subset["effectif"], 2)
+        self.assertEqual(subset["comparaisons"]["C-B"]["difference"], -.25)
+        self.assertEqual(result["decouverte"], "non mesurable")
+
+    def test_only_a_complete_retrieval_check_allows_a_claim(self):
+        result = {"cas_mesurables": 30, "echecs_recuperation": 5,
+                  "comparaisons": {"C-B": {"borne_basse": .01}}}
+        opts = dict(independent=True, abstention_failures=0)
+        self.assertEqual(retrieval_decision(result), "non mesurable")
+        self.assertEqual(retrieval_decision(result, **opts), "gain de restitution")
+        for key, value in (("cas_mesurables", 29), ("echecs_recuperation", 6)):
+            self.assertEqual(retrieval_decision({**result, key: value}, **opts), "non mesurable")
+        self.assertIn("échec", retrieval_decision(result, abstention_failures=1))
+        result["comparaisons"]["C-B"]["borne_basse"] = 0
+        self.assertEqual(retrieval_decision(result, **opts), "gain non démontré")
+
+    def test_floor_does_not_depend_on_the_input_order(self):
+        from src.classement_moteurs_1_2 import rank_floor
+        self.assertEqual(rank_floor(["A", "B", "C"]), rank_floor(["C", "B", "A"]))
 
 
 if __name__ == "__main__":  # pragma: no cover

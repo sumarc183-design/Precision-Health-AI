@@ -118,7 +118,7 @@ def candidate_diseases(platform: Mapping, limit: int = CANDIDATES) -> list[str]:
 
 def _floor_order(candidates: Sequence[str], seed: int = SEED) -> list[str]:
     """Ordre arbitraire mais reproductible, indépendant de toute source."""
-    shuffled = list(candidates)
+    shuffled = sorted(candidates)
     random.Random(seed).shuffle(shuffled)
     return shuffled
 

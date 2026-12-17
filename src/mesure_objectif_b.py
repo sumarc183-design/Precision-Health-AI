@@ -33,6 +33,7 @@ from collections.abc import Mapping, Sequence
 
 from src.classement_moteurs_1_2 import (
     InsufficientData,
+    normalise_identifier,
     bootstrap_interval,
     combination_is_inert,
     paired_difference,
@@ -56,19 +57,44 @@ def usable_cases(
     liste : un rapport manquant ou réordonné décalerait silencieusement toutes les
     vérités d'un cran, et la mesure serait fausse sans jamais échouer.
     """
-    by_key = {
-        (str(report.get("gene")), str(report.get("variant"))): report
-        for report in reports
-    }
+    def key_of(item):
+        key = (item.get("gene"), item.get("variant"))
+        if any(not isinstance(value, str) or not value.strip() for value in key):
+            raise InsufficientData("Couple gène–variant incomplet.")
+        return key
+
+    keys = [key_of(case) for case in cases]
+    if len({key[0] for key in keys}) != len(keys):
+        raise InsufficientData("Un seul cas par gène est permis.")
+    by_key = {}
+    for report in reports:
+        key = key_of(report)
+        if key not in keys or key in by_key:
+            raise InsufficientData("Rapport étranger au tirage ou dupliqué.")
+        by_key[key] = report
     retained = []
-    for case in cases:
-        key = (str(case.get("gene")), str(case.get("variant")))
+    for case, key in zip(cases, keys):
         report = by_key.get(key)
         if report is None or report.get("abstention"):
             continue
         if not report.get("candidates") or not case.get("verite"):
             continue
-        retained.append((case, report))
+        # Une condition absente n'est pas une réponse valide sans correspondance.
+        if not isinstance(report.get("conditions"), (list, tuple)):
+            raise InsufficientData("Liste de conditions manquante.")
+        def identifiers(values):
+            if not isinstance(values, (list, tuple)):
+                raise InsufficientData("Liste de maladies attendue.")
+            return [normalise_identifier(v) for v in values]
+
+        ids = identifiers([row.get("id") for row in report["candidates"]])
+        if len(set(ids)) != len(ids) or len(ids) > 20:
+            raise InsufficientData("Candidates dupliquées ou trop nombreuses.")
+        retained.append((
+            dict(case, verite=identifiers(case["verite"])),
+            dict(report, candidates=[{"id": item} for item in ids],
+                 conditions=sorted(set(identifiers(report["conditions"])))),
+        ))
     return retained
 
 
@@ -151,6 +177,28 @@ def measure(
         raise InsufficientData(
             f"La mesure demande au moins deux cas mesurables, il y en a {len(pairs)}."
         )
+    unseen = [(case, report) for case, report in pairs
+              if not set(case["verite"]).intersection(report["conditions"])]
+    failures = len(cases) - len(reports) + sum(
+        bool(r.get("echec_technique")) for r in reports
+    )
+    return {
+        "cas_tires": len(cases),
+        "cas_mesurables": len(pairs),
+        "abstentions": len(cases) - len(pairs),
+        "echecs_recuperation": failures,
+        "couverture": len(pairs) / len(cases),
+        "portee": "reclassement descriptif",
+        "decouverte": "non mesurable",
+        "sans_reponse_clinvar": _summary(unseen),
+        **_summary(pairs),
+    }
+
+
+def _summary(pairs):
+    """Le sous-ensemble vide ou réduit à un cas reste visible sans IC fictif."""
+    if len(pairs) < 2:
+        return {"effectif": len(pairs), "statut": "non mesurable"}
     scores = reciprocal_ranks(pairs)
     arms = {
         arm: {
@@ -165,11 +213,28 @@ def measure(
         "B-P": paired_difference(scores["B"], scores["P"]),
         "C-A": paired_difference(scores["C"], scores["A"]),
     }
+    for arm, values in scores.items():
+        arms[arm]["rappel_3"] = sum(v >= 1 / 3 for v in values) / len(values)
+    details = diagnostics(pairs)
     return {
-        "cas_tires": len(cases),
-        "cas_mesurables": len(pairs),
-        "abstentions": len(cases) - len(pairs),
+        "effectif": len(pairs),
+        "hors_candidats": scores["B"].count(0.0),
+        "part_c_identique_b": (
+            details["sans_condition_appariable"] + details["condition_deja_premiere"]
+        ) / len(pairs),
         "bras": arms,
         "comparaisons": comparisons,
-        "diagnostics": diagnostics(pairs),
+        "diagnostics": details,
     }
+
+
+def retrieval_decision(result, *, independent=False, abstention_failures=None):
+    """Verdict de restitution uniquement. Les contrôles absents bloquent le gain."""
+    if type(abstention_failures) is int and abstention_failures > 0:
+        return "échec de la barrière d’abstention"
+    if (independent is not True or type(abstention_failures) is not int
+            or abstention_failures != 0 or result["cas_mesurables"] < 30
+            or result["echecs_recuperation"] > 5):
+        return "non mesurable"
+    lower = result["comparaisons"]["C-B"]["borne_basse"]
+    return "gain de restitution" if lower > 0 else "gain non démontré"

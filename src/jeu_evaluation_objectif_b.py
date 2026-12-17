@@ -209,19 +209,9 @@ def draw_cases(
 ) -> list[dict[str, object]]:
     """Tirage de la section 14 : un cas par gène, puis un nombre fixé de gènes.
 
-    Le tirage est fait en deux temps et dans cet ordre. D'abord un variant par
-    gène, pour qu'un gène portant trois cents variants pathogènes ne pèse pas
-    trois cents fois celui qui n'en porte qu'un. Ensuite les gènes eux-mêmes.
-    L'inverse — tirer des cas puis dédoublonner — rendrait moins de gènes que
-    demandé, et un effectif qui dépend du hasard n'est pas un effectif fixé.
-
-    Le tri précède chaque tirage : sans lui, l'ordre d'arrivée des lignes
-    déciderait du résultat et la graine ne garantirait plus rien.
-
-    Les deux temps puisent dans la même suite tirée de la graine : changer le
-    nombre de gènes change donc aussi le variant retenu dans chacun. Ce n'est pas
-    gênant puisque le nombre est fixé avant la mesure, mais c'est écrit ici pour
-    qu'un tirage refait avec un autre effectif ne soit pas pris pour le même.
+    Ordre réellement exécuté le 17 décembre : tirage des gènes triés,
+    puis d'un variant par gène retenu dans la même suite aléatoire.
+    Voir l'amendement du protocole. Aucun changement de tirage.
     """
     if genes < 1:
         raise InsufficientData("Un tirage demande au moins un gène.")
