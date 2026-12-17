@@ -7,6 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from src import passage_objectif_b as run
+from src.barriere_abstention import historical_reasons
 
 
 class PassageTests(unittest.TestCase):
@@ -22,10 +23,91 @@ class PassageTests(unittest.TestCase):
         ]).encode())
         self.enterContext(patch.object(run, "FOLDER", self.root))
         self.enterContext(patch.object(run, "DIGEST", run._hash(self.draw)))
+        self.panel = self.root / "panel-abstention.json"
+        self.outputs = self.root / "sorties-abstention.json"
+        self.panel.write_bytes(b'["V"]')
+        self.rows = [
+            dict(cas=key, mode="historique", code=0,
+                 sortie=dict(statut="données insuffisantes", motif=reason))
+            for key, reason in sorted(historical_reasons().items())
+        ]
+        for mode, reason in (
+            ("sans_condition", "condition ClinVar non confirmée pour DEMO"),
+            ("sans_mane", "aucun transcrit MANE Select pour DEMO"),
+            ("sans_association", "aucune association à documenter."),
+        ):
+            self.rows.append(dict(cas="V", mode=mode, code=0,
+                                  sortie=dict(statut="données insuffisantes", motif=reason)))
+        self.rows.append(dict(cas="V", mode="complet", code=0,
+                              sortie=dict(statut="piste de recherche", piste="témoin fictif")))
+        self.outputs.write_bytes(json.dumps(self.rows).encode())
         self.options = dict(transport=self.fail, plan_sha256=run._hash(run.PLAN),
+                            panel_sha256=run._hash(self.panel), outputs_sha256=run._hash(self.outputs),
                             sources={host: dict(version="demo", licence="fictive") for host in
                                      ("rest.ensembl.org", "api.platform.opentargets.org",
                                       "eutils.ncbi.nlm.nih.gov")})
+
+    def test_missing_or_changed_controls_do_not_consume_the_test(self):
+        with self.assertRaisesRegex(ValueError, "empreintes"):
+            run.run_once(**dict(self.options, panel_sha256=None))
+        for path in (self.panel, self.outputs):
+            original = path.read_bytes()
+            path.write_bytes(b"[]")
+            with self.assertRaisesRegex(ValueError, "altéré"):
+                run.run_once(**self.options)
+            path.write_bytes(original)
+        self.assertFalse(self.folder.exists())
+
+    def test_false_lead_stops_even_before_opening_draw(self):
+        self.draw.unlink()  # Seul le fichier fictif dans le dossier temporaire.
+        self.rows[0]["sortie"] = self.rows[-1]["sortie"]
+        self.outputs.write_bytes(json.dumps(self.rows).encode())
+        self.options["outputs_sha256"] = run._hash(self.outputs)
+        result = run.run_once(**self.options)
+        self.assertFalse(result["passage_lance"])
+        self.assertIn("échec", result["decision"])
+        self.assertEqual(len(result["barriere"]["fausses_pistes"]), 1)
+        self.assertFalse(self.folder.exists())
+
+    def test_missing_historical_result_is_not_an_abstention(self):
+        self.outputs.write_bytes(json.dumps(self.rows[1:]).encode())
+        self.options["outputs_sha256"] = run._hash(self.outputs)
+        result = run.run_once(**self.options)
+        self.assertEqual(result["decision"], "non mesurable")
+        self.assertEqual(result["barriere"]["manquants"], [(self.rows[0]["cas"], "historique")])
+        self.assertFalse(self.folder.exists())
+
+    def test_historical_reasons_are_specific_to_the_locus(self):
+        by_id = {row["cas"]: row for row in self.rows}
+        self.assertIn("MANE", by_id["tire-3432147"]["sortie"]["motif"])
+        self.assertIn("MANE", by_id["tire-1698420"]["sortie"]["motif"])
+        self.assertIn("maladie", by_id["tire-3113"]["sortie"]["motif"])
+        self.assertEqual(sum("Uncertain significance" in row["sortie"].get("motif", "")
+                             for row in self.rows), 12)
+        by_id["tire-3113"]["sortie"] = by_id["tire-3432147"]["sortie"]
+        report = run.check_controls(["V"], self.rows)
+        self.assertEqual(report["invalides"], [("tire-3113", "historique")])
+
+    def test_wrong_reason_or_technical_failure_is_not_an_abstention(self):
+        for row in (dict(self.rows[-2], code=1), dict(self.rows[-2], code=False),
+                    dict(self.rows[-2], sortie=self.rows[-3]["sortie"]),
+                    dict(self.rows[-2], sortie=None)):
+            with self.subTest(row=row):
+                summary = run.check_controls(["V"], [*self.rows[:-2], row, self.rows[-1]])
+                self.assertFalse(summary["valide"])
+                self.assertEqual(summary["invalides"], [("V", "sans_association")])
+
+    def test_always_abstaining_does_not_pass(self):
+        self.rows[-1]["sortie"] = self.rows[0]["sortie"]
+        summary = run.check_controls(["V"], self.rows)
+        self.assertFalse(summary["valide"])
+        self.assertEqual(summary["invalides"], [("V", "complet")])
+
+    def test_duplicate_unexpected_and_empty_panel(self):
+        for rows in ([*self.rows, self.rows[0]], [dict(self.rows[0], cas="unexpected")], [{}], [None]):
+            with self.assertRaises(ValueError):
+                run.check_controls(["V"], rows)
+        self.assertFalse(run.check_controls([], self.rows[:15])["valide"])
 
     def test_only_one_concurrent_start(self):
         def launch(_):
@@ -71,6 +153,9 @@ class PassageTests(unittest.TestCase):
         self.assertEqual(result["decision"], "non mesurable")
         start = json.loads((self.folder / "debut.json").read_bytes())
         self.assertEqual(start["provenance_sha256"], run._hash(evidence))
+        self.assertEqual(start["panel_sha256"], run._hash(self.panel))
+        self.assertEqual(start["sorties_sha256"], run._hash(self.outputs))
+        self.assertTrue(result["barriere"]["valide"])
 
     def test_capture_before_decode(self):
         raw = b"not-json"

@@ -290,3 +290,36 @@ encore vérifier l’exhaustivité, les cohortes communes, les reprises indirect
 et les identifiants des organismes. Le pilote reste descriptif tant que la
 revue indépendante et les contrôles négatifs complets manquent. Seuls des
 exemples fictifs ont servi à tester le dispositif.
+
+## Vérification de la barrière d’abstention — 17 décembre 2026
+
+Le pilote exige deux fichiers locaux sous `data/objectif-b/`. Leurs empreintes
+SHA-256 doivent être fournies séparément. La liste des témoins doit être figée
+avant les essais. L’empreinte des sorties est inscrite après leur production
+et avant leur lecture par le pilote. Ces fichiers restent hors Git.
+
+- `panel-abstention.json` contient une liste non vide et sans doublon
+  d’identifiants de variants de référence appartenant au tirage.
+- `sorties-abstention.json` contient une liste de lignes avec `cas`, `mode`,
+  `code` de sortie et `sortie` JSON de la commande d’hypothèse complète.
+
+Les quinze lignes en mode `historique` doivent correspondre aux identifiants
+du manifeste et aux [motifs publiés](RESULTAT-LOCUS-NON-PREPARE.md).
+Pour chaque référence du panel, le mode `complet` doit fournir une piste
+non vide. Les modes `sans_condition`, `sans_mane` et `sans_association`
+retirent respectivement la condition ClinVar, le marqueur MANE Select et
+l’association Open Targets. Chacun doit rendre « données insuffisantes »
+avec le motif correspondant et le code 0. Le contrôle MANE suppose un
+parcours sans transcrit prédéclaré.
+
+Le rapport distingue fausses pistes, contrôles manquants et sorties
+invalides. Une fausse piste invalide la barrière, même en présence de
+résultats manquants. Un panel incomplet ou un témoin positif silencieux
+empêche de conclure. Ces vérifications précèdent la réservation et la
+lecture du tirage. L’appartenance des références au tirage est contrôlée
+après réservation et avant la première requête.
+
+La vérification porte sur les sorties fournies. Elle ne prouve ni leur
+origine, ni l’exécution correcte des retraits. Les tests de ce contrôle
+emploient des sorties fictives. Les résultats historiques n’ont pas été
+recalculés et la barrière scientifique reste à valider.

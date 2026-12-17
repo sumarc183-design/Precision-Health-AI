@@ -32,6 +32,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 
 from src.provenance_objectif_b import check_provenance
+from src.barriere_abstention import check_controls
 
 from src.classement_moteurs_1_2 import (
     InsufficientData,
@@ -233,15 +234,16 @@ def _summary(pairs):
     }
 
 
-def retrieval_decision(result, *, independent=False, abstention_failures=None):
+def retrieval_decision(result, *, independent=False, controls=None):
     """Verdict de restitution uniquement. Les contrôles absents bloquent le gain."""
-    if type(abstention_failures) is int and abstention_failures > 0:
+    barrier = check_controls(**controls) if controls is not None else None
+    if barrier and barrier["fausses_pistes"]:
         return "échec de la barrière d’abstention"
     provenance = result.get("provenance") or {}
     if (provenance.get("effectif") != result["cas_mesurables"]
             or provenance.get("recouvrements") != [] or provenance.get("lacunes") != []
-            or independent is not True or type(abstention_failures) is not int
-            or abstention_failures != 0 or result["cas_mesurables"] < 30
+            or independent is not True or not barrier or not barrier["valide"]
+            or result["cas_mesurables"] < 30
             or result["echecs_recuperation"] > 5):
         return "non mesurable"
     lower = result["comparaisons"]["C-B"]["borne_basse"]

@@ -883,6 +883,17 @@ class UnpreparedLocusEndToEndTests(unittest.TestCase):
         return [json.loads(line) for line in stdout.getvalue().splitlines() if line]
 
     def test_positive_control_then_one_missing_piece_at_a_time(self):
+        from src.barriere_abstention import check_controls, historical_reasons
+
+        # Seuls les comptes rendus historiques sont simulés ici. Les quatre
+        # sorties du témoin synthétique viennent de la chaîne de bout en bout.
+        rows = [
+            dict(cas=key, mode="historique", code=0,
+                 sortie=dict(statut="données insuffisantes", motif=reason))
+            for key, reason in historical_reasons().items()
+        ]
+        modes = {None: "complet", "clinvar": "sans_condition",
+                 "mane": "sans_mane", "target": "sans_association"}
         for removed, reason in ((None, None), ("clinvar", "ClinVar"),
                                 ("wrong", "ClinVar"), ("mane", "MANE Select"),
                                 ("target", "association")):
@@ -916,12 +927,17 @@ class UnpreparedLocusEndToEndTests(unittest.TestCase):
                     check_annotation_demo.main(["--locus", "x", "--vep-query"])
                     check_annotation_demo.main(["--locus", "x", "--hypothesis", "complet"])
                 result = json.loads(stdout.getvalue().splitlines()[-1])
+                if removed in modes:
+                    rows.append(dict(cas="x", mode=modes[removed], code=0, sortie=result))
                 if reason is None:
                     self.assertEqual(result["statut"], "piste de recherche")
                 else:
                     self.assertEqual(result["statut"], "données insuffisantes")
                     self.assertIn(reason, result["motif"])
                     self.assertNotIn("piste", result)
+        summary = check_controls(["x"], rows)
+        self.assertTrue(summary["valide"], summary)
+        self.assertEqual(summary["recus"], 19)
 
     def test_an_uncertain_locus_abstains_and_names_its_classification(self):
         with tempfile.TemporaryDirectory() as directory:

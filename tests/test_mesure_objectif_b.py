@@ -174,7 +174,16 @@ class GuardTests(unittest.TestCase):
     def test_only_a_complete_retrieval_check_allows_a_claim(self):
         result = {"cas_mesurables": 30, "echecs_recuperation": 5,
                   "comparaisons": {"C-B": {"borne_basse": .01}}}
-        opts = dict(independent=True, abstention_failures=0)
+        from src.barriere_abstention import historical_reasons, REMOVALS
+
+        def negative(key, mode, reason):
+            return dict(cas=key, mode=mode, code=0,
+                        sortie=dict(statut="données insuffisantes", motif=reason))
+        rows = [negative(k, "historique", reason) for k, reason in historical_reasons().items()]
+        rows.extend(negative("V", mode, reason) for mode, reason in REMOVALS.items())
+        rows.append(dict(cas="V", mode="complet", code=0,
+                         sortie=dict(statut="piste de recherche", piste="fictive")))
+        opts = dict(independent=True, controls=dict(references=["V"], rows=rows))
         self.assertEqual(retrieval_decision(result), "non mesurable")
         self.assertEqual(retrieval_decision(result, **opts), "non mesurable")
         result["provenance"] = {"effectif": 30, "recouvrements": [], "lacunes": []}
@@ -184,7 +193,11 @@ class GuardTests(unittest.TestCase):
             self.assertEqual(retrieval_decision(altered, **opts), "non mesurable")
         for key, value in (("cas_mesurables", 29), ("echecs_recuperation", 6)):
             self.assertEqual(retrieval_decision({**result, key: value}, **opts), "non mesurable")
-        self.assertIn("échec", retrieval_decision(result, abstention_failures=1))
+        self.assertEqual(retrieval_decision(result, independent=True), "non mesurable")
+        incomplete = dict(references=["V"], rows=rows[:-1])
+        self.assertEqual(retrieval_decision(result, independent=True, controls=incomplete), "non mesurable")
+        incorrect = dict(references=["V"], rows=[dict(rows[0], sortie=rows[-1]["sortie"]), *rows[1:]])
+        self.assertIn("échec", retrieval_decision(result, controls=incorrect))
         result["comparaisons"]["C-B"]["borne_basse"] = 0
         self.assertEqual(retrieval_decision(result, **opts), "gain non démontré")
 
