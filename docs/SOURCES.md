@@ -171,6 +171,29 @@ le même gène `ENSG00000171759`. Son empreinte normalisée sert de référence
 dès la première récupération, sans rejeu : un écart brut ultérieur ne sera
 accepté que si ce SHA-256 normalisé correspond.
 
+### Tirage du jeu de l'objectif B, 17 décembre 2026
+
+Scellé **avant** qu'aucun moteur n'ait lu un cas, selon la
+[section 14 du protocole](plans/PROTOCOLE-MOTEURS-1-2-CLASSEMENT.md#14-amendement-du-17-décembre-2026-troisième--la-règle-de-tirage-fixée-avant-toute-mesure).
+Le fichier reste sous `data/`, hors du dépôt.
+
+| Élément | Version | Vérifié le | Empreinte |
+| --- | --- | --- | --- |
+| Tirage, graine 42, **remplacé** | mêmes 120 cas, sans l'identifiant dbSNP | 2026-12-17 | `tirage-120-graine-42.json`, SHA-256 `8bde965130180dcb934b2ae2e7a20cc028760dd9529b5c0e74b13e2d1174c9af` |
+| Tirage, graine 42 | 120 cas sur 120 gènes, un variant par gène, tirés parmi 16 560 cas et 818 gènes ; 89 portent un identifiant dbSNP | 2026-12-17 | `tirage-120-graine-42.json`, SHA-256 `5a0ec78e4542db0ccea8a2a2d2df4d1ab4b49b3405849783555de18b6c3e1c52` |
+
+Le tirage a été rejoué et rend **la même empreinte**, ce qui est la seule preuve
+utile qu'il ne dépend ni de l'ordre de lecture des fichiers ni de l'instant où il
+a été exécuté. Aucune requête n'a été faite sur ces cas : les moteurs ne les ont
+pas encore lus.
+
+La première empreinte est conservée ci-dessus et marquée **remplacée**. Le
+fichier a été refait pour y porter l'identifiant dbSNP de chaque variant, devenu
+nécessaire après la correction de la
+[section 15 du protocole](plans/PROTOCOLE-MOTEURS-1-2-CLASSEMENT.md#15-amendement-du-17-décembre-2026-quatrième--comment-clinvar-est-interrogé).
+**Les 120 couples gène–variant sont identiques**, comparaison faite avant de
+remplacer le fichier : seul le contenu de chaque ligne s'est enrichi.
+
 ### Tirage du locus non préparé, 15 décembre 2026
 
 Enregistré avant toute lecture du contenu des fiches, selon la

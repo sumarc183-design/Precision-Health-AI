@@ -191,3 +191,20 @@ class DrawTests(unittest.TestCase):
         originals = {(case["gene"], case["variant"]) for case in self.cases}
         for case in draw_cases(self.cases, genes=6):
             self.assertIn((case["gene"], case["variant"]), originals)
+
+
+class CliTests(unittest.TestCase):
+    """L'interface en ligne de commande, qui n'écrit aucun fichier."""
+
+    def test_the_module_opens_no_file_for_writing(self) -> None:
+        import inspect
+
+        import src.jeu_evaluation_objectif_b as module
+
+        source = inspect.getsource(module)
+        for interdit in ("write_text(", ".write(", "open(", "mkdir("):
+            self.assertNotIn(
+                interdit,
+                source.replace("read_text(", "").replace("# ", ""),
+                f"le module ne doit pas écrire : {interdit}",
+            )

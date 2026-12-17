@@ -433,7 +433,49 @@ les intervalles seront plus larges qu'ils n'auraient à l'être. Ils seront publ
 tels quels. Ce qu'elle évite : un effectif choisi après coup, et une moyenne
 dictée par les gènes les mieux décrits.
 
-## 15. Traçabilité
+## 15. Amendement du 17 décembre 2026 (quatrième) — comment ClinVar est interrogé
+
+Un contrôle technique de la collecte, fait sur un cas **déjà lu** et non sur un
+cas tiré, a mis en défaut la façon dont le bras A devait interroger ClinVar.
+
+**Le défaut.** La recherche était écrite par gène et changement d'acide aminé,
+sous la forme `"PAH"[gene] AND "p.Arg408Trp"`. Elle rend **vingt
+enregistrements**, parce que plusieurs changements de nucléotide donnent le même
+changement de protéine. La règle de la section 7 — plusieurs enregistrements
+valent abstention — aurait donc fait abstenir le bras A presque partout. Son
+inertie aurait été la nôtre, pas celle du moteur : exactement le défaut qui avait
+déjà failli rendre le bras C inerte, par un autre chemin.
+
+**La correction.** La recherche se fait désormais par **identifiant dbSNP**, que
+`humsavar.txt` donne pour chaque variant, sous la forme `rs5030858[Variant ID]`.
+Un identifiant dbSNP désigne un variant précis.
+
+**Ce que la correction coûte, compté avant la mesure.** La source de vérité ne
+donne pas d'identifiant dbSNP pour tous ses variants : elle écrit « - ». Sur les
+120 cas tirés, **89 en ont un et 31 n'en ont pas**. Ces 31 cas **s'abstiennent**
+sur le bras A, et cette abstention est comptée et publiée, pas comblée. Chercher
+autrement pour ces 31 cas — par le changement de protéine, puisque c'est la seule
+autre prise — reviendrait à essayer une seconde écriture jusqu'à ce qu'une
+réponde, c'est-à-dire à chercher le résultat plutôt que le variant.
+
+Quatre-vingt-neuf cas restent très au-dessus du minimum de trente fixé à la
+section 4.
+
+**Le tirage n'a pas changé, et c'est vérifié.** Ajouter l'identifiant dbSNP aux
+cas change le contenu du fichier scellé, donc son empreinte. Les 120 couples
+gène–variant tirés, eux, sont **identiques** : le tirage ne dépend que du gène,
+de l'identifiant du variant et de la graine. La comparaison a été faite avant de
+remplacer le fichier. Les deux empreintes sont au registre, la première marquée
+comme remplacée, pour qu'on ne puisse pas croire que le jeu a été retiré.
+
+**Contrôle de bout en bout, sur un cas déjà lu.** Le cas PAH `rs5030858`, déjà
+recensé dans [SOURCES.md](../SOURCES.md), rend l'enregistrement ClinVar 577, la
+condition `MONDO:0009861` et vingt maladies candidates d'Open Targets. Cette
+condition est **déjà première** dans l'ordre d'Open Targets : sur ce cas, le bras
+C serait inerte. C'est précisément le diagnostic que la section 12 demande de
+compter, et il fonctionne.
+
+## 16. Traçabilité
 
 - Constat de la section 1 : vérifié dans `src/check_annotation_demo.py`, requête
   `associatedDiseases(page: {index: 0, size: 3})`, et sur les réponses Open
@@ -442,6 +484,10 @@ dictée par les gènes les mieux décrits.
   `src/classement_moteurs_1_2.py`, fonctions pures, testées dans
   `tests/test_classement_moteurs_1_2.py`. Le module ne lit aucun fichier et
   n'interroge aucune interface.
+- La collecte d'un cas : `src/collecte_objectif_b.py`, testée dans
+  `tests/test_collecte_objectif_b.py` sans aucune requête. Le débit et les
+  réessais viennent de `src/annotate_locus.py` ; aucune requête ne porte
+  d'adresse de contact ni de jeton. Le module n'écrit aucun fichier.
 - Le jeu d'évaluation et ses trois règles : `src/jeu_evaluation_objectif_b.py`,
   fonctions pures, testées dans `tests/test_jeu_evaluation_objectif_b.py`. Seule
   son interface en ligne de commande lit des fichiers, et elle n'en écrit aucun.

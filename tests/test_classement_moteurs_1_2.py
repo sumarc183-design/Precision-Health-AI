@@ -172,3 +172,60 @@ class MeasureTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class IntervalTests(unittest.TestCase):
+    """Les intervalles et la comparaison appariée de la section 5."""
+
+    def test_an_interval_brackets_the_mean(self) -> None:
+        from src.classement_moteurs_1_2 import bootstrap_interval
+
+        values = [0.1, 0.5, 1.0, 0.25, 0.2, 0.0, 1.0, 0.33]
+        low, high = bootstrap_interval(values, draws=2000)
+        mean = sum(values) / len(values)
+        self.assertLessEqual(low, mean)
+        self.assertGreaterEqual(high, mean)
+
+    def test_a_single_case_gives_no_interval(self) -> None:
+        from src.classement_moteurs_1_2 import InsufficientData, bootstrap_interval
+
+        with self.assertRaises(InsufficientData):
+            bootstrap_interval([1.0])
+
+    def test_the_interval_is_reproducible(self) -> None:
+        from src.classement_moteurs_1_2 import bootstrap_interval
+
+        values = [0.1, 0.5, 1.0, 0.25]
+        self.assertEqual(
+            bootstrap_interval(values, draws=500), bootstrap_interval(values, draws=500)
+        )
+
+    def test_two_identical_arms_show_no_difference(self) -> None:
+        from src.classement_moteurs_1_2 import paired_difference
+
+        values = [0.1, 0.5, 1.0, 0.25, 0.2]
+        result = paired_difference(values, values, draws=500)
+        self.assertEqual(result["difference"], 0.0)
+        self.assertEqual((result["borne_basse"], result["borne_haute"]), (0.0, 0.0))
+
+    def test_the_difference_is_computed_case_by_case(self) -> None:
+        """Soustraire deux moyennes rééchantillonnées à part n'est pas la même chose."""
+        from src.classement_moteurs_1_2 import paired_difference
+
+        first = [1.0, 0.0, 1.0, 0.0]
+        second = [0.5, 0.5, 0.5, 0.5]
+        self.assertAlmostEqual(paired_difference(first, second, draws=500)["difference"], 0.0)
+
+    def test_arms_of_different_length_are_refused(self) -> None:
+        from src.classement_moteurs_1_2 import InsufficientData, paired_difference
+
+        with self.assertRaises(InsufficientData):
+            paired_difference([1.0, 0.0], [1.0], draws=100)
+
+    def test_a_constant_gain_is_detected_without_crossing_zero(self) -> None:
+        from src.classement_moteurs_1_2 import paired_difference
+
+        first = [0.6, 0.7, 0.8, 0.9, 1.0, 0.65, 0.75, 0.85]
+        second = [value - 0.2 for value in first]
+        result = paired_difference(first, second, draws=2000)
+        self.assertGreater(result["borne_basse"], 0.0)

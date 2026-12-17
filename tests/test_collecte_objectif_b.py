@@ -1,0 +1,134 @@
+"""Tests de la collecte des cas de l'objectif B.
+
+Aucune requête n'est faite : les tests portent sur la lecture des réponses et sur
+les règles qui décident d'une abstention. C'est là que se jouent les erreurs qui
+fausseraient la mesure sans la faire échouer.
+"""
+
+from __future__ import annotations
+
+import unittest
+
+from src.classement_moteurs_1_2 import InsufficientData
+from src.collecte_objectif_b import (
+    candidate_rows,
+    clinvar_uid,
+    ensembl_identifier,
+    search_term,
+    summarise,
+)
+
+
+class LookupTests(unittest.TestCase):
+    def test_a_gene_is_accepted(self) -> None:
+        payload = {"id": "ENSG00000005471", "object_type": "Gene"}
+        self.assertEqual(ensembl_identifier(payload), "ENSG00000005471")
+
+    def test_a_transcript_is_refused(self) -> None:
+        """Interroger Open Targets avec un transcrit rendrait une liste vide."""
+        payload = {"id": "ENST00000265316", "object_type": "Transcript"}
+        with self.assertRaises(InsufficientData):
+            ensembl_identifier(payload)
+
+    def test_an_empty_answer_is_refused(self) -> None:
+        with self.assertRaises(InsufficientData):
+            ensembl_identifier({})
+
+
+class CandidateTests(unittest.TestCase):
+    PAYLOAD = {
+        "data": {
+            "target": {
+                "id": "ENSG1",
+                "associatedDiseases": {
+                    "count": 552,
+                    "rows": [
+                        {"score": 0.842, "disease": {"id": "MONDO_0011382", "name": "A"}},
+                        {"score": 0.813, "disease": {"id": "EFO_0000095", "name": "B"}},
+                    ],
+                },
+            }
+        }
+    }
+
+    def test_the_order_is_not_resorted(self) -> None:
+        rows = candidate_rows(self.PAYLOAD)
+        self.assertEqual([row["id"] for row in rows], ["MONDO:0011382", "EFO:0000095"])
+
+    def test_the_separator_is_unified(self) -> None:
+        self.assertEqual(candidate_rows(self.PAYLOAD)[0]["id"], "MONDO:0011382")
+
+    def test_an_unknown_gene_abstains(self) -> None:
+        with self.assertRaises(InsufficientData):
+            candidate_rows({"data": {"target": None}})
+
+    def test_a_gene_without_association_abstains(self) -> None:
+        payload = {"data": {"target": {"associatedDiseases": {"rows": []}}}}
+        with self.assertRaises(InsufficientData):
+            candidate_rows(payload)
+
+    def test_a_row_without_identifier_is_dropped_not_guessed(self) -> None:
+        payload = {
+            "data": {
+                "target": {
+                    "associatedDiseases": {
+                        "rows": [
+                            {"score": 1.0, "disease": {"name": "sans identifiant"}},
+                            {"score": 0.5, "disease": {"id": "MONDO_1", "name": "B"}},
+                        ]
+                    }
+                }
+            }
+        }
+        self.assertEqual([row["id"] for row in candidate_rows(payload)], ["MONDO:1"])
+
+
+class ClinVarTests(unittest.TestCase):
+    def test_exactly_one_record_is_required(self) -> None:
+        payload = {"esearchresult": {"idlist": ["15333"]}}
+        self.assertEqual(clinvar_uid(payload), "15333")
+
+    def test_no_record_abstains(self) -> None:
+        with self.assertRaises(InsufficientData):
+            clinvar_uid({"esearchresult": {"idlist": []}})
+
+    def test_several_records_abstain_rather_than_choose(self) -> None:
+        payload = {"esearchresult": {"idlist": ["1", "2", "3"]}}
+        with self.assertRaises(InsufficientData):
+            clinvar_uid(payload)
+
+    def test_the_search_term_uses_the_dbsnp_identifier(self) -> None:
+        self.assertEqual(search_term("rs121918549"), "rs121918549[Variant ID]")
+
+    def test_a_variant_without_dbsnp_identifier_abstains(self) -> None:
+        """UniProt ecrit « - » : on s'abstient plutot que de chercher autrement."""
+        with self.assertRaises(InsufficientData):
+            search_term("-")
+
+    def test_a_malformed_identifier_is_refused(self) -> None:
+        for mauvais in ("rs", "rsABC", "121918549", ""):
+            with self.subTest(identifiant=mauvais):
+                with self.assertRaises(InsufficientData):
+                    search_term(mauvais)
+
+
+class SummaryTests(unittest.TestCase):
+    def test_abstentions_are_counted_by_cause(self) -> None:
+        reports = [
+            {"gene": "A"},
+            {"gene": "B", "abstention": "candidates : Open Targets ne connaît pas ce gène."},
+            {"gene": "C", "abstention": "conditions : la recherche rend 3 enregistrements."},
+            {"gene": "D", "abstention": "conditions : la recherche rend 0 enregistrements."},
+        ]
+        state = summarise(reports)
+        self.assertEqual(state["cas"], 4)
+        self.assertEqual(state["complets"], 1)
+        self.assertEqual(state["abstentions"], 3)
+        self.assertEqual(state["motifs"], {"candidates": 1, "conditions": 2})
+
+    def test_a_full_collection_reports_no_cause(self) -> None:
+        self.assertEqual(summarise([{"gene": "A"}])["motifs"], {})
+
+
+if __name__ == "__main__":  # pragma: no cover
+    unittest.main()

@@ -80,12 +80,17 @@ def parse_humsavar(lines: Iterable[str]) -> list[dict[str, object]]:
         mims = tuple(dict.fromkeys(_MIM.findall(line)))
         if not mims:
             continue
+        dbsnp = fields[5] if len(fields) > 5 else "-"
         records.append(
             {
                 "gene": fields[0],
                 "accession": fields[1],
                 "variant": fields[2],
                 "change": fields[3],
+                # UniProt écrit « - » quand il n'y a pas d'identifiant dbSNP. On le
+                # garde tel quel plutôt que de mettre None : le motif d'abstention
+                # doit pouvoir dire que la source elle-même n'en donne pas.
+                "dbsnp": dbsnp if dbsnp.startswith("rs") else "-",
                 "mims": mims,
             }
         )
@@ -187,6 +192,7 @@ def build_cases(
                 "gene": gene,
                 "variant": record.get("variant"),
                 "change": record.get("change"),
+                "dbsnp": record.get("dbsnp", "-"),
                 "accession": record.get("accession"),
                 "verite": tuple(sorted(truth)),
                 "maladies_du_gene": tuple(sorted(by_gene[gene])),
@@ -261,12 +267,22 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--humsavar", required=True, type=Path)
     parser.add_argument("--mondo", required=True, type=Path)
     parser.add_argument("--manifeste", required=True, type=Path)
+    parser.add_argument(
+        "--cas",
+        action="store_true",
+        help="Affiche les cas tirés eux-mêmes, pour être scellés hors du dépôt.",
+    )
     args = parser.parse_args(argv)
 
     records = parse_humsavar(args.humsavar.read_text(encoding="utf-8").splitlines())
     mapping = parse_mondo_mappings(args.mondo.read_text(encoding="utf-8").splitlines())
     manifest = json.loads(args.manifeste.read_text(encoding="utf-8"))
     cases = build_cases(records, mapping, excluded_genes(manifest))
+    if args.cas:
+        # Le module n'écrit rien : la sortie est redirigée par l'appelant vers un
+        # fichier conservé hors du dépôt, puis scellée par son empreinte.
+        print(json.dumps(draw_cases(cases), ensure_ascii=False, indent=1, sort_keys=True))
+        return 0
     state = describe(cases)
     try:
         state["tirage"] = describe(draw_cases(cases))

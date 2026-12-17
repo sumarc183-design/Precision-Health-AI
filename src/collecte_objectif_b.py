@@ -1,0 +1,208 @@
+"""Collecte des données d'un cas scellé, pour les quatre bras de l'objectif B.
+
+Applique les sections 4, 5 et 7 de docs/plans/PROTOCOLE-MOTEURS-1-2-CLASSEMENT.md.
+Chaque cas du tirage scellé demande deux choses, et deux seulement :
+
+- les **maladies candidates** et leur ordre, tels qu'Open Targets les rend pour le
+  gène — c'est le bras B, et c'est aussi l'outil existant tel qu'on s'en sert ;
+- les **conditions que ClinVar nomme pour ce variant précis** — c'est ce que le
+  moteur 1 apporte, et rien d'autre.
+
+**L'ambiguïté donne une abstention, jamais une supposition.** Si la recherche
+ClinVar ne rend aucun enregistrement, ou en rend plusieurs, le cas est déclaré
+abstenu et compté comme tel. Choisir « le plus probable » parmi plusieurs
+enregistrements reviendrait à fabriquer la donnée que le bras A est censé
+apporter, et le gain mesuré serait le nôtre, pas celui du moteur.
+
+Le débit, les réessais et l'absence de toute adresse de contact dans les requêtes
+viennent de `src.annotate_locus`, pour ne pas écrire deux fois la même politesse
+envers des services publics.
+
+Ce module **n'écrit aucun fichier**. L'appelant redirige sa sortie hors du dépôt
+et la scelle, comme pour le tirage.
+
+Recherche seulement : aucune sortie de ce module n'est une prescription, une dose
+ou un diagnostic.
+"""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Mapping, Sequence
+from urllib.parse import urlencode
+
+from src.annotate_locus import OPENTARGETS, TOOL, Refused, request_json
+from src.classement_moteurs_1_2 import CANDIDATES, InsufficientData, clinvar_conditions
+
+ENSEMBL_LOOKUP = "https://rest.ensembl.org/lookup/symbol/homo_sapiens/"
+EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
+
+#: Requête des maladies candidates. La taille vient du protocole, pas d'un essai.
+DISEASES_QUERY = (
+    "query Target($id: String!, $size: Int!) "
+    "{ meta { dataVersion { year month iteration } } "
+    "target(ensemblId: $id) { id approvedSymbol "
+    "associatedDiseases(page: {index: 0, size: $size}) "
+    "{ count rows { score disease { id name } } } } }"
+)
+
+
+def ensembl_identifier(payload: Mapping[str, object]) -> str:
+    """Identifiant Ensembl du gène, lu dans la réponse de recherche par symbole.
+
+    Le champ `object_type` est vérifié : une recherche par symbole peut rendre un
+    transcrit ou une protéine, et interroger Open Targets avec un identifiant de
+    transcrit rendrait une liste vide qu'on prendrait pour une absence
+    d'association.
+    """
+    kind = str(payload.get("object_type") or "")
+    identifier = str(payload.get("id") or "")
+    if kind != "Gene" or not identifier.startswith("ENSG"):
+        raise InsufficientData(
+            f"La recherche par symbole n'a pas rendu un gène mais « {kind or 'rien'} »."
+        )
+    return identifier
+
+
+def candidate_rows(payload: Mapping[str, object]) -> list[dict[str, object]]:
+    """Maladies candidates d'Open Targets, dans l'ordre où elles arrivent.
+
+    L'ordre n'est pas retrié : c'est lui le bras B. Le retrier, même « pour
+    uniformiser », détruirait la seule chose que ce bras apporte.
+    """
+    target = ((payload.get("data") or {}).get("target")) or {}
+    if not target:
+        raise InsufficientData("Open Targets ne connaît pas ce gène.")
+    associated = target.get("associatedDiseases") or {}
+    rows = associated.get("rows") or []
+    if not rows:
+        raise InsufficientData("Open Targets ne rend aucune association pour ce gène.")
+    candidates = []
+    for row in rows:
+        disease = row.get("disease") or {}
+        identifier = str(disease.get("id") or "").replace("_", ":")
+        if not identifier:
+            continue
+        candidates.append(
+            {"id": identifier, "nom": disease.get("name"), "score": row.get("score")}
+        )
+    return candidates
+
+
+def clinvar_uid(payload: Mapping[str, object]) -> str:
+    """Identifiant ClinVar du variant, ou une abstention si la recherche hésite.
+
+    Zéro résultat et plusieurs résultats sont traités de la même façon : une
+    abstention. Ce ne sont pourtant pas la même chose, et le rapport les
+    distingue ; mais ni l'une ni l'autre ne permet de nommer le variant, et c'est
+    tout ce qui compte ici.
+    """
+    result = payload.get("esearchresult") or {}
+    identifiers = result.get("idlist") or []
+    if len(identifiers) != 1:
+        raise InsufficientData(
+            f"La recherche ClinVar rend {len(identifiers)} enregistrements, il en faut un."
+        )
+    return str(identifiers[0])
+
+
+def search_term(dbsnp: str) -> str:
+    """Terme de recherche ClinVar : l'identifiant dbSNP donné par la source de vérité.
+
+    La première version cherchait par gène et changement d'acide aminé, sous la
+    forme `p.Pro726Thr`. Un contrôle technique sur un cas déjà lu l'a mise en
+    défaut : la recherche par gène et changement rend **vingt** enregistrements,
+    car plusieurs changements de nucléotide donnent le même changement de
+    protéine. Le bras A se serait alors abstenu presque partout, et son inertie
+    aurait été la nôtre, pas celle du moteur.
+
+    L'identifiant dbSNP, lui, est donné par `humsavar.txt` pour chaque variant et
+    désigne un variant précis. Quand la source n'en donne pas — elle écrit
+    « - » —, le cas s'abstient. Aucune autre écriture n'est tentée : en essayer
+    plusieurs jusqu'à ce que l'une réponde reviendrait à chercher le résultat
+    plutôt que le variant.
+    """
+    dbsnp = dbsnp.strip()
+    if not dbsnp.startswith("rs") or not dbsnp[2:].isdigit():
+        raise InsufficientData(
+            "La source de vérité ne donne pas d'identifiant dbSNP pour ce variant."
+        )
+    return f"{dbsnp}[Variant ID]"
+
+
+def fetch_case(case: Mapping[str, object]) -> dict[str, object]:
+    """Données d'un cas, ou le motif de son abstention. Ne lève jamais sur réseau.
+
+    Une requête refusée est une abstention, pas un arrêt : le protocole compte les
+    cas tombés, il ne les retire pas du jeu. Un seul service en panne ne doit pas
+    pouvoir vider la mesure.
+    """
+    gene = str(case.get("gene") or "")
+    report: dict[str, object] = {"gene": gene, "variant": case.get("variant")}
+    try:
+        lookup = json.loads(
+            request_json(f"{ENSEMBL_LOOKUP}{gene}?content-type=application/json")
+        )
+        ensembl = ensembl_identifier(lookup)
+        diseases = json.loads(
+            request_json(
+                OPENTARGETS,
+                {
+                    "query": DISEASES_QUERY,
+                    "variables": {"id": ensembl, "size": CANDIDATES},
+                },
+            )
+        )
+        report["ensembl"] = ensembl
+        report["candidates"] = candidate_rows(diseases)
+    except (Refused, InsufficientData, ValueError) as refus:
+        report["abstention"] = f"candidates : {refus}"
+        return report
+    try:
+        query = urlencode(
+            {
+                "db": "clinvar",
+                "term": search_term(str(case.get("dbsnp") or "-")),
+                "retmode": "json",
+                "tool": TOOL,
+            }
+        )
+        found = json.loads(request_json(f"{EUTILS}esearch.fcgi?{query}"))
+        uid = clinvar_uid(found)
+        summary = json.loads(
+            request_json(
+                f"{EUTILS}esummary.fcgi?"
+                + urlencode({"db": "clinvar", "id": uid, "retmode": "json", "tool": TOOL})
+            )
+        )
+        record = ((summary.get("result") or {}).get(uid)) or {}
+        report["clinvar_uid"] = uid
+        report["conditions"] = sorted(clinvar_conditions(record))
+    except (Refused, InsufficientData, ValueError) as refus:
+        report["abstention"] = f"conditions : {refus}"
+    return report
+
+
+def summarise(reports: Sequence[Mapping[str, object]]) -> dict[str, object]:
+    """État de la collecte, abstentions comptées par motif.
+
+    Les abstentions sont rangées par motif plutôt que totalisées : « Open Targets
+    ne connaît pas ce gène » et « ClinVar hésite entre trois enregistrements » ne
+    disent pas du tout la même chose sur ce que vaut la chaîne.
+    """
+    motifs: dict[str, int] = {}
+    complete = 0
+    for report in reports:
+        motif = report.get("abstention")
+        if motif:
+            motifs[str(motif).split(" : ", 1)[0]] = (
+                motifs.get(str(motif).split(" : ", 1)[0], 0) + 1
+            )
+        else:
+            complete += 1
+    return {
+        "cas": len(reports),
+        "complets": complete,
+        "abstentions": len(reports) - complete,
+        "motifs": dict(sorted(motifs.items())),
+    }

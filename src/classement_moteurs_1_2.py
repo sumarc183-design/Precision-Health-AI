@@ -180,3 +180,72 @@ def mean_reciprocal_rank(rankings: Sequence[Sequence[str]], truths: Sequence[str
     if not rankings:
         raise InsufficientData("Aucun cas à mesurer.")
     return sum(reciprocal_rank(r, t) for r, t in zip(rankings, truths)) / len(rankings)
+
+
+#: Nombre de rééchantillonnages, fixé par la section 5 du protocole.
+RESAMPLES = 10_000
+
+
+def _resampled_means(
+    values: Sequence[float], draws: int, seed: int
+) -> list[float]:
+    """Moyennes des rééchantillonnages, tirés avec remise sur les mêmes rangs.
+
+    Les rangs tirés sont rendus à l'appelant par la graine seule : deux appels
+    avec la même graine et le même effectif tirent les mêmes rangs. C'est ce qui
+    rend l'appariement possible — comparer deux bras exige de les rééchantillonner
+    **ensemble**, pas chacun de son côté.
+    """
+    count = len(values)
+    draw = random.Random(seed)
+    means = []
+    for _ in range(draws):
+        total = 0.0
+        for _ in range(count):
+            total += values[draw.randrange(count)]
+        means.append(total / count)
+    return means
+
+
+def bootstrap_interval(
+    values: Sequence[float], draws: int = RESAMPLES, seed: int = SEED
+) -> tuple[float, float]:
+    """Intervalle de confiance à 95 % par rééchantillonnage, bornes aux centiles.
+
+    Un seul cas ne donne pas d'intervalle : il donne un point répété dix mille
+    fois. C'est refusé plutôt que rendu, parce qu'un intervalle de largeur nulle
+    se lit comme une certitude.
+    """
+    if len(values) < 2:
+        raise InsufficientData("Un intervalle demande au moins deux cas.")
+    means = sorted(_resampled_means(values, draws, seed))
+    low = means[int(0.025 * (len(means) - 1))]
+    high = means[int(0.975 * (len(means) - 1))]
+    return (low, high)
+
+
+def paired_difference(
+    first: Sequence[float],
+    second: Sequence[float],
+    draws: int = RESAMPLES,
+    seed: int = SEED,
+) -> dict[str, float]:
+    """Différence entre deux bras sur les **mêmes** cas, et son intervalle.
+
+    L'appariement est la seule façon honnête de comparer deux bras ici : ils
+    rangent les mêmes candidates sur les mêmes cas, et leurs écarts sont donc
+    fortement liés. Les rééchantillonner séparément gonflerait l'intervalle et
+    masquerait un gain réel — ou en laisserait passer un faux.
+
+    La différence est calculée cas par cas **avant** la moyenne, ce qui n'est pas
+    équivalent à soustraire deux moyennes rééchantillonnées indépendamment.
+    """
+    if len(first) != len(second):
+        raise InsufficientData("Une comparaison appariée demande le même nombre de cas.")
+    differences = [a - b for a, b in zip(first, second)]
+    low, high = bootstrap_interval(differences, draws=draws, seed=seed)
+    return {
+        "difference": sum(differences) / len(differences),
+        "borne_basse": low,
+        "borne_haute": high,
+    }
