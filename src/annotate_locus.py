@@ -6,8 +6,8 @@ longueur du chromosome à Ensembl, l'annotation VEP de l'allèle avec
 AlphaMissense et MANE, puis les associations Open Targets du gène annoté.
 
 La discipline du registre est tenue dans l'ordre des opérations, pas seulement
-dans le résultat : chaque réponse est écrite sous `data/`, son empreinte est
-inscrite dans le manifeste **puis** seulement son contenu est lu. La seule
+dans le résultat : chaque empreinte est inscrite dans le manifeste,
+la réponse est écrite sous `data/` **puis** seulement son contenu est lu. La seule
 lecture faite avant inscription est celle qui détermine la requête suivante, et
 elle porte sur une réponse déjà inscrite.
 
@@ -168,12 +168,18 @@ def record_fingerprint(case_id: str, key: str, name: str, content: bytes,
     return fingerprint
 
 
-def save(name: str, content: bytes, destination: Path | None = None) -> Path:
-    folder = destination or DATA_DIR
-    folder.mkdir(exist_ok=True)
-    path = folder / name
-    path.write_bytes(content)
-    return path
+def archive_response(case_id: str, key: str, name: str, content: bytes,
+                     manifest: Path | None = None) -> str:
+    """Refuse toute divergence avant écriture et ne remplace jamais une archive."""
+    DATA_DIR.mkdir(exist_ok=True)
+    path = DATA_DIR / name
+    if path.exists() and path.read_bytes() != content:
+        raise Refused(f"{case_id} : archive {key} différente, original préservé.")
+    fingerprint = record_fingerprint(case_id, key, name, content, manifest)
+    if not path.exists():
+        with path.open("xb") as stream:
+            stream.write(content)
+    return fingerprint
 
 
 def contig_length(chromosome: str) -> int:
@@ -202,8 +208,7 @@ def annotate(case_id: str, record: Path, manifest: Path | None = None) -> dict:
         f"{ENSEMBL}/vep/human/region?{VEP_PARAMS}", {"variants": [variant]},
     )
     vep_name = f"ensembl-locus-{case_id}.json"
-    save(vep_name, vep_content)
-    vep_fingerprint = record_fingerprint(case_id, "vep", vep_name, vep_content, manifest)
+    vep_fingerprint = archive_response(case_id, "vep", vep_name, vep_content, manifest)
 
     annotations = [
         annotation
@@ -228,8 +233,7 @@ def annotate(case_id: str, record: Path, manifest: Path | None = None) -> dict:
         OPENTARGETS, {"query": TARGET_QUERY, "variables": {"id": gene_id}},
     )
     platform_name = f"opentargets-locus-{case_id}.json"
-    save(platform_name, platform_content)
-    platform_fingerprint = record_fingerprint(
+    platform_fingerprint = archive_response(
         case_id, "opentargets", platform_name, platform_content, manifest,
     )
 

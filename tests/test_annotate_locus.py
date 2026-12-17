@@ -103,6 +103,16 @@ class AnnotationOrderTests(unittest.TestCase):
         ):
             return annotate_locus.annotate("tire-4825177", self.record, self.manifest)
 
+    def test_changed_response_preserves_original_bytes_and_manifest(self):
+        self.run_annotation()
+        path = self.folder / "ensembl-locus-tire-4825177.json"
+        original, manifest = path.read_bytes(), self.manifest.read_bytes()
+        with patch.object(annotate_locus, "DATA_DIR", self.folder):
+            with self.assertRaises(annotate_locus.Refused):
+                annotate_locus.archive_response("tire-4825177", "vep", path.name, b"[]", self.manifest)
+        self.assertEqual(path.read_bytes(), original)
+        self.assertEqual(self.manifest.read_bytes(), manifest)
+
     def test_the_three_fingerprints_are_recorded(self):
         result = self.run_annotation()
         declared = json.loads(self.manifest.read_bytes())["loci"]["tire-4825177"]
