@@ -51,6 +51,27 @@ class PassageTests(unittest.TestCase):
             run.run_once(**self.options)
         self.assertFalse(self.folder.exists())
 
+    def test_bad_evidence_digest_prevents_reservation(self):
+        (self.root / "provenance-objectif-b.json").write_bytes(b"[]")
+        with self.assertRaisesRegex(ValueError, "provenance"):
+            run.run_once(**self.options, evidence_sha256="0" * 64)
+        self.assertFalse(self.folder.exists())
+
+    def test_evidence_is_sealed_but_never_sent_to_the_engines(self):
+        evidence = self.root / "provenance-objectif-b.json"
+        evidence.write_bytes(b'[{"gene":"G0","variant":"V","uniprot":{}}]')
+        def fake(case, **kwargs):
+            self.assertEqual(set(case), {"gene", "variant", "change", "dbsnp"})
+            if case["gene"] not in ("G0", "G1"):
+                return dict(case, abstention="indisponible")
+            return dict(case, candidates=[{"id": "MONDO:1"}], conditions=[])
+        with patch.object(run, "fetch_case", side_effect=fake):
+            result = run.run_once(**self.options, evidence_sha256=run._hash(evidence))
+        self.assertEqual(len(result["provenance"]["lacunes"]), 2)
+        self.assertEqual(result["decision"], "non mesurable")
+        start = json.loads((self.folder / "debut.json").read_bytes())
+        self.assertEqual(start["provenance_sha256"], run._hash(evidence))
+
     def test_capture_before_decode(self):
         raw = b"not-json"
         capture = run._capture(self.root, lambda *args: raw, self.options["sources"])

@@ -264,3 +264,29 @@ Il ne fournit aucune preuve de découverte indépendante.
 
 Reproduction sans appel réseau avec
 `python -B -m unittest discover -s tests -p test_check_annotation_demo.py -k positive_control`.
+
+## Provenance du classement — contrôle technique du 17 décembre 2026
+
+Le pilote peut recevoir l’empreinte SHA-256 d’un registre local
+`data/objectif-b/provenance-objectif-b.json`. Ce fichier reste hors Git.
+Avant usage, inscrire la version, la licence, la date et l’empreinte de
+chaque source au registre du projet. Le fichier contient une liste de
+couples uniques `gene` et `variant`. Chaque entrée comporte trois objets
+`uniprot`, `clinvar` et `opentargets`, avec deux listes de chaînes chacune.
+
+- `pmids` contient les identifiants PubMed, avec ou sans préfixe `PMID:`.
+- `organismes` contient les identifiants stables des contributeurs primaires,
+  harmonisés dans le même référentiel sous la forme `namespace:identifiant`.
+  Les noms des plateformes ne suffisent pas.
+
+Le pilote vérifie l’empreinte avant réservation et la consigne au départ.
+Il garde les métadonnées hors des requêtes. Le rapport compare UniProt à
+chacune des deux autres sources pour chaque cas mesurable. Un recouvrement
+ou une provenance incomplète bloque la conclusion de gain sans retirer le
+cas du calcul descriptif. Une fausse piste reste un échec prioritaire.
+
+L’absence de recouvrement déclaré ne démontre pas l’indépendance. Il faut
+encore vérifier l’exhaustivité, les cohortes communes, les reprises indirectes
+et les identifiants des organismes. Le pilote reste descriptif tant que la
+revue indépendante et les contrôles négatifs complets manquent. Seuls des
+exemples fictifs ont servi à tester le dispositif.

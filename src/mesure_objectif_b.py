@@ -31,6 +31,8 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 
+from src.provenance_objectif_b import check_provenance
+
 from src.classement_moteurs_1_2 import (
     InsufficientData,
     normalise_identifier,
@@ -164,7 +166,8 @@ def diagnostics(
 
 
 def measure(
-    cases: Sequence[Mapping[str, object]], reports: Sequence[Mapping[str, object]]
+    cases: Sequence[Mapping[str, object]], reports: Sequence[Mapping[str, object]],
+    *, evidence=(),
 ) -> dict[str, object]:
     """Mesure complète : les quatre bras, leurs intervalles, les quatre écarts.
 
@@ -177,6 +180,7 @@ def measure(
         raise InsufficientData(
             f"La mesure demande au moins deux cas mesurables, il y en a {len(pairs)}."
         )
+    provenance = check_provenance(pairs, evidence)
     unseen = [(case, report) for case, report in pairs
               if not set(case["verite"]).intersection(report["conditions"])]
     failures = len(cases) - len(reports) + sum(
@@ -188,6 +192,7 @@ def measure(
         "abstentions": len(cases) - len(pairs),
         "echecs_recuperation": failures,
         "couverture": len(pairs) / len(cases),
+        "provenance": provenance,
         "portee": "reclassement descriptif",
         "decouverte": "non mesurable",
         "sans_reponse_clinvar": _summary(unseen),
@@ -232,7 +237,10 @@ def retrieval_decision(result, *, independent=False, abstention_failures=None):
     """Verdict de restitution uniquement. Les contrôles absents bloquent le gain."""
     if type(abstention_failures) is int and abstention_failures > 0:
         return "échec de la barrière d’abstention"
-    if (independent is not True or type(abstention_failures) is not int
+    provenance = result.get("provenance") or {}
+    if (provenance.get("effectif") != result["cas_mesurables"]
+            or provenance.get("recouvrements") != [] or provenance.get("lacunes") != []
+            or independent is not True or type(abstention_failures) is not int
             or abstention_failures != 0 or result["cas_mesurables"] < 30
             or result["echecs_recuperation"] > 5):
         return "non mesurable"

@@ -176,7 +176,12 @@ class GuardTests(unittest.TestCase):
                   "comparaisons": {"C-B": {"borne_basse": .01}}}
         opts = dict(independent=True, abstention_failures=0)
         self.assertEqual(retrieval_decision(result), "non mesurable")
+        self.assertEqual(retrieval_decision(result, **opts), "non mesurable")
+        result["provenance"] = {"effectif": 30, "recouvrements": [], "lacunes": []}
         self.assertEqual(retrieval_decision(result, **opts), "gain de restitution")
+        for field, value in (("effectif", 29), ("lacunes", ["A"]), ("recouvrements", ["B"])):
+            altered = dict(result, provenance={**result["provenance"], field: value})
+            self.assertEqual(retrieval_decision(altered, **opts), "non mesurable")
         for key, value in (("cas_mesurables", 29), ("echecs_recuperation", 6)):
             self.assertEqual(retrieval_decision({**result, key: value}, **opts), "non mesurable")
         self.assertIn("échec", retrieval_decision(result, abstention_failures=1))
