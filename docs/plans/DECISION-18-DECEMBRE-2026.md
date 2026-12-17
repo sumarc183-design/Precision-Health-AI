@@ -167,6 +167,42 @@ valent quelque chose est la question qui décide du projet.
 généralisation des données minimales, le génome complet, et un premier nouveau
 type de variant. Ils restent à la feuille de route, pas à l'échéance.
 
+### Ce que l'après-midi du 17 décembre a établi
+
+Trois faits acquis le jour même, qui changent l'estimation ci-dessus sans la
+rendre fausse.
+
+**Le jeu d'évaluation de l'objectif B n'est plus suspendu à une inscription.**
+`humsavar.txt` d'UniProt donne la maladie **par variant**, sans compte, et
+MONDO convertit ses identifiants. Après exclusion des gènes déjà lus, le jeu
+compte **16 560 cas sur 818 gènes**, pour un minimum requis de 30. L'inscription
+à OMIM reste une décision ouverte, mais ce n'est plus elle qui décide si
+l'objectif B est mesurable. La règle de tirage — un cas par gène, 120 gènes,
+graine 42, aucun cas remplacé — a été fixée et commitée **avant** toute mesure.
+
+**La réserve de licence sur COBRApy a été corrigée deux fois, et il faut les
+deux.** La première version était trop sévère et fondée sur une lecture
+incomplète : COBRApy est **à double licence**, GPL-2.0 **ou** LGPL-2.1, et la
+branche LGPL lève le verrou sur une distribution. Mais lire la licence d'une
+bibliothèque ne suffit pas : `cobra` exige **`swiglpk`**, en **GPL-3.0**,
+directement et via `optlang`. La contrainte existe donc bien pour une
+distribution — simplement, elle ne vient pas de COBRApy. Usage recherche local :
+rien n'est déclenché. Une voie sans GPL existe, l'analyse de flux étant un
+programme linéaire ordinaire, et son coût n'a pas été évalué. **C'est un
+arbitrage à prendre, pas un fait acquis.** Human-GEM est bien en CC BY 4.0.
+Le détail est daté dans [ARCHITECTURE.md](../ARCHITECTURE.md).
+
+**Sur les six cas d’intégration, la référence simple détecte une perte pour
+G6PD.** Sur Human-GEM v2.2.0, aucun métabolite ne devient inatteignable pour
+PAH, FAH, GALT, ASS1 et OTC. Sur trente gènes tirés, douze perdent au moins
+un métabolite. Les six cas servent à tester l’intégration des moteurs. Un
+résultat de flux sur ces cas ne suffira pas à établir un gain prédictif.
+Les vingt comparateurs ont déjà été sélectionnés et consignés dans le
+[protocole mécanistique](PROTOCOLE-MOTEUR-1-VERS-3.md) avant le calcul des flux.
+
+Ce troisième point ne retarde pas l'objectif ; il empêche de le déclarer atteint
+à tort, ce qui est précisément ce que le cadre demande.
+
 ### Le cadre, qui est la demande de fond
 
 On a décidé de passer progressivement d'une démonstration de **faisabilité
