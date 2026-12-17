@@ -297,3 +297,15 @@ mesurer un classement.
 
 Cet amendement ne résout pas l'objectif B. Il refuse seulement qu'on le contourne
 en comptant la mesure du moteur 3 pour les deux.
+
+## 12. Amendement du 17 décembre 2026 avant le prochain passage
+
+La règle ci-dessous précise le §7 et remplace la mention « sans effet ».
+Après application des critères d'effectif du §6 et du §7, seule la strate
+désignée avant le calcul peut justifier une conclusion positive. Si sa borne
+basse est strictement positive, publier le gain avec son intervalle et le nom
+de la strate. Si elle est nulle ou négative, écrire « gain non démontré ».
+Si l'intervalle est entièrement négatif, signaler aussi la dégradation.
+Une amélioration limitée à la strate non ciblée reste descriptive. En cas
+d'intervalle invalide ou de strate cible non désignée avant le calcul,
+l'expérience est non mesurable. Cette règle ne réinterprète pas Q4.

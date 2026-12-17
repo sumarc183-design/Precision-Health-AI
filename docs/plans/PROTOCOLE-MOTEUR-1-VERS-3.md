@@ -236,7 +236,7 @@ manquante.
 L'étape 6 est la prochaine, et c'est la première qui demande d'installer COBRApy.
 Elle ne demande ni GPU, ni compte, ni dépense.
 
-## 13. Amendement du 17 décembre 2026 — la référence se tait sur les six cas
+## 13. Amendement du 17 décembre 2026 — cinq cas sans perte et une exception
 
 La référence de la section 6 a été exécutée sur Human-GEM v2.2.0, avant tout
 calcul de flux. Elle donne un résultat qui oblige à corriger la conception de ce
@@ -248,7 +248,7 @@ les 12 677 réactions annoncées à la section 2 : la lecture ne perd rien. Sur 
 réseau intact, **7 495 métabolites sont atteignables**, et 2 859 gènes sont
 associés à au moins une réaction.
 
-**Sur les six cas, la référence ne prédit rien.** Couper la réaction de PAH, FAH,
+**Sur cinq des six cas, la référence ne détecte aucune perte.** Couper la réaction de PAH, FAH,
 GALT, ASS1 ou OTC ne rend **aucun** métabolite inatteignable ; couper les deux
 réactions de G6PD en rend un seul. La raison est vérifiée, pas supposée : la
 tyrosine, par exemple, figure parmi les métabolites d'échange du modèle
@@ -257,14 +257,14 @@ seul métabolite du départ n'y change rien non plus — d'autres voies la produ
 
 **Ce n'est pas que la référence soit faible.** Sur trente gènes tirés au sort
 parmi les 2 859 avec la graine 42, **douze** perdent au moins un métabolite, l'un
-d'eux jusqu'à 97. La référence parle donc bien en général. Elle se tait sur nos
+d'eux jusqu'à 97. La référence parle donc bien en général. Elle se tait sur cinq de nos
 six cas, et c'est une propriété de ces cas, pas de la référence.
 
 **La conséquence, écrite avant le calcul de flux.** Les conséquences attendues de
 la section 8 sont **quantitatives** — une voie qui cesse, un métabolite qui
 s'accumule — et non topologiques. Sur les six cas :
 
-- la référence **s'abstient**, et une abstention n'est pas une défaite ;
+- la référence détecte une perte pour G6PD. Les cinq autres cas ne montrent aucune perte topologique.
 - un résultat de flux sur ces six cas **ne pourra donc pas être présenté comme un
   gain sur la référence simple**. Le prétendre reviendrait à comparer à un
   plancher qui ne joue pas, c'est-à-dire exactement la façon la plus tentante de
@@ -366,3 +366,19 @@ amendement daté **et** un nouveau tirage.
   croisement de `humsavar.txt`, des correspondances MONDO et des règles
   gène–réaction du modèle, tous trois recensés dans [SOURCES.md](../SOURCES.md).
 - Les données restent hors du dépôt.
+
+## 16. Précision du 17 décembre avant le calcul des flux
+
+Correction du décompte au §13. Le jeu du §14 comporte déjà vingt comparateurs
+sélectionnés sur la présence d'une perte topologique. Un résultat sur ce groupe
+ne se généralise pas à tous les gènes. Les six cas initiaux restent destinés
+à l'intégration. L'absence de perte topologique est une sortie calculée et
+ne signifie pas que les données manquent.
+
+Pour chaque cas, consigner le gène, les réactions, les deux bornes, le sens,
+la version du modèle et les hypothèses transmises par le moteur 1. Le moteur 3
+retourne le profil par activité résiduelle, la faisabilité de chaque scénario
+et les contradictions éventuelles. Une conclusion qui change avec l'activité
+doit être signalée comme dépendante de cette hypothèse. Si aucune contrainte
+défendable ne peut être établie, rendre « données insuffisantes ». Ces sorties
+ne déterminent aucune activité individuelle. Aucun flux n'a été calculé ici.
