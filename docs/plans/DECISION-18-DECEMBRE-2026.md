@@ -1,8 +1,11 @@
 # Décision du 18 décembre 2026
 
-**Brouillon, état au 15 décembre 2026.**
+**Brouillon, état au 17 décembre 2026.**
 
 **Verdict** ____________________________________
+
+*La règle fixée d'avance donne **pivot**, et on a décidé le 17 décembre de le
+confirmer. La ligne reste à signer le 18.*
 
 Precision Health AI est une collaboration autour d’une plateforme de médecine
 de précision. Le sprint évalue la faisabilité du rapprochement des données
@@ -20,7 +23,7 @@ CellGemma. Le verdict fixe les priorités du prototype jusqu’au 31 janvier.
 | Q2 — Données minimales | Les retraits champ par champ documentent les entrées requises pour HbS et pour le contexte HBB/PAH. La couverture se limite aux formats et cas vérifiés. |
 | Q3 — Intégration | CYP3A5 conserve son appel avec un million de lignes hors panneau. CYP2C19 reste sans appel dans les cas partiel, intermédiaire et en phase opposée. Une observation biologique fictive a été rattachée à l’échantillon HbS. |
 | Q4 — Prédiction expérimentale | **Sous le seuil.** Sur 40 perturbations, la corrélation de CellGemma est inférieure de 0,32 en moyenne à celle de la référence simple (IC à 95 % : −0,36 à −0,28). La signature sans décodeur est nulle (0,00 ; −0,03 à 0,04). Le jeu GSE345058 est admissible sous réserve : son absence des corpus d’entraînement consultables est vérifiée. Le score porte sur la chaîne complète, modèle et décodeur : sur le développement, même une liste parfaite de 1 000 gènes passe sous la référence, à −0,15. Les 80 sorties sont coupées à 2 000 jetons. [Détail](POINT-SPRINT.md#résultat-de-q4-sur-le-test-13-décembre). |
-| Q5 — Références | AlphaMissense et ClinVar divergent pour HbS et concordent en catégorie pour PAH. La référence « gène seul » produit la même requête Open Targets. Le gain de classement reste à mesurer. |
+| Q5 — Références | AlphaMissense et ClinVar divergent pour HbS et concordent en catégorie pour PAH. La référence « gène seul » produit la même requête Open Targets. **Le gain de classement n'est pas mesuré, et le 17 décembre a montré pourquoi : il n'y a pas de gain à mesurer, il y a un gain à construire.** La requête restitue les trois premières maladies d'Open Targets dans l'ordre d'Open Targets, et ne porte que le gène : deux variants différents du même gène reçoivent les mêmes maladies dans le même ordre. Comparer ce classement à Open Targets seul reviendrait à comparer une chose à elle-même. [Protocole](PROTOCOLE-MOTEURS-1-2-CLASSEMENT.md). |
 | Q6 — Ressources | PharmCAT traite un million de lignes supplémentaires en 39,52 s et atteint un pic de 1 392,9 Mio. CellGemma se charge sur CPU en 23,39 s avec un pic de 14,81 Gio. Une inférence tourne sur ce poste sans GPU ni dépense. Pour 2 400 jetons d’entrée : premier jeton en 180 à 224 s, décodage de 0,29 s par jeton, pic de 18,0 Gio. Une requête Q4 réelle compte 4 200 à 4 900 jetons d’entrée et prend environ 40 min sur le CPU, contre 1 à 5 min sur deux GPU T4 gratuits. |
 | Q7 — Prototype | HbS passe de bout en bout avec sources, versions et statut de revue. PAH utilise une réponse VEP par rsID. Les deux génotypes manquants produisent le JSON « données insuffisantes » et le code 0. **Les moteurs 1 et 2 passent**, statut fixé le 11 décembre avant le score de Q4. Réserve : deux variants connus, choisis d’avance ; la traçabilité est montrée, pas la découverte de pistes nouvelles. **Mise à jour du 15 décembre** : le parcours PAH part désormais des coordonnées de son VCF, le [dossier de validation](../VALIDATION-MOTEURS-1-2.md) consigne entrées, sorties, temps et mémoire, et la chaîne accepte un allèle déclaré par ses coordonnées dans un manifeste, à condition que son transcrit et sa maladie y soient nommés. Le tirage du [protocole](PROTOCOLE-LOCUS-NON-PREPARE.md) a eu lieu : le [premier passage](../RESULTAT-LOCUS-NON-PREPARE.md) est négatif, la chaîne n'a démarré sur aucun des cinq loci faute de ces deux éléments. **La réserve sur les deux variants connus est donc confirmée, pas levée.** Le second passage, après trois amendements datés, obtient quatre abstentions nommées sur cinq loci et aucune piste : la chaîne se tait correctement, mais rien n'établit qu'elle trouve. |
 
@@ -82,8 +85,109 @@ promeut la signature en mesure principale et fixe le seuil de stratification à
 et quel que soit le modèle retenu le 17 décembre.
 
 Les technologies candidates et leurs licences, vérifiées aux dépôts, sont dans
-la [revue du moteur 3](../REVUE-MOTEUR-3.md). Le choix dépend du point du
-17 décembre et n'est pas arrêté ici.
+la [revue du moteur 3](../REVUE-MOTEUR-3.md). Le choix a été arrêté le
+17 décembre, et il est consigné ci-dessous.
+
+## Décisions du 17 décembre 2026
+
+Écrit le 17 décembre, la veille du verdict. Ces décisions ne changent ni la règle
+du sprint, ni la mesure de Q4, ni le verdict qu'elles produisent.
+
+**Le verdict.** On a décidé de confirmer **pivot** le 18 décembre, avec
+publication intégrale des résultats négatifs, des biais identifiés et de la règle
+fixée d'avance. La signature du verdict reste à Marc.
+
+**Ce que pivot veut dire.** Il porte sur l'**architecture** du moteur 3, pas sur
+son abandon. Les quatre moteurs et l'ambition initiale restent intacts.
+
+**Deux évaluations, jamais confondues.** La capacité du moteur 3 à prédire une
+réponse biologique ou métabolique d'un côté ; la capacité des moteurs 1 et 2 à
+produire et hiérarchiser des pistes avec une valeur ajoutée sur les outils
+existants de l'autre. Les deux protocoles existent désormais :
+[moteur 3](PROTOCOLE-MOTEUR-3-MESURE.md) et
+[moteurs 1 et 2](PROTOCOLE-MOTEURS-1-2-CLASSEMENT.md).
+
+**Le gain de classement devient prioritaire**, et les trois travaux ne sont plus
+reportés en bloc. Le tableau ci-dessous, qui proposait de les repousser tous
+après le 31 janvier, est donc caduc sur ce point ; l'ordre retenu est en fin de
+section.
+
+**Extension à d'autres types de variants, après le verdict** : perte de
+fonction, épissage, petites insertions et délétions. Il ne s'agit pas de tout
+couvrir, mais de vérifier que l'architecture n'est pas réservée aux faux-sens
+germinaux — ce qui est précisément l'inconnue que les quinze loci ont laissée
+ouverte.
+
+### Ordre des briques du moteur 3 reconstruit
+
+| Rang | Brique | Statut décidé |
+| ---: | --- | --- |
+| 1 | Human-GEM + COBRApy, avec une communication moteurs 1 ↔ 3 | Retenue comme première brique mécanistique |
+| 2 | MAP, pour les perturbations chimiques et les combinaisons | Retenu comme premier candidat |
+| 3 | Tahoe-x1 70M | Gardé en feuille de route |
+| — | Zo-1, STATE, CPA, chemCPA | Non abandonnés, mais aucun travail d'intégration simultané |
+
+Trois réserves attachées à la première brique : les cas métaboliques servant à
+vérifier la cohérence doivent être **bien documentés** et choisis avant tout
+calcul ; l'**incertitude sur l'activité enzymatique résiduelle** doit être portée
+dans le résultat et non écartée ; les **implications des licences** doivent être
+vérifiées avant toute distribution, COBRApy étant en GPL-2.0 alors que le dépôt
+est en « tous droits réservés ».
+
+### Les cinq objectifs du 31 janvier, et ce que j'en tiens
+
+| Objectif | Mon engagement |
+| --- | --- |
+| Protocole d'évaluation robuste du moteur 3 | **Déjà fait**, 16 et 17 décembre |
+| Première mesure de la valeur ajoutée des moteurs 1 et 2 | Atteignable, sous réserve d'un jeu admissible |
+| Première intégration mécanistique 1 ↔ 3 | Peut être **commencée**, pas finie |
+| Première évaluation de MAP | **Je ne la promets pas** |
+| Architecture documentée des quatre moteurs et de leurs composantes | Atteignable |
+
+**L'ensemble ne passe pas, et il faut le dire avant de s'y engager.** Le total du
+travail demandé qui porte une date est de **24 jours**, et l'ensemble de ce qui a
+été décrit, échéances indéfinies comprises, d'environ **37 jours**. La fenêtre
+est de 22 jours d'entreprise partagés entre trois projets. Même si Precision
+Health AI prenait la totalité de la fenêtre, la partie datée déborderait.
+
+**L'ordre retenu**, soit onze jours :
+
+1. Architecture documentée — 2 jours. C'est elle qui rend le reste plaçable.
+2. Le classement propre des moteurs 1 et 2, puis sa mesure — 5 jours.
+3. Commencer l'intégration mécanistique 1 ↔ 3 — 4 des 5 jours.
+
+**Pourquoi le classement avant la brique mécanistique.** C'est l'application du
+principe retenu le 17 décembre : reconstruire la capacité d'évaluation avant
+d'empiler de nouveaux modèles. Ajouter une brique au-dessus de deux moteurs dont
+la valeur n'est pas mesurée serait empiler avant d'évaluer. Et sur quinze loci
+tirés au hasard, ces deux moteurs n'ont produit aucune piste : savoir s'ils
+valent quelque chose est la question qui décide du projet.
+
+**Ce qui n'est pas promis au 31 janvier** : l'évaluation de MAP, la
+généralisation des données minimales, le génome complet, et un premier nouveau
+type de variant. Ils restent à la feuille de route, pas à l'échéance.
+
+### Le cadre, qui est la demande de fond
+
+On a décidé de passer progressivement d'une démonstration de **faisabilité
+technique** à une démonstration de **supériorité mesurable** — scientifique,
+technologique ou d'utilité — par des comparaisons chiffrées sur des jeux
+indépendants, reproductibles, avec la contribution de chaque moteur mesurée
+séparément puis leur valeur ajoutée une fois associés.
+
+Avec une limite posée en même temps, et qu'il faut garder écrite : **ne rien
+précipiter et ne jamais démontrer artificiellement une supériorité qui n'existe
+pas.** Les huit façons dont la mesure des moteurs 1 et 2 pourrait être truquée,
+et le garde-fou de chacune, sont listées dans
+[son protocole](PROTOCOLE-MOTEURS-1-2-CLASSEMENT.md#11-ce-qui-produirait-une-supériorité-artificielle-et-ce-qui-lempêche).
+
+Une conséquence déjà acquise, et désagréable : la valeur ajoutée des **quatre**
+moteurs associés ne peut pas être démontrée aujourd'hui. Le moteur 3 est en
+reconstruction et n'a pas de sortie à classer ; le moteur 4 ne s'applique qu'aux
+variants porteurs d'annotations pharmacogénomiques, qui sont une autre
+population. Il faudra un jeu où les quatre ont quelque chose à dire sur le même
+cas, et ce jeu n'existe pas encore.
+
 
 En cas de pivot, la priorité jusqu’au 31 janvier 2027 va à la mesure, puis aux
 moteurs 1 et 2.
@@ -93,9 +197,10 @@ les limites consignées plus haut. Du 21 décembre au 31 janvier, il reste
 22 jours d’entreprise, les lundis de formation, le 25 décembre et le 1er janvier
 déduits. Ces jours sont partagés avec les deux autres projets. Les quatre
 premiers travaux étaient retenus pour le 31 janvier ; ils ont été faits le
-15 décembre, avant l'ouverture de cette fenêtre. Les 22 jours restent donc
-libres pour les trois travaux suivants, ou pour ce que le verdict du 18 décembre
-décidera.
+15 décembre, avant l'ouverture de cette fenêtre. L'emploi de ces 22 jours est
+arrêté par les décisions du 17 décembre ci-dessus, et non par le tableau qui suit :
+celui-ci garde les estimations travail par travail, mais son échéance « après »
+pour les trois derniers travaux est caduque.
 
 | Travail | Ce qui reste à faire | Jours | Échéance | État au 15 décembre |
 | --- | --- | --- | --- | --- |
@@ -129,7 +234,7 @@ le test.
 | --- | --- |
 | Argent | Aucune dépense engagée. Les moteurs 1 et 2 tournent sur le PC. |
 | Calcul du moteur 3 | Environ 40 min par requête sur le PC, 5 min sur Kaggle, gratuit. |
-| Temps de travail | 9 jours, estimés travail par travail dans le tableau ci-dessus. Les 6,5 jours chiffrés jusqu’au 31 janvier ont été dépensés le 15 décembre ; il ne reste que les trois travaux reportés. |
+| Temps de travail | **24 jours** pour le travail demandé qui porte une date, et environ **37** pour tout ce qui a été décrit, échéances indéfinies comprises. La fenêtre est de 22 jours d'entreprise partagés entre trois projets : l'ensemble ne passe pas, et l'ordre retenu en tient onze. Le détail est dans les décisions du 17 décembre. |
 
 ## Ce qui a été anticipé avant le verdict, et pourquoi
 
@@ -197,8 +302,11 @@ score au même titre que celle des entrées.
   ordinaire (ABI2) et une perte du codon d'initiation que ClinVar range parmi
   les faux-sens (SPR `c.1A>C`).
 - Si la chaîne tient sur un génome complet et plusieurs analyses biologiques.
-- Quelle part du mauvais score de Q4 vient du modèle, du décodeur ou de la
-  coupure des sorties.
+- Quelle part du mauvais score de Q4 vient de la **coupure des sorties**. Les deux
+  autres parts ne sont plus inconnues : le décodeur porte un biais mesuré de
+  −0,15 sur une liste parfaite, et la signature sans décodeur, qui ne le subit
+  pas, rend 0,00 pour CellGemma contre +0,86 pour une liste parfaite. L'échec est
+  donc établi sur un chemin qui ne dépend pas du décodeur.
 - Si CellGemma a pu voir une copie interne de GSE345058 pendant son entraînement.
 - Ce que donneraient les modèles PK/PD/PBPK du moteur 4, non essayés.
 - L’utilité pour un patient, que ce sprint ne mesure pas.
