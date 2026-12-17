@@ -237,3 +237,30 @@ Les deux premières commandes régénèrent les entrées synthétiques. La
 récupération des réponses publiques et la vérification de leurs empreintes
 sont décrites dans la [revue des technologies](REVUE-TECHNOLOGIES.md) et le
 [registre](SOURCES.md).
+
+## Contrôle d’abstention du 17 décembre 2026
+
+Sur un locus synthétique sans transcrit prédéclaré, le témoin complet
+produit une piste. Chaque essai suivant change une seule preuve et recalcule
+les empreintes de ses fichiers temporaires. La commande testée est
+`--locus x --hypothesis complet`.
+
+| Modification du témoin | Avant correction | Après correction |
+| --- | --- | --- |
+| Condition ClinVar retirée | Piste indue | Abstention |
+| Identifiant ClinVar d’une autre maladie | Piste indue | Abstention |
+| Marqueur MANE Select retiré | Abstention | Abstention |
+| Association Open Targets retirée | Abstention | Abstention |
+
+La restitution d’une piste exige désormais une correspondance explicite
+entre l’identifiant de maladie déclaré, les références germinales de ClinVar
+et l’association Open Targets. La comparaison de catégories reste possible
+sans cette correspondance. Elle ne suffit pas à produire une piste.
+
+Ce contrôle de développement est distinct du classement. Il ne valide pas
+la barrière complète du §7, qui comporte également les quinze loci historiques
+et les dégradations des cas de référence préenregistrées avant le passage.
+Il ne fournit aucune preuve de découverte indépendante.
+
+Reproduction sans appel réseau avec
+`python -B -m unittest discover -s tests -p test_check_annotation_demo.py -k positive_control`.

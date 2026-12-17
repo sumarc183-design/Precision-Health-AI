@@ -34,6 +34,11 @@ class IdentifierTests(unittest.TestCase):
 
 
 class ClinVarConditionTests(unittest.TestCase):
+    def test_bad_trait_containers_do_not_count_as_valid_conditions(self):
+        for traits in ("wrong", [None], [{"trait_xrefs": {}}], [{"trait_xrefs": [False]}]):
+            with self.subTest(traits=traits), self.assertRaises(cl.InsufficientData):
+                cl.clinvar_conditions({"germline_classification": {"trait_set": traits}})
+
     def test_a_prefixed_db_id_is_not_prefixed_twice(self):
         record = germline({"trait_xrefs": [{"db_source": "MONDO", "db_id": "MONDO:0020989"}]})
         self.assertEqual(cl.clinvar_conditions(record), ["MONDO:0020989"])

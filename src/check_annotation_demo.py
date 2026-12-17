@@ -12,6 +12,13 @@ from dataclasses import dataclass, replace
 from hashlib import sha256
 from pathlib import Path
 
+if __package__:
+    from .classement_moteurs_1_2 import InsufficientData as MissingCondition
+    from .classement_moteurs_1_2 import clinvar_conditions
+else:
+    from classement_moteurs_1_2 import InsufficientData as MissingCondition
+    from classement_moteurs_1_2 import clinvar_conditions
+
 DATA_DIR = Path(__file__).resolve().parents[1] / "data"
 LOCUS_MANIFEST = (
     Path(__file__).resolve().parents[1] / "docs" / "sources" / "locus-non-prepare.json"
@@ -250,6 +257,10 @@ def compare_variant_evidence(
         status = "discordance"
     elif concordance:
         status = "concordance de catégorie"
+    try:
+        conditions = clinvar_conditions(variant)
+    except MissingCondition:
+        conditions = []
     return {
         "statut": status,
         "spdi": allele.spdi,
@@ -258,6 +269,7 @@ def compare_variant_evidence(
             "accession": accession,
             "classification": classification,
             "statut_de_revue": germline.get("review_status"),
+            "conditions": conditions,
         },
     }
 
@@ -313,6 +325,8 @@ def build_hypothesis(variant: dict, associations: dict, allele: ReferenceAllele)
         return abstention(
             f"aucune association Open Targets pour {allele.disease_id}."
         )
+    if allele.disease_id.replace("_", ":").upper() not in (clinvar.get("conditions") or []):
+        return abstention(f"condition ClinVar non confirmée pour {allele.disease_id}.")
 
     return {
         "statut": "piste de recherche",
@@ -323,6 +337,7 @@ def build_hypothesis(variant: dict, associations: dict, allele: ReferenceAllele)
             "version": clinvar["accession"],
             "classification": clinvar["classification"],
             "statut_de_revue": clinvar["statut_de_revue"],
+            "condition": allele.disease_id.replace("_", ":").upper(),
         },
         "prediction_alphamissense": {
             "source": "Ensembl VEP + AlphaMissense",

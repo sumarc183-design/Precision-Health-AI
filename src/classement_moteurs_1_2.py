@@ -71,11 +71,18 @@ def clinvar_conditions(record: Mapping) -> list[str]:
     est un réglage déguisé.
     """
     traits = ((record or {}).get("germline_classification") or {}).get("trait_set")
-    if traits is None:
+    if not isinstance(traits, list):
         raise InsufficientData("ClinVar ne déclare aucune classification germinale.")
     found: list[str] = []
     for trait in traits:
-        for xref in (trait or {}).get("trait_xrefs") or []:
+        if not isinstance(trait, Mapping):
+            raise InsufficientData("Condition ClinVar illisible.")
+        refs = trait.get("trait_xrefs", [])
+        if not isinstance(refs, list):
+            raise InsufficientData("Références ClinVar illisibles.")
+        for xref in refs:
+            if not isinstance(xref, Mapping):
+                raise InsufficientData("Référence ClinVar illisible.")
             source = str((xref or {}).get("db_source") or "").upper()
             if source not in SHARED_PREFIXES:
                 continue

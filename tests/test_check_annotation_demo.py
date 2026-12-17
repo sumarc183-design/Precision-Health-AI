@@ -105,6 +105,7 @@ class AnnotationDemoTests(unittest.TestCase):
         clinvar = {"result": {"577": {
             "accession_version": "VCV000000577.156",
             "germline_classification": {
+                "trait_set": [{"trait_xrefs": [{"db_source": "MONDO", "db_id": "0009861"}]}],
                 "description": "Pathogenic",
                 "review_status": "reviewed by expert panel",
             },
@@ -282,6 +283,7 @@ class AnnotationDemoTests(unittest.TestCase):
             "alphamissense": {"am_class": "likely_benign", "am_pathogenicity": 0.2229},
             "clinvar": {
                 "accession": "VCV000015333.185",
+                "conditions": ["MONDO:0011382"],
                 "classification": "Pathogenic",
                 "statut_de_revue": "criteria provided, multiple submitters, no conflicts",
             },
@@ -513,6 +515,7 @@ class LocusManifestTests(unittest.TestCase):
             "accession_version": "VCV000000000.1",
             "germline_classification": {
                 "description": "Pathogenic", "review_status": "reviewed by expert panel",
+                "trait_set": [{"trait_xrefs": [{"db_source": "MONDO", "db_id": allele.disease_id}]}],
             },
             "variation_set": [{"canonical_spdi": allele.spdi}],
         }}}
@@ -878,6 +881,47 @@ class UnpreparedLocusEndToEndTests(unittest.TestCase):
             check_annotation_demo.main(["--locus", "x", "--vep-query"])
             check_annotation_demo.main(["--locus", "x", "--hypothesis", "complet"])
         return [json.loads(line) for line in stdout.getvalue().splitlines() if line]
+
+    def test_positive_control_then_one_missing_piece_at_a_time(self):
+        for removed, reason in ((None, None), ("clinvar", "ClinVar"),
+                                ("wrong", "ClinVar"), ("mane", "MANE Select"),
+                                ("target", "association")):
+            with self.subTest(removed=removed), tempfile.TemporaryDirectory() as directory:
+                folder, manifest = self.build(directory, "Pathogenic")
+                declared = json.loads(manifest.read_bytes())
+                entry = declared["loci"]["x"]
+                entry["disease_id"] = "MONDO_0005267"
+                for key, spec in entry["reponses"].items():
+                    path = folder / spec[0]
+                    payload = json.loads(path.read_bytes())
+                    if key == "clinvar" and removed != "clinvar":
+                        identifier = "MONDO:0000001" if removed == "wrong" else "MONDO:0005267"
+                        payload["result"]["4825177"]["germline_classification"]["trait_set"] = [
+                            {"trait_xrefs": [{"db_source": "MONDO", "db_id": identifier}]}
+                        ]
+                    if key == "vep" and removed == "mane":
+                        payload[0]["transcript_consequences"][1].pop("mane_select")
+                    if key == "opentargets" and removed == "target":
+                        payload["data"]["target"]["associatedDiseases"] = {"count": 0, "rows": []}
+                    content = json.dumps(payload).encode()
+                    path.write_bytes(content)
+                    spec[1] = sha256(content).hexdigest()
+                manifest.write_bytes(json.dumps(declared).encode())
+                with (
+                    patch.object(check_annotation_demo, "DATA_DIR", folder),
+                    patch.object(check_annotation_demo, "LOCUS_MANIFEST", manifest),
+                    redirect_stdout(io.StringIO()) as stdout,
+                    redirect_stderr(io.StringIO()),
+                ):
+                    check_annotation_demo.main(["--locus", "x", "--vep-query"])
+                    check_annotation_demo.main(["--locus", "x", "--hypothesis", "complet"])
+                result = json.loads(stdout.getvalue().splitlines()[-1])
+                if reason is None:
+                    self.assertEqual(result["statut"], "piste de recherche")
+                else:
+                    self.assertEqual(result["statut"], "données insuffisantes")
+                    self.assertIn(reason, result["motif"])
+                    self.assertNotIn("piste", result)
 
     def test_an_uncertain_locus_abstains_and_names_its_classification(self):
         with tempfile.TemporaryDirectory() as directory:
