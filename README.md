@@ -34,6 +34,9 @@ Le prototype actuel n’est pas un dispositif médical.
 
 ## Architecture visée
 
+Le détail par composante — technologie retenue, licence consignée, état réel et
+protocole d'évaluation — est dans [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
 | Moteur | Rôle dans l’architecture cible | Périmètre vérifié pendant le sprint |
 | --- | --- | --- |
 | 1 — Comprendre | Rapprocher génome complet, données biologiques et cliniques pour formuler des hypothèses sur les mécanismes propres à un profil individuel. | Annotation d’allèles et comparaison de preuves sur des cas synthétiques. |
