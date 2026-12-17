@@ -342,6 +342,34 @@ pertinence d’une piste ni le gain de classement.
 | --- | --- | --- | --- |
 | Non établi | PharmCAT et modèles PK/PD/PBPK | Non établi pour le moteur complet | Non établi |
 
+## Faisabilité du signal phénotypique — 17 décembre 2026
+
+Question de développement pour les moteurs 1 et 2. Peut-on décrire un cas
+à partir de son variant, sans consulter la maladie attendue ni importer de
+données individuelles réelles ? Revue documentaire seulement. Les trois
+liens ci-dessous décrivent des ressources. Aucun fichier de données n’a
+été téléchargé ou utilisé dans un calcul.
+
+| Ressource | Ce qu’elle permet | Décision |
+| --- | --- | --- |
+| [Annotations HPO](https://hpo-annotation-qc.readthedocs.io/en/latest/annotationFormat.html) | Décrire les phénotypes associés aux maladies | Utilisables en principe pour comparer les candidates sous réserve des droits et de la provenance. Interdit de fabriquer le profil du cas depuis sa maladie attendue. |
+| [Phenopacket Store](https://github.com/monarch-initiative/phenopacket-store) | Décrire des individus atteints de maladies mendéliennes | Écarté du projet. Les dossiers individuels restent hors périmètre, même publics. |
+| [Statistiques agrégées du GWAS Catalog](https://www.ebi.ac.uk/gwas/docs/methods/summary-statistics/) | Examiner des associations statistiques variant–trait à l’échelle d’une population | Piste pour un signal biologique agrégé. Une association de population ne décrit pas les symptômes d’un individu. Couverture et indépendance inconnues. |
+
+**Décision à ce stade.** Aucune des trois ressources ne fournit un profil
+individuel indépendant admissible pour le classement. Ne pas ajouter de poids
+phénotypique au score actuel. Cette revue ne démontre pas qu’aucune autre
+source ne convient.
+
+Avant tout essai de statistiques agrégées, fixer les traits quantitatifs
+admissibles et exclure les libellés de maladies, leurs synonymes et les
+variables qui révèlent la réponse. Vérifier les cohortes et publications
+communes, la version, les droits et l’empreinte de chaque fichier. Vérifier
+l’assemblage, les deux allèles et le sens de l’effet. Un rsID seul ne suffit
+pas. Contrôler d’abord la couverture sur un développement disjoint après
+réservation du test. Consigner les absences sans les interpréter comme
+une absence d’effet.
+
 ## Références
 
 - [AlphaGenome 2 — annonce de l'éditeur](https://deepmind.google/blog/alphagenome-2-deciphering-how-cells-read-dna-to-better-understand-disease/)
