@@ -126,8 +126,10 @@ la règle de traduction, le balayage de l'activité résiduelle et la référenc
 simple : [PROTOCOLE-MOTEUR-1-VERS-3.md](plans/PROTOCOLE-MOTEUR-1-VERS-3.md).
 
 - **Principe.** Une perte de fonction établie par le moteur 1 se traduit en
-  contrainte sur la ou les réactions que l'enzyme catalyse, puis Human-GEM et
-  COBRApy en calculent les conséquences sur les flux.
+  contrainte sur la ou les réactions que l'enzyme catalyse. Le premier
+  [contrôle de flux](RESULTAT-INTEGRATION-FLUX.md) utilise Human-GEM avec
+  SciPy et HiGHS. La perte est simulée. Le retour par gène est disponible
+  en lecture seule et ne modifie aucun classement. COBRApy reste une option.
 - **Vérification.** Sur quelques cas métaboliques **bien documentés**, choisis et
   commités **avant** tout calcul, on vérifie que les modifications produites sont
   biologiquement cohérentes.

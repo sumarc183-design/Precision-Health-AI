@@ -1,0 +1,3 @@
+# Environnement isolé du contrôle d'intégration, Python 3.12
+numpy==2.5.5
+scipy==1.18.1

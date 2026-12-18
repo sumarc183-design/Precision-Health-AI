@@ -17,7 +17,7 @@ des moteurs associés reste à démontrer.
 | --- | --- | --- |
 | Protocole du moteur 3 | [Écrit](PROTOCOLE-MOTEUR-3-MESURE.md) | Désigner la strate avant le calcul et rendre aussi les échecs. |
 | Classement des moteurs 1 et 2 | Quatre bras implémentés. Passage suspendu. | Contrôles négatifs complets et provenance vérifiable avant toute conclusion. |
-| Liaison 1 ↔ 3 | [Précontrôle](PROTOCOLE-MOTEUR-1-VERS-3.md) réussi sur six cas, sept réactions et 36 scénarios de bornes. | Calculer les flux puis restituer au moteur 1 la sensibilité aux hypothèses. |
+| Liaison 1 ↔ 3 | [Six contrôles de flux réussis](../RESULTAT-INTEGRATION-FLUX.md). Le blocage dépend toujours de l’hypothèse à 0 %. | Vérifier une conséquence en dehors des réactions directement contraintes et relier le retour aux preuves du moteur 1. |
 | MAP | Candidat retenu pour la suite. | Évaluer sa faisabilité après la première intégration. Aucune livraison promise à ce stade. |
 | Architecture | [Quatre moteurs documentés](../ARCHITECTURE.md). | Limiter la première fusion aux trois moteurs disposant de preuves comparables. PharmCAT demeure évalué séparément. |
 
