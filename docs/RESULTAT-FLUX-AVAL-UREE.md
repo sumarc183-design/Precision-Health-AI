@@ -47,7 +47,8 @@ Pour une comparaison ultérieure, prévoir avant calcul une référence
 qui exclut cette autojustification et un contrôle par bilan local.
 La règle initiale et les résultats ci-dessus restent inchangés.
 Les [fiches UniProt](SOURCES.md) étayent les enchaînements biochimiques.
-Une mesure expérimentale indépendante de la réponse reste à trouver.
+La [présélection des preuves externes](plans/REVUE-PREUVES-AVAL.md)
+n’a identifié aucune mesure indépendante directement comparable.
 Ces résultats ne doivent alimenter ni un classement ni une estimation
 individuelle d’activité.
 

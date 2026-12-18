@@ -5,6 +5,16 @@ récupération, empreinte. Une source sans ligne dans ce tableau ne doit pas ser
 
 Registre ouvert le 8 décembre 2026 ; chaque ligne porte sa date de vérification.
 
+## Présélection des preuves du 18 décembre
+
+| Source | Version | Licence indiquée | Vérifié le | Empreinte |
+| --- | --- | --- | --- | --- |
+| [MaveDB OTC, métadonnées](https://api.mavedb.org/api/v1/score-sets/urn:mavedb:00000112-a-1) | urn:mavedb:00000112-a-1, modification 2026-12-04 | CC BY-NC-SA 4.0 pour le jeu | 2026-12-18 | Réponse JSON brute SHA-256 `a747c4337c9a84cb018731b62126712b6f30c2858f94aa8730bdf5a10848be18` |
+
+Fiche consultée pour la présélection uniquement, sans import des tables
+de scores dans les moteurs. Les autres liens de la [revue de faisabilité](plans/REVUE-PREUVES-AVAL.md)
+sont bibliographiques. Aucun jeu de ces publications n’est utilisé.
+
 ## Modèles
 
 | Source | Version | Licence | Vérifié le | Empreinte |
