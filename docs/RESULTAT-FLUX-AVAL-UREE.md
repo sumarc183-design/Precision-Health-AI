@@ -1,7 +1,10 @@
 # Cycle de l’urée — deux contrôles en aval du 18 décembre 2026
 
-**Le modèle conserve toute la capacité d’ASS1 quand OTC est bloquée.
-Il perd toute la capacité d’ASL dans le sens étudié quand ASS1 est bloquée.**
+**Le modèle conserve toute la capacité maximale d’ASS1 quand la borne d’OTC
+est mise à zéro. Il perd toute la capacité maximale d’ASL dans le sens étudié
+quand celle d’ASS1 est mise à zéro.** Ces capacités sont des maxima calculés
+sous les contraintes du modèle. Les flux réels restent inconnus.
+
 Les contraintes portent sur les réactions en amont uniquement. Le second
 résultat diffère de la référence simple. Cette différence ne suffit pas
 pour établir quelle méthode prédit mieux une réponse biologique.

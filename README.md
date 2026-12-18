@@ -224,6 +224,12 @@ ignoré par Git.
 - [src/annotate_locus.py](src/annotate_locus.py) — annotations publiques des
   loci tirés, inscrites au manifeste avant d'être lues
 - [docs/plans/DECISION-18-DECEMBRE-2026.md](docs/plans/DECISION-18-DECEMBRE-2026.md) — pivot du 18 décembre
+- [docs/RESULTAT-INTEGRATION-FLUX.md](docs/RESULTAT-INTEGRATION-FLUX.md) —
+  six contrôles de flux sur Human-GEM, et ce qu'ils ne permettent pas de conclure
+- [docs/RESULTAT-FLUX-AVAL-UREE.md](docs/RESULTAT-FLUX-AVAL-UREE.md) —
+  deux réactions en aval du cycle de l'urée, et la limite de la référence simple
+- [docs/plans/REVUE-PREUVES-AVAL.md](docs/plans/REVUE-PREUVES-AVAL.md) —
+  présélection des preuves externes, sans mesure indépendante comparable à ce stade
 - [kaggle/q4_generer.ipynb](kaggle/q4_generer.ipynb) — génération des sorties de CellGemma
 
 ## Licence

@@ -1,6 +1,8 @@
 # Point d'avancement du sprint
 
-État au 15 décembre 2026, les constats plus anciens portant leur date. La décision go / pivot / stop est prévue le 18 décembre.
+Ce bilan décrit la situation au 15 décembre 2026. Le 18 décembre, le projet
+a retenu le **pivot**. La [note de décision](DECISION-18-DECEMBRE-2026.md)
+présente les travaux du 16 au 18 décembre et renvoie aux résultats détaillés.
 
 Le criblage Q4 s’achève le 11 décembre avec un jeu admissible sous réserve,
 GSE345058. Les 15, 16, 17 et 18 décembre sont
