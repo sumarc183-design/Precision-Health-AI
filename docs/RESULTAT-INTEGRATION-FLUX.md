@@ -69,3 +69,36 @@ Le retour est disponible pour le moteur 1 et reste exclu du classement.
 | Calcul flux_integration.py | `ccf3805e277cc0ef82ef471bdacbea06340e1747321cd1a58cd6d23c39fa53a9` |
 | debut.json | `ce8133a3a8c596af6599810c22e8c68c6124bacac4a30483caef2cb95504b7e4` |
 | fin.json | `5064fd01c2cd8ed4adff6d39c6e64619be4f25cbe9c4865caa41147a0e3db0e9` |
+
+## Contrôle complémentaire sur un réseau fictif
+
+Le [calcul en aval](../src/flux_aval.py) refuse de prendre comme témoin une
+réaction directement contrainte. Les [tests](../tests/test_flux_aval.py)
+utilisent deux voies fictives de A vers B et observent la réaction B vers C.
+La voie principale accepte 8 unités, l’entrée et la sortie 10. Seule la voie
+principale est réduite. Les nombres sont choisis pour vérifier le code.
+
+| Voie de secours | B accessible après coupure selon le graphe | Capacité B → C intacte | Capacité après coupure |
+|---|---|---:|---:|
+| Absente | Non | 8 | 0 |
+| Limitée à 2 | Oui | 10 | 2 |
+| Limitée à 10 | Oui | 10 | 10 |
+| Limitée à 2 et produisant D sans sortie | Oui | 8 | 0 |
+
+Dans le dernier cas, tout flux par la voie de secours accumulerait D.
+Le bilan stationnaire impose donc un flux nul sur cette voie. Le graphe
+ignore ce bilan. Cette divergence est construite pour le test et ne fournit
+aucune estimation du gain prédictif sur Human-GEM.
+
+Le graphe part des entrées autorisées par les bornes, exclut les sorties
+seules et exige tous les substrats de la réaction observée. Le solveur
+calcule sa capacité dans le sens demandé aux sept niveaux du §18.
+La comparaison binaire porte sur la perte à 0 %. La baisse relative de
+capacité est descriptive. Si le réseau initial ne permet aucune comparaison,
+le cas est non informatif. Une erreur du solveur rend le cas non mesurable.
+
+Avant une évaluation indépendante, fixer pour chaque gène la réaction observée,
+son sens et la preuve externe attendue. Justifier le lien en aval et vérifier
+les échanges du modèle. La fonction vérifie que les réactions sont distinctes,
+elle ne démontre pas à elle seule ce lien biologique. Aucun témoin biologique
+supplémentaire n’a été évalué ici.
