@@ -1,11 +1,56 @@
 # Décision du 18 décembre 2026
 
-**Brouillon, état au 17 décembre 2026.**
+**Décision du sprint — PIVOT.** Les quatre moteurs sont maintenus. Nous
+reconstruisons le moteur 3 et donnons la priorité à une mesure indépendante
+de la valeur ajoutée du classement.
 
-**Verdict** ____________________________________
+Les moteurs 1 et 2 franchissent le seuil technique sur les cas préparés.
+Sur 40 perturbations, la chaîne CellGemma obtient une corrélation inférieure
+de **0,32** à celle de la référence simple en moyenne (IC à 95 % de −0,36
+à −0,28). Ce résultat déclenche le pivot selon la règle du sprint. Sur
+quinze loci non préparés, aucune piste n’a été produite. La supériorité
+des moteurs associés reste à démontrer.
 
-*La règle fixée d'avance donne **pivot**, et on a décidé le 17 décembre de le
-confirmer. La ligne reste à signer le 18.*
+### Ce que nous pouvons livrer au 31 janvier
+
+| Objectif | État au 18 décembre | Prochaine preuve attendue |
+| --- | --- | --- |
+| Protocole du moteur 3 | [Écrit](PROTOCOLE-MOTEUR-3-MESURE.md) | Désigner la strate avant le calcul et rendre aussi les échecs. |
+| Classement des moteurs 1 et 2 | Quatre bras implémentés. Passage suspendu. | Contrôles négatifs complets et provenance vérifiable avant toute conclusion. |
+| Liaison 1 ↔ 3 | [Précontrôle](PROTOCOLE-MOTEUR-1-VERS-3.md) réussi sur six cas, sept réactions et 36 scénarios de bornes. | Calculer les flux puis restituer au moteur 1 la sensibilité aux hypothèses. |
+| MAP | Candidat retenu pour la suite. | Évaluer sa faisabilité après la première intégration. Aucune livraison promise à ce stade. |
+| Architecture | [Quatre moteurs documentés](../ARCHITECTURE.md). | Limiter la première fusion aux trois moteurs disposant de preuves comparables. PharmCAT demeure évalué séparément. |
+
+**Pourquoi le classement reste suspendu.** Le [précontrôle métabolique](PRECONTROLE-STRATE-METABOLIQUE.md)
+rapporte un plafond de 27 cas couverts avec rsID sur le tirage généraliste,
+avant les autres abstentions. Le seuil est de 30. Les 178 gènes candidats
+hors comparateurs relèvent tous d’un criblage topologique antérieur. Son
+influence sur le choix des règles reste à documenter. Aucun nouveau tirage
+n’est autorisé par cette décision. Le [bras D](CONTROLE-CLASSEMENT-METABOLIQUE.md)
+a seulement été exercé sur des profils fictifs. Sans entrée indépendante
+et effectif suffisant, la conclusion sera « non mesurable ».
+
+**Calcul local retenu.** Pour la première vérification des flux, utiliser
+Human-GEM 2.2.0 avec SciPy et HiGHS en local. C’est l’option de calcul
+prévue au §11 du [protocole](PROTOCOLE-MOTEUR-1-VERS-3.md). Elle évite
+d’introduire immédiatement la chaîne de dépendances de COBRApy. Le choix
+ne valide aucune licence de distribution. Le calcul porte sur les six cas
+d’intégration sous hypothèses synthétiques, sans portée clinique.
+
+**Charge proposée.** Les 22 jours d’entreprise restants sont partagés entre
+trois projets. Le scénario de 11 jours pour Precision Health AI reste à
+arbitrer. Réserver trois jours à la liaison 1 ↔ 3, trois à la fusion et au
+classement, deux à la provenance et aux contrôles, un à la mesure si elle
+est admissible, un au bilan et un aux imprévus. Les estimations antérieures
+de 16 jours pour les cinq objectifs, 24 pour les travaux datés et 37 pour
+l’ensemble ne sont pas cumulables. Aucun budget payant engagé.
+
+Si du temps se libère, généraliser les champs requis, préparer un contrôle
+de charge sur un génome synthétique et étendre les catégories de variants
+une par une. Publier les résultats négatifs et les limites au même titre
+qu’un éventuel gain. Le sprint ne mesure aucun bénéfice individuel.
+
+## Réponses aux sept questions
 
 Precision Health AI est une collaboration autour d’une plateforme de médecine
 de précision. Le sprint évalue la faisabilité du rapprochement des données
@@ -23,9 +68,9 @@ CellGemma. Le verdict fixe les priorités du prototype jusqu’au 31 janvier.
 | Q2 — Données minimales | Les retraits champ par champ documentent les entrées requises pour HbS et pour le contexte HBB/PAH. La couverture se limite aux formats et cas vérifiés. |
 | Q3 — Intégration | CYP3A5 conserve son appel avec un million de lignes hors panneau. CYP2C19 reste sans appel dans les cas partiel, intermédiaire et en phase opposée. Une observation biologique fictive a été rattachée à l’échantillon HbS. |
 | Q4 — Prédiction expérimentale | **Sous le seuil.** Sur 40 perturbations, la corrélation de CellGemma est inférieure de 0,32 en moyenne à celle de la référence simple (IC à 95 % : −0,36 à −0,28). La signature sans décodeur est nulle (0,00 ; −0,03 à 0,04). Le jeu GSE345058 est admissible sous réserve : son absence des corpus d’entraînement consultables est vérifiée. Le score porte sur la chaîne complète, modèle et décodeur : sur le développement, même une liste parfaite de 1 000 gènes passe sous la référence, à −0,15. Les 80 sorties sont coupées à 2 000 jetons. [Détail](POINT-SPRINT.md#résultat-de-q4-sur-le-test-13-décembre). |
-| Q5 — Références | AlphaMissense et ClinVar divergent pour HbS et concordent en catégorie pour PAH. La référence « gène seul » produit la même requête Open Targets. **Le gain de classement n'est pas mesuré, et le 17 décembre a montré pourquoi : il n'y a pas de gain à mesurer, il y a un gain à construire.** La requête restitue les trois premières maladies d'Open Targets dans l'ordre d'Open Targets, et ne porte que le gène : deux variants différents du même gène reçoivent les mêmes maladies dans le même ordre. Comparer ce classement à Open Targets seul reviendrait à comparer une chose à elle-même. [Protocole](PROTOCOLE-MOTEURS-1-2-CLASSEMENT.md). |
+| Q5 — Références | AlphaMissense et ClinVar divergent pour HbS et concordent en catégorie pour PAH. La requête gène seul restitue le même ordre Open Targets. Quand ClinVar ne cite pas la maladie attendue, remonter ses seules conditions ne peut pas améliorer le rang de cette maladie. [Limite de la règle C et mesures retenues](PROTOCOLE-MOTEURS-1-2-CLASSEMENT.md). |
 | Q6 — Ressources | PharmCAT traite un million de lignes supplémentaires en 39,52 s et atteint un pic de 1 392,9 Mio. CellGemma se charge sur CPU en 23,39 s avec un pic de 14,81 Gio. Une inférence tourne sur ce poste sans GPU ni dépense. Pour 2 400 jetons d’entrée : premier jeton en 180 à 224 s, décodage de 0,29 s par jeton, pic de 18,0 Gio. Une requête Q4 réelle compte 4 200 à 4 900 jetons d’entrée et prend environ 40 min sur le CPU, contre 1 à 5 min sur deux GPU T4 gratuits. |
-| Q7 — Prototype | HbS passe de bout en bout avec sources, versions et statut de revue. PAH utilise une réponse VEP par rsID. Les deux génotypes manquants produisent le JSON « données insuffisantes » et le code 0. **Les moteurs 1 et 2 passent**, statut fixé le 11 décembre avant le score de Q4. Réserve : deux variants connus, choisis d’avance ; la traçabilité est montrée, pas la découverte de pistes nouvelles. **Mise à jour du 15 décembre** : le parcours PAH part désormais des coordonnées de son VCF, le [dossier de validation](../VALIDATION-MOTEURS-1-2.md) consigne entrées, sorties, temps et mémoire, et la chaîne accepte un allèle déclaré par ses coordonnées dans un manifeste, à condition que son transcrit et sa maladie y soient nommés. Le tirage du [protocole](PROTOCOLE-LOCUS-NON-PREPARE.md) a eu lieu : le [premier passage](../RESULTAT-LOCUS-NON-PREPARE.md) est négatif, la chaîne n'a démarré sur aucun des cinq loci faute de ces deux éléments. **La réserve sur les deux variants connus est donc confirmée, pas levée.** Le second passage, après trois amendements datés, obtient quatre abstentions nommées sur cinq loci et aucune piste : la chaîne se tait correctement, mais rien n'établit qu'elle trouve. |
+| Q7 — Prototype | HbS et PAH partent des coordonnées du VCF. Les deux génotypes manquants entraînent une abstention. Le [premier essai sur cinq loci](../RESULTAT-LOCUS-NON-PREPARE.md) a échoué avant exécution. Après amendements, cinq abstentions motivées, puis dix autres sur un second tirage sans nouvel amendement. Le [contrôle de développement](../VALIDATION-MOTEURS-1-2.md) a aussi révélé deux pistes indues corrigées le 17. |
 
 Tahoe-100M et LINCS L1000 sont exclus du test puisqu’ils ont servi au réglage fin
 de CellGemma. Exomiser est écarté de l’intégration à ce stade en raison des
@@ -38,7 +83,12 @@ Elle prévoit un pivot si les deux moteurs passent et que Q4 est non mesurable
 ou sous le seuil, et un stop si les deux moteurs échouent aux critères.
 
 **Application de la règle** : les moteurs 1 et 2 passent et Q4 est sous le seuil.
-La règle conduit à un **pivot**. Le verdict reste à arrêter le 18 décembre.
+La règle conduit au **pivot retenu le 18 décembre**.
+
+## Historique et limites de la décision
+
+Les estimations et les priorités datées ci-dessous retracent les arbitrages
+antérieurs. La synthèse du 18 décembre en tête du document fait foi.
 
 ### Ce que « pivot » veut dire, et ce qu'il voulait dire
 
@@ -95,7 +145,7 @@ du sprint, ni la mesure de Q4, ni le verdict qu'elles produisent.
 
 **Le verdict.** On a décidé de confirmer **pivot** le 18 décembre, avec
 publication intégrale des résultats négatifs, des biais identifiés et de la règle
-fixée d'avance. La signature du verdict reste à Marc.
+fixée d'avance. Le verdict opérationnel est consigné le 18 décembre en tête de cette note.
 
 **Ce que pivot veut dire.** Il porte sur l'**architecture** du moteur 3, pas sur
 son abandon. Les quatre moteurs et l'ambition initiale restent intacts.
@@ -233,8 +283,8 @@ les limites consignées plus haut. Du 21 décembre au 31 janvier, il reste
 22 jours d’entreprise, les lundis de formation, le 25 décembre et le 1er janvier
 déduits. Ces jours sont partagés avec les deux autres projets. Les quatre
 premiers travaux étaient retenus pour le 31 janvier ; ils ont été faits le
-15 décembre, avant l'ouverture de cette fenêtre. L'emploi de ces 22 jours est
-arrêté par les décisions du 17 décembre ci-dessus, et non par le tableau qui suit :
+15 décembre, avant l'ouverture de cette fenêtre. Le partage de ces jours reste
+à arbitrer. Le tableau qui suit est historique :
 celui-ci garde les estimations travail par travail, mais son échéance « après »
 pour les trois derniers travaux est caduque.
 
@@ -264,9 +314,9 @@ architectures ou sources de données après la décision. Leur évaluation
 exigera une référence simple, un jeu indépendant et un protocole fixé avant
 le test.
 
-## Ce que la suite coûterait
+## Estimations antérieures au 18 décembre
 
-| Poste | Ce qui est établi au 11 décembre |
+| Poste | Estimation historique |
 | --- | --- |
 | Argent | Aucune dépense engagée. Les moteurs 1 et 2 tournent sur le PC. |
 | Calcul du moteur 3 | Environ 40 min par requête sur le PC, 5 min sur Kaggle, gratuit. |
@@ -290,8 +340,8 @@ de commit.
 
 Les trois premiers relèvent bien du pivot et auraient pu attendre : l'argument
 « cela rendrait la note fausse » vaut pour PharmCAT, moins pour les deux autres.
-Le quatrième porte sur la décision elle-même. **Aucun des trois travaux reportés
-après le 31 janvier n'a été entamé.**
+Le quatrième porte sur la décision elle-même. Au 15 décembre, les trois travaux restants n’avaient pas été engagés.
+Le classement et les contrôles d’entrée ont progressé depuis.
 
 ## Ce que vaut le chiffre de Q4, et ce qu'il ne prouve pas
 
@@ -329,9 +379,7 @@ score au même titre que celle des entrées.
   la chaîne.
 - ~~Combien d'hypothèses non écrites le contrat d'entrée contient encore~~ —
   **mesuré le 16 décembre, et ce n'est plus une inconnue** : dix loci de plus
-  n'en ont brisé **aucune** de nouvelle. Les quatre hypothèses brisées par les
-  cinq premiers loci étaient donc les quatre principales, et non le début d'une
-  série. Ce que l'on ne sait toujours pas : s'il en reste sur une autre classe
+  n'en ont brisé **aucune** de nouvelle. Cela ne permet pas de dénombrer les hypothèses encore implicites. Ce que l'on ne sait toujours pas : s'il en reste sur une autre classe
   de variants que les faux-sens germinaux.
 - Si AlphaMissense couvre les faux-sens qui l'intéressent : deux loci sur quinze
   n'ont aucune prédiction, pour deux causes différentes — un faux-sens

@@ -409,3 +409,39 @@ ni flux réalisé ni activité biologique. Un flux initial déjà inférieur à
 une borne réduite pourrait rester inchangé. Le calcul de flux, le retour
 vers le moteur 1 et l’évaluation de la cohérence restent ouverts. Le
 précontrôle n’utilise ni les vingt comparateurs ni le tirage généraliste.
+
+## 18. Plan du premier calcul de flux, fixé le 18 décembre 2026
+
+**Périmètre.** Les six témoins d’intégration du §3, sans les vingt
+comparateurs et sans les tirages de classement. Ce contrôle vérifie la
+traduction d’une hypothèse de perte de fonction. Il ne valide ni une
+prédiction individuelle ni une supériorité.
+
+**Choix de calcul.** Utiliser les archives SciPy et NumPy du
+[registre](../SOURCES.md) avec [linprog et HiGHS](https://docs.scipy.org/doc/scipy/reference/optimize.linprog-highs.html).
+Lire la matrice stœchiométrique complète de la version scellée, échanges
+compris. Conserver toutes les bornes du modèle en dehors des réactions
+visées. Aucune hypothèse de tissu, de croissance ou de milieu supplémentaire.
+Imposer S v = 0. Pour chaque réaction visée, minimiser puis maximiser son
+flux séparément, sur le réseau intact puis aux six niveaux du §5. Appliquer
+les deux contraintes G6PD simultanément. Les extrema ne sont pas
+nécessairement réalisables ensemble.
+
+**Mesure d’intégration.** Compter les cas où, pour chaque réaction visée,
+un flux non nul est possible dans le sens décrit par UniProt sur le modèle
+intact et impossible après contrainte à 0 %. Sens inverse pour GALT et OTC,
+direct pour les autres. Tolérance numérique absolue de 10⁻⁷. Un cas déjà
+bloqué sur le réseau intact est non informatif. S’il reste un flux après
+blocage, le contrôle échoue. Si le solveur échoue, si une contrainte est
+ambiguë ou si le résidu maximal de bilan ou le dépassement de borne excède
+la tolérance, le cas est non mesurable. Publier les six statuts et conserver
+tous les intervalles par niveau, y compris les résultats négatifs.
+
+**Retour vers le moteur 1.** Restituer la faisabilité et les niveaux où le
+sens attendu devient impossible. Signaler si cette conclusion dépend de
+l’hypothèse extrême à 0 %. Une plage de flux réalisables ne prédit ni le
+flux effectivement réalisé ni une concentration. Le blocage imposé est un
+contrôle technique. Les conséquences systémiques du §8 restent à vérifier.
+Comparer descriptivement avec la référence topologique du §13, dont
+l’indicateur de perte est différent. Aucune mesure de supériorité entre
+ces deux quantités n’est permise.

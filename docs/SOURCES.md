@@ -326,3 +326,15 @@ avant celle-ci.
    vérification retenu est indiqué sur stderr. Un contenu différent doit être
    enregistré et vérifié avant usage. Les sources sans empreinte normalisée restent contrôlées octet pour octet.
 3. Les jetons d'accès ne sont jamais écrits dans ce dépôt.
+
+## Vérification de flux locale du 18 décembre 2026
+
+Archives CPython 3.12 pour Windows x64 déjà présentes dans le cache local.
+Empreintes des fichiers vérifiées contre les métadonnées PyPI avant installation.
+La colonne des licences décrit les métadonnées des paquets. Les notifications
+des bibliothèques embarquées restent à examiner avant toute redistribution.
+
+| Paquet | Version | Licence | Date | SHA-256 du fichier wheel |
+| --- | --- | --- | --- | --- |
+| [SciPy](https://pypi.org/pypi/scipy/1.18.1/json) | 1.18.1 | BSD à trois clauses pour SciPy, notices des composants incluses | 2026-12-18 | `5e4d44984abc0020154ea81b247adeddcc3ac5527b975ff798bd1ba0adc513c2` |
+| [NumPy](https://pypi.org/pypi/numpy/2.5.5/json) | 2.5.5 | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 | 2026-12-18 | `919eb420662b0b4ba34889df503f3d5329775b0c1d5f7e5f5af4fba8315b1e30` |

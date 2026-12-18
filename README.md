@@ -4,7 +4,9 @@ Collaboration autour d'une plateforme de médecine de précision. Le projet
 explore le rapprochement de données génomiques, biologiques et cliniques pour
 documenter des hypothèses et leurs sources.
 
-**Statut : étude de faisabilité.**
+**Décision du 18 décembre 2026 — pivot.** Les quatre moteurs sont conservés.
+La priorité est de reconstruire la simulation du moteur 3 et de mesurer
+la valeur ajoutée du classement. Aucun gain indépendant n’est démontré.
 
 Le prototype actuel n’est pas un dispositif médical.
 
@@ -13,7 +15,7 @@ Le prototype actuel n’est pas un dispositif médical.
 | L’état de chaque question | [Point de sprint](docs/plans/POINT-SPRINT.md) |
 | Le plan et les critères | [Sprint de 10 jours](docs/plans/SPRINT-10J.md) |
 | L’évaluation de CellGemma | [Protocole Q4](docs/plans/PROTOCOLE-Q4.md) |
-| La décision, en préparation | [Note du 18 décembre](docs/plans/DECISION-18-DECEMBRE-2026.md) |
+| La décision du sprint — pivot | [Note du 18 décembre](docs/plans/DECISION-18-DECEMBRE-2026.md) |
 | Une démonstration | [Démonstration locale](#démonstration-locale) |
 
 ## Périmètre actuel
@@ -41,7 +43,7 @@ protocole d'évaluation — est dans [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md
 | --- | --- | --- |
 | 1 — Comprendre | Rapprocher génome complet, données biologiques et cliniques pour formuler des hypothèses sur les mécanismes propres à un profil individuel. | Annotation d’allèles et comparaison de preuves sur des cas synthétiques. |
 | 2 — Sélectionner | Identifier et hiérarchiser des molécules candidates, explorer leur repositionnement et des combinaisons thérapeutiques. | Liaison gène–maladie avec Open Targets et restitution de pistes sourcées. |
-| 3 — Simuler | Prédire les réponses moléculaires, cellulaires et biologiques d’un profil individuel aux pistes retenues. | Chargement local de CellGemma mesuré. Sur le test externe, CellGemma est sous une référence simple ([résultat](docs/plans/POINT-SPRINT.md#résultat-de-q4-sur-le-test-13-décembre)). |
+| 3 — Simuler | Prédire les réponses moléculaires, cellulaires et biologiques d’un profil individuel aux pistes retenues. | [Bornes Human-GEM contrôlées](docs/plans/PROTOCOLE-MOTEUR-1-VERS-3.md) sur six cas, sans calcul de flux. Sur le test externe, CellGemma est sous une référence simple ([résultat](docs/plans/POINT-SPRINT.md#résultat-de-q4-sur-le-test-13-décembre)). |
 | 4 — Optimiser | Étudier la personnalisation des traitements et des doses, ainsi que l’efficacité et la toxicité attendues, par la pharmacogénomique et les modèles PK/PD/PBPK. | Essais PharmCAT sur génotypes synthétiques. Les modèles PK/PD/PBPK restent à évaluer. |
 
 ## Méthode
@@ -221,7 +223,7 @@ ignoré par Git.
   premier passage, graine 42 : la chaîne n'a pas démarré, et pourquoi
 - [src/annotate_locus.py](src/annotate_locus.py) — annotations publiques des
   loci tirés, inscrites au manifeste avant d'être lues
-- [docs/plans/DECISION-18-DECEMBRE-2026.md](docs/plans/DECISION-18-DECEMBRE-2026.md) — note de décision, en préparation
+- [docs/plans/DECISION-18-DECEMBRE-2026.md](docs/plans/DECISION-18-DECEMBRE-2026.md) — pivot du 18 décembre
 - [kaggle/q4_generer.ipynb](kaggle/q4_generer.ipynb) — génération des sorties de CellGemma
 
 ## Licence
