@@ -1,6 +1,7 @@
 # Moteurs 1 et 3 — contrôle de flux du 18 décembre 2026
 
-**6 contrôles techniques réussis sur 6.** Sur les sept réactions, le sens
+**Les six contrôles techniques ont abouti, et aucun n'établit de blocage
+biologique.** Sur les sept réactions, le sens
 attendu reste possible à tous les niveaux positifs essayés, y compris 1 %.
 Seule la borne imposée à 0 % bloque ce sens. Une activité résiduelle inconnue
 ne permet donc de conclure à un blocage complet sur aucun de ces cas.
@@ -18,13 +19,13 @@ Le sens attendu est inverse pour GALT et OTC, direct ailleurs.
 
 | Gène | Réaction | Statut | 100 % | 0 % | 1 % | 5 % | 10 % | 25 % | 50 % |
 |---|---|---|---|---|---|---|---|---|---|
-| PAH | MAR08539 | Blocage vérifié | [0,1000] | [0,0] | [0,10] | [0,50] | [0,100] | [0,250] | [0,500] |
-| FAH | MAR06778 | Blocage vérifié | [0,1000] | [0,0] | [0,10] | [0,50] | [0,100] | [0,250] | [0,500] |
-| GALT | MAR04131 | Blocage vérifié | [-1000,1000] | [0,0] | [-10,10] | [-50,50] | [-100,100] | [-250,250] | [-500,500] |
-| ASS1 | MAR03811 | Blocage vérifié | [0,1000] | [0,0] | [0,10] | [0,50] | [0,100] | [0,250] | [0,500] |
-| OTC | MAR03809 | Blocage vérifié | [-1000,0] | [0,0] | [-10,0] | [-50,0] | [-100,0] | [-250,0] | [-500,0] |
-| G6PD | MAR04304 | Blocage vérifié | [0,1000] | [0,0] | [0,10] | [0,50] | [0,100] | [0,250] | [0,500] |
-| G6PD | MAR08971 | Blocage vérifié | [0,1000] | [0,0] | [0,10] | [0,50] | [0,100] | [0,250] | [0,500] |
+| PAH | MAR08539 | Blocage à 0 % seulement | [0,1000] | [0,0] | [0,10] | [0,50] | [0,100] | [0,250] | [0,500] |
+| FAH | MAR06778 | Blocage à 0 % seulement | [0,1000] | [0,0] | [0,10] | [0,50] | [0,100] | [0,250] | [0,500] |
+| GALT | MAR04131 | Blocage à 0 % seulement | [-1000,1000] | [0,0] | [-10,10] | [-50,50] | [-100,100] | [-250,250] | [-500,500] |
+| ASS1 | MAR03811 | Blocage à 0 % seulement | [0,1000] | [0,0] | [0,10] | [0,50] | [0,100] | [0,250] | [0,500] |
+| OTC | MAR03809 | Blocage à 0 % seulement | [-1000,0] | [0,0] | [-10,0] | [-50,0] | [-100,0] | [-250,0] | [-500,0] |
+| G6PD | MAR04304 | Blocage à 0 % seulement | [0,1000] | [0,0] | [0,10] | [0,50] | [0,100] | [0,250] | [0,500] |
+| G6PD | MAR08971 | Blocage à 0 % seulement | [0,1000] | [0,0] | [0,10] | [0,50] | [0,100] | [0,250] | [0,500] |
 
 **Ce que le réseau ajoute.** Pour OTC, les bornes initiales autorisent
 [-1000,1000] mais le bilan du réseau exclut le sens positif. Cette restriction

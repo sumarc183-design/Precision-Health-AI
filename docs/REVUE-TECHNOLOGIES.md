@@ -132,9 +132,9 @@ moteur 2. Aucune ne couvre les moteurs 3 et 4.
 Sur `rs334`, les 54 annotations allèle–transcrit scorées par AlphaMissense
 renvoient toutes à HBB. La requête Open Targets utilise uniquement l'identifiant
 Ensembl de HBB. Elle est donc identique à la référence « gène seul » et retourne
-les mêmes associations. Ce résultat valide la jointure sur ce cas. L'effet du
-score sur la sélection d'une piste, et le choix de l'allèle et du transcrit à
-retenir, restent à évaluer.
+les mêmes associations. Ce résultat montre que la jointure ne modifie pas
+la requête sur ce cas. L'effet du score sur la sélection d'une piste, et le
+choix de l'allèle et du transcrit à retenir, restent à évaluer.
 
 **Discordance sur HbS.** Pour `rs334`, la réponse VEP associe l'allèle
 alternatif `A` sur le brin génomique GRCh38 au transcrit `ENST00000335295`
@@ -246,7 +246,8 @@ uniquement les champs du variant, sans le nom ni le génotype de l'échantillon.
 VEP avec AlphaMissense a renvoyé 18 annotations scorées pour HBB. La requête
 Open Targets construite à partir de cette réponse a retrouvé HBB sans
 ressaisie. **Q1 atteint son seuil d'une chaîne fonctionnelle** sur ce cas.
-Le résultat démontre l'interopérabilité sur un locus. La contribution du
+Le résultat montre l'interopérabilité sur ce seul locus, préparé d'avance,
+et ne la démontre pas au-delà. La contribution du
 score AlphaMissense au classement des pistes reste à évaluer.
 
 **Moteur 2 (provenance des associations).** Le même parcours en mode

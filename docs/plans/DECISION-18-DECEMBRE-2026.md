@@ -188,7 +188,7 @@ est en « tous droits réservés ».
 
 | Objectif | Mon engagement |
 | --- | --- |
-| Protocole d'évaluation robuste du moteur 3 | **Déjà fait**, 16 et 17 décembre |
+| Protocole d'évaluation robuste du moteur 3 | **Écrit et commité avant calcul**, 16 et 17 décembre. Sa robustesse reste à éprouver par une mesure. |
 | Première mesure de la valeur ajoutée des moteurs 1 et 2 | Atteignable, sous réserve d'un jeu admissible |
 | Première intégration mécanistique 1 ↔ 3 | Peut être **commencée**, pas finie |
 | Première évaluation de MAP | **Je ne la promets pas** |

@@ -41,8 +41,8 @@ protocole d'évaluation — est dans [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md
 
 | Moteur | Rôle dans l’architecture cible | Périmètre vérifié pendant le sprint |
 | --- | --- | --- |
-| 1 — Comprendre | Rapprocher génome complet, données biologiques et cliniques pour formuler des hypothèses sur les mécanismes propres à un profil individuel. | Annotation d’allèles et comparaison de preuves sur des cas synthétiques. |
-| 2 — Sélectionner | Identifier et hiérarchiser des molécules candidates, explorer leur repositionnement et des combinaisons thérapeutiques. | Liaison gène–maladie avec Open Targets et restitution de pistes sourcées. |
+| 1 — Comprendre | Rapprocher génome complet, données biologiques et cliniques pour formuler des hypothèses sur les mécanismes propres à un profil individuel. | Annotation d’allèles et comparaison de preuves sur des cas préparés d’avance. Sur quinze loci tirés au hasard, [aucune piste n’a été produite](docs/RESULTAT-LOCUS-NON-PREPARE.md). |
+| 2 — Sélectionner | Identifier et hiérarchiser des molécules candidates, explorer leur repositionnement et des combinaisons thérapeutiques. | Liaison gène–maladie avec Open Targets et restitution de pistes sourcées sur les mêmes cas préparés. Aucune valeur ajoutée mesurée face à Open Targets seul. |
 | 3 — Simuler | Prédire les réponses moléculaires, cellulaires et biologiques d’un profil individuel aux pistes retenues. | [Six contrôles Human-GEM](docs/RESULTAT-INTEGRATION-FLUX.md) puis [deux réactions en aval](docs/RESULTAT-FLUX-AVAL-UREE.md). Aucun gain prédictif démontré. Sur le test externe, CellGemma est sous une référence simple ([résultat](docs/plans/POINT-SPRINT.md#résultat-de-q4-sur-le-test-13-décembre)). |
 | 4 — Optimiser | Étudier la personnalisation des traitements et des doses, ainsi que l’efficacité et la toxicité attendues, par la pharmacogénomique et les modèles PK/PD/PBPK. | Essais PharmCAT sur génotypes synthétiques. Les modèles PK/PD/PBPK restent à évaluer. |
 

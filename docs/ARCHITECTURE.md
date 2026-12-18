@@ -56,7 +56,7 @@ l'**architecture** du moteur 3, pas sur son abandon.
 | Classification de référence | ClinVar | Domaine public (NCBI) | En service |
 | Choix du transcrit | Règle MANE Select, en code | — | En service, testée |
 
-**Ce qui est établi.** Un VCF alimente VEP, puis l'identifiant du gène alimente
+**Ce qui a été exécuté.** Un VCF alimente VEP, puis l'identifiant du gène alimente
 le moteur 2 sans ressaisie. Sur quinze loci tirés au hasard, la chaîne s'abstient
 correctement sur les quinze, en nommant la cause, sans produire une seule piste.
 
