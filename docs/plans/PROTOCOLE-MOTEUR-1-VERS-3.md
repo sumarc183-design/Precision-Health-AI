@@ -382,3 +382,30 @@ et les contradictions éventuelles. Une conclusion qui change avec l'activité
 doit être signalée comme dépendante de cette hypothèse. Si aucune contrainte
 défendable ne peut être établie, rendre « données insuffisantes ». Ces sorties
 ne déterminent aucune activité individuelle. Aucun flux n'a été calculé ici.
+
+## 17. Précontrôle du 18 décembre 2026 — traduction des bornes
+
+Le [précontrôle](../../src/precontrole_moteur_1_3.py) utilise uniquement les six
+cas du §3. La perte de fonction est imposée comme hypothèse synthétique.
+Le moteur 1 ne l’a pas établie sur ces cas. Aucun score de pathogénicité
+ne suffit à activer la traduction. Le contrôle vérifie l’empreinte du
+modèle, les identifiants, les règles géniques et les deux bornes initiales.
+
+Commande avec une copie locale du [modèle inscrit au registre](../SOURCES.md).
+
+```text
+python -B -m src.precontrole_moteur_1_3 --modele CHEMIN/Human-GEM.yml
+```
+
+Le 18 décembre, les six correspondances ont été retrouvées sur Human-GEM
+2.2.0. Les sept réactions concordent avec le §3. Le rapport contient
+36 scénarios et 42 paires de bornes modifiées, chaque scénario repartant
+des bornes initiales. À 5 %, GALT et OTC ont chacune les bornes [−50, 50].
+Pour G6PD, les deux réactions passent simultanément à [0, 50].
+Une attribution ambiguë empêche de produire une contrainte partielle.
+
+Ces nombres sont des limites autorisées dans le modèle. Ils ne mesurent
+ni flux réalisé ni activité biologique. Un flux initial déjà inférieur à
+une borne réduite pourrait rester inchangé. Le calcul de flux, le retour
+vers le moteur 1 et l’évaluation de la cohérence restent ouverts. Le
+précontrôle n’utilise ni les vingt comparateurs ni le tirage généraliste.
