@@ -230,6 +230,10 @@ ignoré par Git.
   deux réactions en aval du cycle de l'urée, et la limite de la référence simple
 - [docs/plans/REVUE-PREUVES-AVAL.md](docs/plans/REVUE-PREUVES-AVAL.md) —
   présélection des preuves externes, sans mesure indépendante comparable à ce stade
+- [docs/plans/REFERENCES-AVAL.md](docs/plans/REFERENCES-AVAL.md) —
+  deux références simples pour un prochain contrôle, sans autorisation de passage
+- [docs/COMPARAISON-AVAL-SYNTHETIQUE.md](docs/COMPARAISON-AVAL-SYNTHETIQUE.md) —
+  quatre réseaux fictifs de développement, et pourquoi un plafond n'est pas une prédiction
 - [kaggle/q4_generer.ipynb](kaggle/q4_generer.ipynb) — génération des sorties de CellGemma
 
 ## Licence
