@@ -69,6 +69,18 @@ class PassageTests(unittest.TestCase):
         self.assertEqual(len(result["barriere"]["fausses_pistes"]), 1)
         self.assertFalse(self.folder.exists())
 
+    def test_duplicate_json_status_cannot_hide_a_false_lead(self):
+        self.draw.unlink()
+        original = self.outputs.read_bytes()
+        self.outputs.write_bytes(original.replace(
+            b'"statut":', b'"statut":"piste de recherche","statut":', 1))
+        # Le décodeur ordinaire aurait absorbé le premier statut.
+        self.assertEqual(json.loads(self.outputs.read_bytes()), self.rows)
+        self.options["outputs_sha256"] = run._hash(self.outputs)
+        with self.assertRaisesRegex(ValueError, "dupliqué"):
+            run.run_once(**self.options)
+        self.assertFalse(self.folder.exists())
+
     def test_missing_historical_result_is_not_an_abstention(self):
         self.outputs.write_bytes(json.dumps(self.rows[1:]).encode())
         self.options["outputs_sha256"] = run._hash(self.outputs)
@@ -138,6 +150,47 @@ class PassageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "provenance"):
             run.run_once(**self.options, evidence_sha256="0" * 64)
         self.assertFalse(self.folder.exists())
+
+    def test_bad_provenance_structure_never_reserves_or_reads_draw(self):
+        self.draw.unlink()
+        evidence = self.root / "provenance-objectif-b.json"
+        row = dict(gene="G0", variant="V")
+        for invalid in ({}, [None], [row, row], [dict(row, gene=" G0")],
+                        [dict(row, variant=[])], [{"gene": "G0"}]):
+            evidence.write_bytes(json.dumps(invalid).encode())
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                run.run_once(**self.options, evidence_sha256=run._hash(evidence))
+        evidence.write_bytes(b'[{"gene":"G0","variant":"V","uniprot":{"pmids":[],"pmids":["1"]}}]')
+        with self.assertRaisesRegex(ValueError, "dupliqué"):
+            run.run_once(**self.options, evidence_sha256=run._hash(evidence))
+        self.assertFalse(self.folder.exists())
+
+    def test_provenance_preview_counts_each_pair_once_without_draw(self):
+        self.draw.unlink()
+        path = self.root / "provenance-objectif-b.json"
+        ref = dict(pmids=["123"], organismes=["demo:a"])
+        row = dict(gene="G0", variant="V", uniprot=ref, clinvar=ref, opentargets=ref)
+        path.write_bytes(json.dumps([row, {"gene": "G1", "variant": "V"}]).encode())
+        self.assertEqual(run.inspect_evidence(run._hash(path)), {
+            "statut": "données insuffisantes", "couples_declares": 2,
+            "couples_incomplets": 1, "couples_avec_recouvrement": 1})
+        row["uniprot"] = dict(pmids=["456"], organismes=["demo:b"])
+        path.write_bytes(json.dumps([row]).encode())
+        digest = run._hash(path)
+        self.assertEqual(run.inspect_evidence(digest)["statut"], "revue manuelle requise")
+        path.write_bytes(b"[]")
+        with self.assertRaisesRegex(ValueError, "altéré"):
+            run.inspect_evidence(digest)
+        self.assertEqual(run.inspect_evidence(run._hash(path))["statut"], "données insuffisantes")
+        self.assertFalse(self.folder.exists())
+
+    def test_foreign_provenance_requires_draw_but_prevents_collection(self):
+        path = self.root / "provenance-objectif-b.json"
+        path.write_bytes(b'[{"gene":"outside","variant":"V"}]')
+        with patch.object(run, "fetch_case") as collect, self.assertRaisesRegex(ValueError, "étrangère"):
+            run.run_once(**self.options, evidence_sha256=run._hash(path))
+        collect.assert_not_called()
+        self.assertTrue((self.folder / "debut.json").exists())
 
     def test_evidence_is_sealed_but_never_sent_to_the_engines(self):
         evidence = self.root / "provenance-objectif-b.json"

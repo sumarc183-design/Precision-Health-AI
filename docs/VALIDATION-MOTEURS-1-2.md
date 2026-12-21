@@ -291,6 +291,27 @@ et les identifiants des organismes. Le pilote reste descriptif tant que la
 revue indépendante et les contrôles négatifs complets manquent. Seuls des
 exemples fictifs ont servi à tester le dispositif.
 
+### Précontrôle du registre — 21 décembre 2026
+
+Avant le passage, `inspect_evidence(empreinte_sha256)` dans
+[le pilote](../src/passage_objectif_b.py) lit uniquement le registre de
+provenance local. Fournir l’empreinte consignée séparément avant usage.
+Le résumé compte les couples déclarés, les couples incomplets et les
+couples dont UniProt partage au moins une référence avec ClinVar ou
+Open Targets. Un même couple peut figurer dans les deux derniers comptes.
+Deux recouvrements pour le même couple ne le comptent qu’une fois.
+
+Le pilote refuse désormais les couples dupliqués et les identifiants
+absents ou ambigus avant de réserver le passage. Il refuse aussi les
+champs JSON répétés dans les trois fichiers de provenance et de contrôle.
+Ainsi, un second statut ne peut pas masquer une première sortie indiquant
+une piste de recherche.
+L’appartenance au tirage reste vérifiable uniquement après réservation.
+Un registre vide, incomplet ou avec recouvrement rend « données insuffisantes »
+au précontrôle. Sans anomalie détectée, la revue manuelle reste nécessaire.
+Ce résumé ne vérifie ni la couverture du tirage ni l’indépendance réelle.
+Il ne modifie aucun rang et n’autorise aucun calcul sur le test.
+
 ## Vérification de la barrière d’abstention — 17 décembre 2026
 
 Le pilote exige deux fichiers locaux sous `data/objectif-b/`. Leurs empreintes

@@ -12,6 +12,7 @@ from pathlib import Path
 from src.collecte_objectif_b import fetch_case
 from src.barriere_abstention import check_controls
 from src.mesure_objectif_b import measure, retrieval_decision
+from src.provenance_objectif_b import check_provenance
 
 ROOT = Path(__file__).resolve().parents[1]
 FOLDER = ROOT / "data" / "objectif-b"
@@ -60,6 +61,50 @@ def _capture(folder, transport, sources):
     return request
 
 
+def _unique_fields(items):
+    fields = dict(items)
+    if len(fields) != len(items):
+        raise ValueError("Champ JSON dupliqué dans un fichier de contrôle ou de provenance.")
+    return fields
+
+
+def _read_evidence(digest):
+    """Vérifie les identifiants déclarés sans consulter les cas scellés."""
+    raw = (FOLDER / "provenance-objectif-b.json").read_bytes()
+    if sha256(raw).hexdigest() != digest:
+        raise ValueError("Registre de provenance altéré.")
+    rows = json.loads(raw, object_pairs_hook=_unique_fields)
+    if not isinstance(rows, list):
+        raise ValueError("Liste de provenance attendue.")
+    evidence = {}
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError("Entrée de provenance illisible.")
+        key = row.get("gene"), row.get("variant")
+        if any(not isinstance(value, str) or not value or value.strip() != value for value in key):
+            raise ValueError("Identifiant de provenance absent ou ambigu.")
+        if key in evidence:
+            raise ValueError("Provenance dupliquée.")
+        evidence[key] = row
+    return evidence
+
+
+def inspect_evidence(digest):
+    """Résumé des déclarations seules. Aucun accès aux vérités ni au tirage."""
+    evidence = _read_evidence(digest)
+    pairs = [({"gene": gene, "variant": variant}, {}) for gene, variant in evidence]
+    audit = check_provenance(pairs, evidence.values())
+    return {
+        "statut": ("données insuffisantes" if not pairs or audit["lacunes"]
+                   or audit["recouvrements"] else "revue manuelle requise"),
+        "couples_declares": audit["effectif"],
+        "couples_incomplets": len(audit["lacunes"]),
+        "couples_avec_recouvrement": len({
+            (row["gene"], row["variant"]) for row in audit["recouvrements"]
+        }),
+    }
+
+
 def run_once(*, transport, sources, plan_sha256, evidence_sha256=None,
              panel_sha256=None, outputs_sha256=None):
     """Le plan approuvé et les licences restent à vérifier par le responsable.
@@ -75,7 +120,10 @@ def run_once(*, transport, sources, plan_sha256, evidence_sha256=None,
     outputs = (FOLDER / "sorties-abstention.json").read_bytes()
     if sha256(panel).hexdigest() != panel_sha256 or sha256(outputs).hexdigest() != outputs_sha256:
         raise ValueError("Fichier de contrôle altéré.")
-    controls = {"references": json.loads(panel), "rows": json.loads(outputs)}
+    controls = {
+        "references": json.loads(panel, object_pairs_hook=_unique_fields),
+        "rows": json.loads(outputs, object_pairs_hook=_unique_fields),
+    }
     barrier = check_controls(**controls)
     if not barrier["valide"]:
         return {
@@ -84,9 +132,7 @@ def run_once(*, transport, sources, plan_sha256, evidence_sha256=None,
             "barriere": barrier,
             "passage_lance": False,
         }
-    evidence_path = FOLDER / "provenance-objectif-b.json"
-    if evidence_sha256 is not None and _hash(evidence_path) != evidence_sha256:
-        raise ValueError("Registre de provenance altéré.")
+    evidence = _read_evidence(evidence_sha256) if evidence_sha256 is not None else {}
     for host in ("rest.ensembl.org", "api.platform.opentargets.org", "eutils.ncbi.nlm.nih.gov"):
         if not all(str(sources.get(host, {}).get(k) or "").strip() for k in ("version", "licence")):
             raise ValueError("Registre incomplet.")
@@ -107,17 +153,12 @@ def run_once(*, transport, sources, plan_sha256, evidence_sha256=None,
         raise ValueError("Tirage incomplet ou doublon.")
     if not set(controls["references"]) <= {c["variant"] for c in cases}:
         raise ValueError("Référence d'abstention absente du tirage.")
-    evidence = {}
     if evidence_sha256 is not None:
-        raw = evidence_path.read_bytes()
-        if sha256(raw).hexdigest() != evidence_sha256:
+        if _hash(FOLDER / "provenance-objectif-b.json") != evidence_sha256:
             raise ValueError("Registre de provenance modifié après réservation.")
         expected = {(c["gene"], c["variant"]) for c in cases}
-        for row in json.loads(raw):
-            key = row["gene"], row["variant"]
-            if key not in expected or key in evidence:
-                raise ValueError("Provenance étrangère au tirage ou dupliquée.")
-            evidence[key] = row
+        if not evidence.keys() <= expected:
+            raise ValueError("Provenance étrangère au tirage.")
     request = _capture(folder, transport, sources)
     reports = []
     hashes = []
