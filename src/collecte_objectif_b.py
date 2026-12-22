@@ -119,11 +119,36 @@ def clinvar_uid(payload: Mapping[str, object]) -> str:
     """
     result = payload.get("esearchresult") or {}
     identifiers = result.get("idlist") or []
+    if not isinstance(identifiers, list):
+        raise ValueError("Liste d’identifiants ClinVar invalide.")
     if len(identifiers) != 1 or str(result.get("count", 1)) != "1":
         raise InsufficientData(
             f"La recherche ClinVar rend {len(identifiers)} enregistrements, il en faut un."
         )
-    return str(identifiers[0])
+    uid = str(identifiers[0])
+    if not re.fullmatch(r"[1-9][0-9]*", uid):
+        raise ValueError("Identifiant ClinVar invalide.")
+    return uid
+
+
+def verify_variant_identity(record, uid, dbsnp):
+    """Vérifie le lien ESearch → ESummary → dbSNP avant de lire les traits."""
+    if str(record.get("uid")) != uid:
+        raise ValueError("L'identifiant de la fiche diffère de la recherche ClinVar.")
+    variants = record.get("variation_set") or []
+    if len(variants) != 1:
+        raise InsufficientData("Variant ClinVar absent ou ambigu.")
+    ids = set()
+    for ref in variants[0].get("variation_xrefs") or []:
+        if ref.get("db_source") != "dbSNP":
+            continue
+        value = str(ref.get("db_id") or "").strip().removeprefix("rs")
+        if not re.fullmatch(r"[1-9][0-9]*", value):
+            raise InsufficientData("Référence dbSNP illisible.")
+        ids.add("rs" + value)
+    if ids != {dbsnp}:
+        raise InsufficientData("Identifiant dbSNP absent, discordant ou ambigu dans ClinVar.")
+    return variants[0]
 
 
 def search_term(dbsnp: str) -> str:
@@ -143,7 +168,7 @@ def search_term(dbsnp: str) -> str:
     plutôt que le variant.
     """
     dbsnp = dbsnp.strip()
-    if not dbsnp.startswith("rs") or not dbsnp[2:].isdigit():
+    if not re.fullmatch(r"rs[1-9][0-9]*", dbsnp):
         raise InsufficientData(
             "La source de vérité ne donne pas d'identifiant dbSNP pour ce variant."
         )
@@ -163,7 +188,8 @@ def fetch_case(case: Mapping[str, object], *, request=None) -> dict[str, object]
     report: dict[str, object] = {"gene": gene, "variant": case.get("variant")}
     stage = "conditions"
     try:
-        term = search_term(str(case.get("dbsnp") or "-"))
+        dbsnp = str(case.get("dbsnp") or "-").strip()
+        term = search_term(dbsnp)
         stage = "candidates"
         lookup = json.loads(
             request(f"{ENSEMBL_LOOKUP}{gene}?content-type=application/json")
@@ -202,15 +228,16 @@ def fetch_case(case: Mapping[str, object], *, request=None) -> dict[str, object]
         if not record or record.get("error"):
             raise ValueError("Fiche ClinVar absente de la réponse.")
         symbols = {g.get("symbol") for g in record.get("genes") or []}
-        variants = record.get("variation_set") or []
+        variant = verify_variant_identity(record, uid, dbsnp)
         change = str(case.get("change") or "").removeprefix("p.")
-        if (symbols != {gene} or len(variants) != 1 or not change
+        if (symbols != {gene} or not change
                 or not re.search(r"(?<![A-Za-z0-9])" + re.escape(change) + r"(?![A-Za-z0-9])",
-                                 variants[0].get("variation_name") or "")):
+                                 variant.get("variation_name") or "")):
             raise InsufficientData("Correspondance gène–substitution non établie.")
         if not (record.get("germline_classification") or {}).get("trait_set"):
             raise InsufficientData("Aucun trait ClinVar.")
         report["clinvar_uid"] = uid
+        report["dbsnp_verifie"] = dbsnp
         report["conditions"] = sorted(clinvar_conditions(record))
     except InsufficientData as refus:
         report["abstention"] = f"{stage} : {refus}"

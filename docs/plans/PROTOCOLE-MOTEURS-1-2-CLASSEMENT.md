@@ -533,3 +533,19 @@ expérience distincte devra disposer d'un signal indépendant des réponses
 attendues, défini avant le calcul. Ne pas fabriquer ce signal à partir de
 la maladie de référence. Aucun passage sur le tirage n'est autorisé par cet
 amendement seul.
+
+## 18. Contrôle de l’identité ClinVar avant mesure — 22 décembre 2026
+
+La collecte conserve la requête unique du §15. Elle vérifie en plus que
+l’identifiant interne de la fiche ESummary correspond à celui d’ESearch.
+Une réponse incohérente compte comme incident technique. Parmi les renvois
+du seul variant de la fiche, l’identifiant dbSNP attendu doit être présent
+et unique après normalisation du préfixe `rs`. Une absence, une discordance
+ou plusieurs identifiants distincts entraînent une abstention commune sans
+seconde recherche. Le gène et la substitution restent vérifiés.
+
+Les deux fiches de développement déjà inscrites au registre passent ce
+contrôle hors ligne, PAH (577, rs5030858) et HBB (15333, rs334). La seule
+concordance du changement protéique ne permet plus d’accepter une fiche
+portant un autre rsID. L’effet sur la couverture du jeu scellé est inconnu.
+Cet amendement ne déclenche aucun passage.

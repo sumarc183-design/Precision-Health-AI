@@ -139,8 +139,9 @@ class FetchTests(unittest.TestCase):
     def setUp(self):
         self.target = dict(id="ENSG1", associatedDiseases=dict(count=1, rows=[
             dict(disease=dict(id="MONDO_1", name="demo"), score=0)]))
-        self.record = dict(genes=[dict(symbol="DEMO")],
-                           variation_set=[dict(variation_name="demo (p.Ala1Gly)")],
+        self.record = dict(uid="1", genes=[dict(symbol="DEMO")],
+                           variation_set=[dict(variation_name="demo (p.Ala1Gly)",
+                                               variation_xrefs=[dict(db_source="dbSNP", db_id="123")])],
                            germline_classification=dict(trait_set=[dict(trait_xrefs=[])]))
         self.version = dict(year="26", month="09")
 
@@ -169,9 +170,40 @@ class FetchTests(unittest.TestCase):
 
     def test_mismatch_rejects_clinvar(self):
         for change in (dict(genes=[dict(symbol="OTHER")]),
-                       dict(variation_set=[dict(variation_name="p.Ala1Glyfs")])):
+                       dict(variation_set=[dict(self.record["variation_set"][0], variation_name="p.Ala1Glyfs")])):
             with patch.dict(self.record, change):
                 self.assertIn("abstention", self.collect())
+
+    def test_same_protein_change_does_not_replace_variant_identity(self):
+        variant = self.record["variation_set"][0]
+        for ids in ([], ["999"], ["123", "999"], ["123", None], ["0123"]):
+            refs = [dict(db_source="dbSNP", db_id=v) for v in ids]
+            refs.append(dict(db_source="other", db_id="123"))
+            with self.subTest(ids=ids), patch.dict(variant, variation_xrefs=refs):
+                result = self.collect()
+                self.assertIn("dbSNP", result["abstention"])
+                self.assertNotIn("conditions", result)
+                self.assertNotIn("echec_technique", result)
+
+    def test_repeated_equivalent_xrefs_are_unambiguous(self):
+        variant = self.record["variation_set"][0]
+        variant["variation_xrefs"].append(dict(db_source="dbSNP", db_id="rs123"))
+        self.assertEqual(self.collect()["dbsnp_verifie"], "rs123")
+
+    def test_wrong_summary_uid_is_a_technical_failure(self):
+        self.record["uid"] = "2"
+        result = self.collect()
+        self.assertTrue(result["echec_technique"])
+        self.assertNotIn("conditions", result)
+
+    def test_invalid_identifiers_are_never_sent(self):
+        for ids in ("1", ["x"], ["0"], [None]):
+            with self.assertRaises(ValueError):
+                clinvar_uid({"esearchresult": {"idlist": ids}})
+        with patch("src.collecte_objectif_b.request_json") as request:
+            for value in ("rs0", "rs001", "rs１２３"):
+                self.assertIn("abstention", fetch_case(dict(self.case, dbsnp=value)))
+            request.assert_not_called()
 
 
 if __name__ == "__main__":  # pragma: no cover
