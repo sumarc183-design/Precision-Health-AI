@@ -1,0 +1,100 @@
+"""Vérifie le parcours d’hypothèse sur PAH uniquement, hors évaluation."""
+
+import json
+import subprocess
+import sys
+import tempfile
+from copy import deepcopy
+from hashlib import sha256
+from pathlib import Path
+
+from src.barriere_abstention import REMOVALS
+from src.check_annotation_demo import DATA_DIR, PAH, PAH_CLINVAR_SOURCE
+
+SOURCES = {
+    "vep": ("controle-pah/mane.json", "4fda0a54de1e0f7e67f97051285c69a7d22946a4a5e522fed84e6cce8834c6df"),
+    "clinvar": PAH_CLINVAR_SOURCE,
+    "opentargets": ("opentargets-pah-source-scores.json",
+                    "afadf0d69644f4a266b454115459e40e01657ccfdc205d1e34d5bc44466c433a"),
+}
+VCF = "annotation_synthetique_pah.vcf"
+VCF_HASH = "cc68752c262785e58758a77907fd72156d5da0c40d5b4da9a711b445d8f12673"
+
+
+def verified(name, digest):
+    raw = (DATA_DIR / name).read_bytes()
+    if sha256(raw).hexdigest() != digest:
+        raise ValueError(f"Empreinte invalide pour {name}.")
+    return raw
+
+
+def remove_one(inputs, mode):
+    modified = deepcopy(inputs)
+    if mode == "sans_condition":
+        modified["clinvar"]["result"]["577"]["germline_classification"]["trait_set"] = []
+    elif mode == "sans_mane":
+        for record in modified["vep"]:
+            for entry in record["transcript_consequences"]:
+                entry.pop("mane_select", None)
+    elif mode == "sans_association":
+        modified["opentargets"]["data"]["target"]["associatedDiseases"] = {"count": 0, "rows": []}
+    elif mode == "complet":
+        return modified
+    else:
+        raise ValueError("Mode inconnu.")
+    if modified == inputs:
+        raise ValueError("Le retrait n’a modifié aucune preuve.")
+    return modified
+
+
+def run_case(folder, inputs, vcf):
+    responses = {}
+    for key, body in inputs.items():
+        raw = json.dumps(body, sort_keys=True).encode()
+        path = folder / f"{key}.json"
+        path.write_bytes(raw)
+        responses[key] = [path.name, sha256(raw).hexdigest()]
+    entry = dict(clinvar_id=PAH.clinvar_id, spdi=PAH.spdi, chromosome=PAH.chromosome,
+                 contig_length=PAH.contig_length, hypothese=PAH.hypothesis,
+                 disease_id=PAH.disease_id, reponses=responses)
+    (folder / "manifest.json").write_bytes(json.dumps({"loci": {"pah": entry}}).encode())
+    (folder / VCF).write_bytes(vcf)
+    # Isoler les chemins temporaires et conserver le vrai code de sortie de main.
+    command = """import sys
+from pathlib import Path
+from src import check_annotation_demo as app
+app.DATA_DIR = Path(sys.argv[1])
+app.LOCUS_MANIFEST = app.DATA_DIR / 'manifest.json'
+app.main(['--locus', 'pah', '--hypothesis', 'complet'])
+"""
+    proc = subprocess.run([sys.executable, "-B", "-X", "utf8", "-c", command, str(folder)],
+                          cwd=DATA_DIR.parent, capture_output=True, timeout=30)
+    if proc.returncode:
+        raise RuntimeError(f"Échec technique de la commande ({proc.returncode}).")
+    return json.loads(proc.stdout)
+
+
+def audit():
+    vcf = verified(VCF, VCF_HASH)
+    inputs = {key: json.loads(verified(*spec)) for key, spec in SOURCES.items()}
+    results = {}
+    for mode in ("complet", *REMOVALS):
+        with tempfile.TemporaryDirectory(dir=DATA_DIR) as name:
+            output = run_case(Path(name), remove_one(inputs, mode), vcf)
+        if mode == "complet":
+            valid = (output.get("statut") == "piste de recherche"
+                     and isinstance(output.get("piste"), str) and bool(output["piste"].strip())
+                     and output.get("motif") is None)
+        else:
+            valid = (output.get("statut") == "données insuffisantes" and "piste" not in output
+                     and str(output.get("motif", "")).startswith(REMOVALS[mode]))
+        results[mode] = {"statut": output.get("statut"), "motif": output.get("motif"),
+                         "conforme": valid}
+    return {"usage": "développement PAH uniquement", "controles": results}
+
+
+if __name__ == "__main__":
+    try:
+        print(json.dumps(audit(), ensure_ascii=False, indent=2))
+    except FileNotFoundError:
+        print(json.dumps({"statut": "données insuffisantes"}, ensure_ascii=False))
