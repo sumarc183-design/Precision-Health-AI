@@ -5,6 +5,13 @@ récupération, empreinte. Une source sans ligne dans ce tableau ne doit pas ser
 
 Registre ouvert le 8 décembre 2026 ; chaque ligne porte sa date de vérification.
 
+## Contrôle bibliographique de développement sur PAH, 21 décembre 2026
+
+| Source | Version | Licence | Vérifié le | Empreinte SHA-256 brute |
+|---|---|---|---|---|
+| [UniProt P00439](https://rest.uniprot.org/uniprotkb/P00439.json?fields=accession,ft_variant), accession et variants | 2026_04 | CC BY 4.0 | 2026-12-21 | `943f76fbbfc16605106ff873b344c3b51d90842e735950a5b8d828eb3317c8fb` |
+| [NCBI ELink, ClinVar 577 vers PubMed](https://eutils.ncbi.nlm.nih.gov/entrez/eutils/elink.fcgi?dbfrom=clinvar&db=pubmed&id=577&retmode=json) | ELink JSON 0.3, instantané du 21 décembre | [Politique NCBI](https://www.ncbi.nlm.nih.gov/home/about/policies/), identifiants et liens publics du NCBI uniquement | 2026-12-21 | `f705ddf8927c81ed601cce0f3309092943f011da723dc253dd03bbcd8b7afc07` |
+
 ## Présélection des preuves du 18 décembre
 
 | Source | Version | Licence indiquée | Vérifié le | Empreinte |
