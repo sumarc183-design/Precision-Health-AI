@@ -198,21 +198,28 @@ ont quelque chose à dire sur le même cas. Ce jeu n'existe pas.
 
 ## 7. Composante de fusion des preuves
 
-Construite progressivement, en capitalisant sur ce qui existe déjà et fonctionne :
-l'**abstention nommée** et la **traçabilité des sources**.
+Une première fusion est exécutable avec `python -B -m src.fusion_preuves`.
+Elle rejoue les deux cas synthétiques de développement sur les réponses locales
+vérifiées. Elle conserve les versions, le statut de revue et les scores par
+source. Elle vérifie la comparaison de catégories et signale les contributions
+EVA et UniProt susceptibles de recouper les références. L’indépendance reste
+non démontrée, même en l’absence de ces contributions.
 
-| Ce qu'elle devra faire | Ce qui existe déjà | Ce qui manque |
-| --- | --- | --- |
-| Agréger plusieurs approches | Une seule approche par moteur | Un format commun de sortie |
-| Identifier leurs contradictions | AlphaMissense et ClinVar divergent déjà sur HbS, et c'est publié | Une règle de confrontation, en code testé |
-| Qualifier le niveau de preuve | Statut de revue ClinVar, scores de sources Open Targets | Une échelle commune, et sa justification |
-| Dire quand l'information est insuffisante | **Contrat de sortie en service**, testé | Son extension aux sorties multiples |
+| Cas | Moteur 1 | Moteur 2 | Moteur 3 |
+| --- | --- | --- | --- |
+| HBB | Discordance ClinVar et AlphaMissense | Association avec contributions UniProt | Données insuffisantes |
+| PAH | Concordance de catégorie | Association avec contributions EVA et UniProt | Données insuffisantes |
 
-La difficulté n'est pas d'agréger : c'est de ne pas fabriquer de la confiance en
-agrégeant. Deux sources d'accord peuvent l'être parce qu'elles dérivent de la
-même donnée — AlphaMissense est étalonné sur des données proches de ClinVar, donc
-leur accord n'est pas une confirmation indépendante. Toute règle de fusion devra
-traiter ce cas avant d'être utilisée.
+Les deux dossiers rendent « données insuffisantes » en conservant les éléments
+disponibles. Le moteur 3 exige un modèle déclaré, le même gène et le même
+allèle SPDI, un témoin et six scénarios d’activité résiduelle. Un profil de
+gène seul ne permet pas de rattacher une simulation à un variant. Le parcours
+complet est testé sur un profil fictif. La concordance des identifiants ne
+valide pas l’attribution biologique.
+
+Cette version ne calcule aucun score global et ne modifie aucun classement.
+La sélection de candidats, la participation du moteur 4, la calibration des
+preuves et la mesure d’un gain indépendant restent à évaluer.
 
 ## 8. Ce que cette architecture ne prétend pas
 
