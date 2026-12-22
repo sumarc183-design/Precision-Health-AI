@@ -165,6 +165,31 @@ class PassageTests(unittest.TestCase):
             run.run_once(**self.options, evidence_sha256=run._hash(evidence))
         self.assertFalse(self.folder.exists())
 
+    def test_thirty_variants_of_one_gene_cannot_reach_the_review_threshold(self):
+        self.draw.unlink()
+        path = self.root / "provenance-objectif-b.json"
+        rows = [dict(gene="G0" if i == 0 else "g0", variant=f"V{i}") for i in range(30)]
+        path.write_bytes(json.dumps(rows).encode())
+        digest = run._hash(path)
+        with self.assertRaisesRegex(ValueError, "variant par gène"):
+            run.inspect_evidence(digest)
+        with self.assertRaisesRegex(ValueError, "variant par gène"):
+            run.run_once(**self.options, evidence_sha256=digest)
+        self.assertFalse(self.folder.exists())
+
+    def test_oversized_evidence_is_rejected_without_reservation(self):
+        self.draw.unlink()
+        path = self.root / "provenance-objectif-b.json"
+        rows = [dict(gene=f"G{i}", variant=f"V{i}") for i in range(121)]
+        path.write_bytes(json.dumps(rows).encode())
+        with self.assertRaisesRegex(ValueError, "plus grand"):
+            run.run_once(**self.options, evidence_sha256=run._hash(path))
+        path.write_bytes(json.dumps(rows[:-1]).encode())
+        result = run.inspect_evidence(run._hash(path))
+        self.assertEqual(result["couples_declares"], 120)
+        self.assertEqual(result["couples_incomplets"], 120)
+        self.assertFalse(self.folder.exists())
+
     def test_provenance_preview_counts_each_pair_once_without_draw(self):
         self.draw.unlink()
         path = self.root / "provenance-objectif-b.json"

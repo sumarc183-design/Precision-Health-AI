@@ -312,6 +312,16 @@ au précontrôle. Sans anomalie détectée, la revue manuelle reste nécessaire.
 Ce résumé ne vérifie ni la couverture du tirage ni l’indépendance réelle.
 Il ne modifie aucun rang et n’autorise aucun calcul sur le test.
 
+### Unité du précontrôle — 22 décembre 2026
+
+Le registre local du tirage accepte au plus 120 couples et un seul variant
+par symbole de gène. La comparaison des symboles ignore la casse pour
+détecter les doublons. Elle ne fusionne pas les synonymes. Deux variants
+du même gène rendent le fichier invalide avant toute réservation. Le
+pilote ne choisit pas lequel conserver. Trente lignes pour un seul gène
+ne peuvent donc plus atteindre le seuil de revue. Trente symboles distincts
+ne garantissent toujours pas trente cas mesurables.
+
 ## Vérification de la barrière d’abstention — 17 décembre 2026
 
 Le pilote exige deux fichiers locaux sous `data/objectif-b/`. Leurs empreintes

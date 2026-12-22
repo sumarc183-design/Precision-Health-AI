@@ -19,6 +19,7 @@ FOLDER = ROOT / "data" / "objectif-b"
 DRAW = "tirage-120-graine-42.json"
 DIGEST = "5a0ec78e4542db0ccea8a2a2d2df4d1ab4b49b3405849783555de18b6c3e1c52"
 PLAN = ROOT / "docs" / "plans" / "PROTOCOLE-MOTEURS-1-2-CLASSEMENT.md"
+DRAW_SIZE = 120
 
 
 def _write(path, item):
@@ -76,7 +77,10 @@ def _read_evidence(digest):
     rows = json.loads(raw, object_pairs_hook=_unique_fields)
     if not isinstance(rows, list):
         raise ValueError("Liste de provenance attendue.")
+    if len(rows) > DRAW_SIZE:
+        raise ValueError("Registre de provenance plus grand que le tirage prévu.")
     evidence = {}
+    genes = set()
     for row in rows:
         if not isinstance(row, dict):
             raise ValueError("Entrée de provenance illisible.")
@@ -85,6 +89,10 @@ def _read_evidence(digest):
             raise ValueError("Identifiant de provenance absent ou ambigu.")
         if key in evidence:
             raise ValueError("Provenance dupliquée.")
+        gene = key[0].casefold()
+        if gene in genes:
+            raise ValueError("Un seul variant par gène est permis dans le registre de provenance.")
+        genes.add(gene)
         evidence[key] = row
     return evidence
 
@@ -149,7 +157,7 @@ def run_once(*, transport, sources, plan_sha256, evidence_sha256=None,
     if sha256(content).hexdigest() != DIGEST:
         raise ValueError("Tirage altéré.")
     cases = json.loads(content)
-    if len(cases) != 120 or len({c["gene"] for c in cases}) != 120:
+    if len(cases) != DRAW_SIZE or len({c["gene"].casefold() for c in cases}) != DRAW_SIZE:
         raise ValueError("Tirage incomplet ou doublon.")
     if not set(controls["references"]) <= {c["variant"] for c in cases}:
         raise ValueError("Référence d'abstention absente du tirage.")
