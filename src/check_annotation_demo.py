@@ -49,6 +49,23 @@ PAH = ReferenceAllele(
     133275309, "MONDO_0009861",
     "Examiner les preuves reliant le variant PAH p.Arg408Trp à la phénylcétonurie.",
 )
+# Empreintes brutes et normalisées du registre docs/SOURCES.md.
+VEP_SOURCES = {
+    HBS: (
+        "rs334",
+        ("f40aab25ac6ac2bec47f649a8d77bd219968c4e7f7db5da6c1806c24794d5ab0",
+         "eca5fad061aa38e280f2733472f7bbbff707515c761b888ecc8dca846437ae67"),
+        ("8c2717e7cc1aa8eabc5c091042af1c33e2ffe7d2f5a637222241a6546de59d10",
+         "7ff04b2e043baef3f90cba122653561aa2943602b3cb27bdc18c2028a7d1e1f8"),
+    ),
+    PAH: (
+        "rs5030858",
+        ("cbd3d1d26e893028c1b3f882eb57585f480114ea52353b3eb8f0a0b6638078ae",
+         "69c0439c1662b75c6683cc15700e99e5e2e4b8327f8a99d46a4f99f0c23fd95e"),
+        ("3ee6658751cc46b7e0862e3a1fe4661f5d3cca4904ac2b6adaa87c2337604740",
+         "2118bf30036a8e01b2557722dc490fe1e48d6f612de2382f83c3d35169d09347"),
+    ),
+}
 HBS_CLINVAR_SOURCE = (
     "clinvar-15333.json",
     "9c13cc426d011c201bd63d487b1bb4565dd167782a3902a235fb0a041bc608e0",
@@ -555,30 +572,13 @@ def main(argv: list[str] | None = None) -> None:
         if args.locus:
             vep = load_verified_response(*sources["vep"])
             allele = resolve_transcript(vep, allele)
-        elif args.pah and args.hypothesis:
-            vep = load_verified_response(
-                "ensembl116-pah-synthetique.json",
-                "3ee6658751cc46b7e0862e3a1fe4661f5d3cca4904ac2b6adaa87c2337604740",
-                "2118bf30036a8e01b2557722dc490fe1e48d6f612de2382f83c3d35169d09347",
-            )
-        elif args.pah_evidence or args.pah:
-            vep = load_verified_response(
-                "ensembl116-rs5030858.json",
-                "cbd3d1d26e893028c1b3f882eb57585f480114ea52353b3eb8f0a0b6638078ae",
-                "69c0439c1662b75c6683cc15700e99e5e2e4b8327f8a99d46a4f99f0c23fd95e",
-            )
-        elif args.synthetic or args.hypothesis:
-            vep = load_verified_response(
-                "ensembl116-hbs-synthetique.json",
-                "8c2717e7cc1aa8eabc5c091042af1c33e2ffe7d2f5a637222241a6546de59d10",
-                "7ff04b2e043baef3f90cba122653561aa2943602b3cb27bdc18c2028a7d1e1f8",
-            )
         else:
-            vep = load_verified_response(
-                "ensembl116-rs334.json",
-                "f40aab25ac6ac2bec47f649a8d77bd219968c4e7f7db5da6c1806c24794d5ab0",
-                "eca5fad061aa38e280f2733472f7bbbff707515c761b888ecc8dca846437ae67",
-            )
+            case = PAH if args.pah_evidence else allele
+            rs, by_id, by_region = VEP_SOURCES[case]
+            if args.hypothesis or (args.synthetic and not args.pah_evidence):
+                vep = load_verified_response(f"ensembl116-{case.case_id}-synthetique.json", *by_region)
+            else:
+                vep = load_verified_response(f"ensembl116-{rs}.json", *by_id)
         if args.pah_evidence:
             clinvar = load_verified_response(*PAH_CLINVAR_SOURCE)
             print(json.dumps(compare_variant_evidence(vep, clinvar, PAH), ensure_ascii=False))

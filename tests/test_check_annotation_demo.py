@@ -11,6 +11,16 @@ from src import check_annotation_demo
 
 
 class AnnotationDemoTests(unittest.TestCase):
+    def test_vep_archives_match_the_registered_digests(self):
+        registry = (Path(__file__).resolve().parents[1] / "docs/SOURCES.md").read_text(
+            encoding="utf-8")
+        sources = check_annotation_demo.VEP_SOURCES
+        self.assertEqual(set(sources), {check_annotation_demo.HBS, check_annotation_demo.PAH})
+        hashes = [h for _, by_id, by_region in sources.values() for h in (*by_id, *by_region)]
+        self.assertEqual(len(set(hashes)), 8)
+        for digest in hashes:
+            self.assertIn(digest, registry)
+
     def test_vep_checksum_accepts_reordered_keys_and_rejects_changed_values(self):
         original = b'{"b":2,"a":[1,2]}'
         canonical = b'{"a":[1,2],"b":2}'

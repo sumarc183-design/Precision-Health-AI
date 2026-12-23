@@ -2,22 +2,10 @@
 import json
 
 from src.check_annotation_demo import (
-    HBS, PAH, abstention, load_verified_response, valid_score, vcf_variant_fields,
+    HBS, PAH, VEP_SOURCES, abstention, load_verified_response, valid_score, vcf_variant_fields,
 )
 
-# Empreintes brutes et normalisées du registre docs/SOURCES.md.
-ARCHIVES = (
-    (HBS, "rs334",
-     ("f40aab25ac6ac2bec47f649a8d77bd219968c4e7f7db5da6c1806c24794d5ab0",
-      "eca5fad061aa38e280f2733472f7bbbff707515c761b888ecc8dca846437ae67"),
-     ("8c2717e7cc1aa8eabc5c091042af1c33e2ffe7d2f5a637222241a6546de59d10",
-      "7ff04b2e043baef3f90cba122653561aa2943602b3cb27bdc18c2028a7d1e1f8")),
-    (PAH, "rs5030858",
-     ("cbd3d1d26e893028c1b3f882eb57585f480114ea52353b3eb8f0a0b6638078ae",
-      "69c0439c1662b75c6683cc15700e99e5e2e4b8327f8a99d46a4f99f0c23fd95e"),
-     ("3ee6658751cc46b7e0862e3a1fe4661f5d3cca4904ac2b6adaa87c2337604740",
-      "2118bf30036a8e01b2557722dc490fe1e48d6f612de2382f83c3d35169d09347")),
-)
+ARCHIVES = tuple((case, *sources) for case, sources in VEP_SOURCES.items())
 
 
 def index(response, case, rs=None):
