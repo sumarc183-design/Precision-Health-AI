@@ -345,4 +345,4 @@ nouvelles, ni qu’ils en classent.
 - [Revue des technologies, cas HBB et PAH](../REVUE-TECHNOLOGIES.md)
 - [Audit d'admissibilité de CellGemma](../CONTAMINATION.md)
 - [Registre des versions et empreintes](../SOURCES.md)
-- [Essais PharmCAT et mesures locales](../../README.md#essai-de-charge-du-matcher)
+- [Essais PharmCAT et mesures locales](../PHARMCAT.md#essai-de-charge-du-matcher)
