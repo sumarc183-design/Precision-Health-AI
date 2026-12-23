@@ -22,6 +22,9 @@ Fiche consultée pour la présélection uniquement, sans import des tables
 de scores dans les moteurs. Les autres liens de la [revue de faisabilité](plans/REVUE-PREUVES-AVAL.md)
 sont bibliographiques. Aucun jeu de ces publications n’est utilisé.
 
+**Version commerciale (note du 23 décembre 2026)** : MaveDB OTC (CC BY-NC-SA) n'entre pas dans le
+produit. Seules les sources dont la licence permet la vente y sont reprises.
+
 ## Modèles
 
 | Source | Version | Licence | Vérifié le | Empreinte |

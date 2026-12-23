@@ -187,6 +187,11 @@ obligatoire.
 déclarent aucune licence sur Hugging Face. Cette contrainte ne concerne que
 STATE lui-même : voir la correction 4 ci-dessus, MAP n'en dépend pas.
 
+**Version commerciale (note du 23 décembre 2026)** : STATE n'est appelé nulle part dans le code et
+n'entre pas dans le produit. Pour le moteur 3, la version commerciale ne retient que des briques
+sous licence permissive, comme Tahoe-x1 (Apache-2.0) et MAP (MIT). Si STATE devenait utile, il
+faudrait d'abord l'accord d'Arc Institute.
+
 ## Récupérable sans signature, exécutable ici
 
 C'est la question qui décide, avant la performance annoncée. Les tailles sont

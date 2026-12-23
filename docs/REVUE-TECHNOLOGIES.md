@@ -19,6 +19,12 @@ distantes. L'essai et ses limites sont documentés ci-dessous pour Q1 et Q5.
 | Open Targets | Apache-2.0 | gène, maladie, médicament | associations cible–maladie–médicament | 2 | oui |
 | GenoSiS | **aucune licence déclarée** | génotypes à l'échelle d'une biobanque | cohortes de patients similaires | comparaison de cohortes, complément du moteur 1 | dernier dépôt avr. 2024 |
 
+> **Version commerciale (note du 23 décembre 2026).** AlphaGenome 2 et DeepRare ne sont appelés
+> nulle part dans le code et n'entrent pas dans le produit. La version commerciale ne repose que sur
+> des briques sous licence permissive : AlphaMissense (prédictions CC BY 4.0), Open Targets
+> (Apache-2.0). Si l'une des deux devient utile au produit, il faudra d'abord l'accès commercial
+> d'AlphaGenome ou l'accord des auteurs de DeepRare.
+
 ## Trois obstacles à traiter avant tout usage
 
 ### 1. Exomiser est sous AGPL-3.0, et ce dépôt est sous tous droits réservés
