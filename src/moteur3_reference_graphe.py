@@ -80,22 +80,45 @@ def reachable_metabolites(
 ) -> frozenset[str]:
     """Métabolites atteignables depuis l'ensemble de départ, réactions coupées mises à part.
 
-    Le parcours répète un passage sur toutes les réactions jusqu'à ce qu'aucune
-    n'ajoute plus rien. L'ordre des réactions ne change donc pas le résultat :
-    c'est ce qui rend la référence reproductible sans graine.
+    Le premier passage résout les directions déjà accessibles. Pour les autres,
+    chaque substrat manquant débloque une seule fois les directions qui l’attendent.
     """
     cut = {str(identifier) for identifier in blocked}
-    usable = [reaction for reaction in reactions if reaction.identifier not in cut]
-    frontier = set(seeds)
-    changed = True
-    while changed:
-        changed = False
-        for reaction in usable:
-            for needed, produced in reaction.directions():
-                if needed <= frontier and not produced <= frontier:
-                    frontier |= produced
-                    changed = True
-    return frozenset(frontier)
+    reached = set(seeds)
+    pending = []
+    initial_size = len(reached)
+    for reaction in reactions:
+        if reaction.identifier in cut:
+            continue
+        for needed, produced in reaction.directions():
+            if needed <= reached:
+                reached.update(produced)
+            elif not produced <= reached:
+                pending.append((needed, produced))
+
+    if not pending or len(reached) == initial_size:
+        return frozenset(reached)
+
+    # Construire l’index avant de propager pour compter chaque arrivée une fois.
+    waiting: dict[str, list[int]] = {}
+    remaining = []
+    ready = []
+    for i, (needed, _) in enumerate(pending):
+        missing = needed - reached
+        remaining.append(len(missing))
+        if not missing:
+            ready.append(i)
+        for key in missing:
+            waiting.setdefault(key, []).append(i)
+    while ready:
+        _, produced = pending[ready.pop()]
+        for key in produced - reached:
+            reached.add(key)
+            for i in waiting.pop(key, ()):
+                remaining[i] -= 1
+                if remaining[i] == 0:
+                    ready.append(i)
+    return frozenset(reached)
 
 
 def lost_metabolites(
@@ -108,8 +131,10 @@ def lost_metabolites(
     compté comme une perte — le compter gonflerait la référence et rendrait la
     comparaison trop facile à gagner.
     """
-    if not list(blocked):
+    blocked = tuple(blocked)
+    if not blocked:
         raise InsufficientData("Une perte demande au moins une réaction coupée.")
+    seeds = frozenset(seeds)
     intact = reachable_metabolites(reactions, seeds)
     after = reachable_metabolites(reactions, seeds, blocked=blocked)
     return intact - after

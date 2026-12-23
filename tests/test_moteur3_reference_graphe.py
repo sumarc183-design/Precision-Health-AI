@@ -7,6 +7,7 @@ réversibles, et le fait qu'une voie de contournement empêche la perte.
 
 from __future__ import annotations
 
+import random
 import unittest
 
 from src.classement_moteurs_1_2 import InsufficientData
@@ -26,6 +27,43 @@ class ReachabilityTests(unittest.TestCase):
             Reaction("R2", ["B", "C"], ["D"]),
             Reaction("R3", ["D"], ["E"]),
         ]
+
+    def test_single_use_iterators(self):
+        for seeds in (["A", "C"], iter(["A", "C"])):
+            self.assertEqual(lost_metabolites(self.reactions, seeds, iter(["R3"])), {"E"})
+        with self.assertRaises(InsufficientData):
+            lost_metabolites(self.reactions, iter(["A"]), iter([]))
+
+    def test_deferred_directions_fire_once(self):
+        reactions = [
+            Reaction("join", ["B", "C"], ["D"]),
+            Reaction("b", ["A"], ["B"]),
+            Reaction("duplicate", ["A"], ["B"]),
+            Reaction("c", ["A"], ["C"]),
+            Reaction("source", [], ["A"]),
+        ]
+        self.assertEqual(reachable_metabolites(reactions, []), set("ABCD"))
+        self.assertEqual(reachable_metabolites(reactions, [], ["c"]), set("AB"))
+
+    def test_same_closure_as_full_scan(self):
+        rng = random.Random(2312)
+        nodes = list("ABCDEFGHIJKL")
+        for trial in range(500):
+            reactions = [Reaction(str(i), rng.sample(nodes, rng.randrange(4)),
+                                  rng.sample(nodes, rng.randrange(4)), rng.choice([True, False]))
+                         for i in range(rng.randrange(25))]
+            cut = {r.identifier for r in reactions if rng.random() < 0.2}
+            seeds = rng.sample(nodes, rng.randrange(5))
+            expected = set(seeds)
+            previous = -1
+            while previous != len(expected):
+                previous = len(expected)
+                for reaction in reactions:
+                    if reaction.identifier not in cut:
+                        for needed, produced in reaction.directions():
+                            if needed <= expected:
+                                expected.update(produced)
+            self.assertEqual(reachable_metabolites(reactions, seeds, cut), expected, trial)
 
     def test_all_substrates_are_required(self) -> None:
         """Sans C, R2 ne peut pas avancer : la forme permissive serait fausse."""
