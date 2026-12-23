@@ -4,8 +4,10 @@ import math
 
 from src.classement_moteurs_1_2 import InsufficientData
 from src.controle_classement_metabolique import rank_with_mechanism
-from src.flux_integration import TOL
 from src.precontrole_moteur_1_3 import ACTIVITIES
+
+# Même seuil que le calcul archivé, sans charger le solveur pour lire un profil.
+TOL = 1e-7
 
 
 def capacity_signal(report, gene):
