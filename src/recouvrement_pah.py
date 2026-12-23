@@ -22,7 +22,7 @@ def verified(path, digest):
     return json.loads(raw)
 
 
-def extract(uniprot, clinvar, links, targets):
+def publications(uniprot, clinvar, links):
     """Relie la substitution exacte aux publications, sans mélanger les allèles."""
     record = clinvar["result"]["577"]
     if record["accession_version"] != "VCV000000577.156":
@@ -44,6 +44,11 @@ def extract(uniprot, clinvar, links, targets):
                   if d["dbto"] == "pubmed" and d["linkname"] == "clinvar_pubmed"]
     u = {e["id"] for e in feature["evidences"] if e.get("source") == "PubMed"}
     c = set(citations["links"])
+    return u, c
+
+
+def extract(uniprot, clinvar, links, targets):
+    u, c = publications(uniprot, clinvar, links)
     target = targets["data"]["target"]
     if target["approvedSymbol"] != "PAH" or target["id"] != "ENSG00000171759":
         raise ValueError("Cible inattendue.")
