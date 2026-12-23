@@ -47,6 +47,37 @@ class PassageTests(unittest.TestCase):
                                      ("rest.ensembl.org", "api.platform.opentargets.org",
                                       "eutils.ncbi.nlm.nih.gov")})
 
+    def register(self, count=30, *, foreign=False, overlap=False, missing=False):
+        path = self.root / "provenance-objectif-b.json"
+        truth = dict(pmids=["1"], organismes=["demo:a"])
+        source = dict(pmids=["2"], organismes=["demo:b"])
+        rows = [dict(gene=f"G{i}", variant="V", uniprot=truth, clinvar=source,
+                     opentargets=source) for i in range(count)]
+        if foreign:
+            rows[0]["gene"] = "outside"
+        if overlap:
+            rows[0]["clinvar"] = truth
+        if missing:
+            del rows[0]["opentargets"]
+        path.write_bytes(json.dumps(rows).encode())
+        self.options["evidence_sha256"] = run._hash(path)
+        return path
+
+    def test_ineligible_provenance_never_consumes_the_draw(self):
+        self.draw.unlink()
+        with patch.object(run, "fetch_case") as collect:
+            for setup in (None, {"count": 29}, {"overlap": True}, {"missing": True}, {}):
+                with self.subTest(setup=setup):
+                    if setup is not None:
+                        path = self.register(**setup)
+                        if not setup:
+                            path.unlink()
+                    result = run.run_once(**self.options)
+                    self.assertFalse(result["passage_lance"])
+                    self.assertEqual(result["statut"], "données insuffisantes")
+                    self.assertFalse(self.folder.exists())
+            collect.assert_not_called()
+
     def test_missing_or_changed_controls_do_not_consume_the_test(self):
         with self.assertRaisesRegex(ValueError, "empreintes"):
             run.run_once(**dict(self.options, panel_sha256=None))
@@ -122,6 +153,7 @@ class PassageTests(unittest.TestCase):
         self.assertFalse(run.check_controls([], self.rows[:15])["valide"])
 
     def test_only_one_concurrent_start(self):
+        self.register()
         def launch(_):
             try:
                 return run.run_once(**self.options)["decision"]
@@ -132,6 +164,7 @@ class PassageTests(unittest.TestCase):
         self.assertTrue((self.folder / "fin.json").exists())
 
     def test_corruption_stops_before_transport_and_preserves_lock(self):
+        self.register()
         self.draw.write_bytes(b"[]")
         with self.assertRaises(ValueError):
             run.run_once(**self.options)
@@ -140,6 +173,7 @@ class PassageTests(unittest.TestCase):
             run.run_once(**self.options)
 
     def test_missing_source_prevents_reservation(self):
+        self.register()
         self.options["sources"].clear()
         with self.assertRaises(ValueError):
             run.run_once(**self.options)
@@ -210,24 +244,22 @@ class PassageTests(unittest.TestCase):
         self.assertFalse(self.folder.exists())
 
     def test_foreign_provenance_requires_draw_but_prevents_collection(self):
-        path = self.root / "provenance-objectif-b.json"
-        path.write_bytes(b'[{"gene":"outside","variant":"V"}]')
+        self.register(foreign=True)
         with patch.object(run, "fetch_case") as collect, self.assertRaisesRegex(ValueError, "étrangère"):
-            run.run_once(**self.options, evidence_sha256=run._hash(path))
+            run.run_once(**self.options)
         collect.assert_not_called()
         self.assertTrue((self.folder / "debut.json").exists())
 
     def test_evidence_is_sealed_but_never_sent_to_the_engines(self):
-        evidence = self.root / "provenance-objectif-b.json"
-        evidence.write_bytes(b'[{"gene":"G0","variant":"V","uniprot":{}}]')
+        evidence = self.register()
         def fake(case, **kwargs):
             self.assertEqual(set(case), {"gene", "variant", "change", "dbsnp"})
-            if case["gene"] not in ("G0", "G1"):
+            if case["gene"] not in ("G0", "G30"):
                 return dict(case, abstention="indisponible")
             return dict(case, candidates=[{"id": "MONDO:1"}], conditions=[])
         with patch.object(run, "fetch_case", side_effect=fake):
-            result = run.run_once(**self.options, evidence_sha256=run._hash(evidence))
-        self.assertEqual(len(result["provenance"]["lacunes"]), 2)
+            result = run.run_once(**self.options)
+        self.assertEqual(len(result["provenance"]["lacunes"]), 1)
         self.assertEqual(result["decision"], "non mesurable")
         start = json.loads((self.folder / "debut.json").read_bytes())
         self.assertEqual(start["provenance_sha256"], run._hash(evidence))
@@ -244,6 +276,7 @@ class PassageTests(unittest.TestCase):
         self.assertEqual((self.root / "reponse-0001.bin").read_bytes(), raw)
 
     def test_masking_and_interruption(self):
+        self.register()
         def stop(case, **kwargs):
             self.assertNotIn("verite", case)
             raise RuntimeError("interruption")

@@ -47,6 +47,8 @@ from src.classement_moteurs_1_2 import (
     reciprocal_rank,
 )
 
+MIN_MEASURABLE = 30
+
 #: Les quatre bras, dans l'ordre où le protocole les nomme.
 ARMS = ("P", "A", "B", "C")
 
@@ -243,7 +245,7 @@ def retrieval_decision(result, *, independent=False, controls=None):
     if (provenance.get("effectif") != result["cas_mesurables"]
             or provenance.get("recouvrements") != [] or provenance.get("lacunes") != []
             or independent is not True or not barrier or not barrier["valide"]
-            or result["cas_mesurables"] < 30
+            or result["cas_mesurables"] < MIN_MEASURABLE
             or result["echecs_recuperation"] > 5):
         return "non mesurable"
     lower = result["comparaisons"]["C-B"]["borne_basse"]

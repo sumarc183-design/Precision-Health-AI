@@ -11,7 +11,7 @@ from pathlib import Path
 
 from src.collecte_objectif_b import fetch_case
 from src.barriere_abstention import check_controls
-from src.mesure_objectif_b import measure, retrieval_decision
+from src.mesure_objectif_b import MIN_MEASURABLE, measure, retrieval_decision
 from src.provenance_objectif_b import check_provenance
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -99,7 +99,15 @@ def _read_evidence(digest):
 
 def inspect_evidence(digest):
     """Résumé des déclarations seules. Aucun accès aux vérités ni au tirage."""
-    evidence = _read_evidence(digest)
+    return _summarize_evidence(_read_evidence(digest))
+
+
+def ready_for_review(summary):
+    return (summary.get("statut") == "revue manuelle requise"
+            and summary.get("couples_declares", 0) >= MIN_MEASURABLE)
+
+
+def _summarize_evidence(evidence):
     pairs = [({"gene": gene, "variant": variant}, {}) for gene, variant in evidence]
     audit = check_provenance(pairs, evidence.values())
     return {
@@ -140,7 +148,14 @@ def run_once(*, transport, sources, plan_sha256, evidence_sha256=None,
             "barriere": barrier,
             "passage_lance": False,
         }
-    evidence = _read_evidence(evidence_sha256) if evidence_sha256 is not None else {}
+    try:
+        evidence = _read_evidence(evidence_sha256) if evidence_sha256 else {}
+    except FileNotFoundError:
+        evidence = {}
+    summary = _summarize_evidence(evidence)
+    if not ready_for_review(summary):
+        return {"decision": "non mesurable", "statut": "données insuffisantes",
+                "passage_lance": False, "barriere": barrier, "provenance": summary}
     for host in ("rest.ensembl.org", "api.platform.opentargets.org", "eutils.ncbi.nlm.nih.gov"):
         if not all(str(sources.get(host, {}).get(k) or "").strip() for k in ("version", "licence")):
             raise ValueError("Registre incomplet.")

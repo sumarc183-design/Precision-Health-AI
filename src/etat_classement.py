@@ -42,8 +42,7 @@ def inspect(*, panel=None, sorties=None, provenance=None):
         if barrier["fausses_pistes"]:
             result["statut"] = "échec de la barrière d’abstention"
         elif (barrier["valide"] and not result["reservation_existante"]
-              and result.get("provenance", {}).get("statut") == "revue manuelle requise"
-              and result["provenance"]["couples_declares"] >= 30):
+              and pilot.ready_for_review(result.get("provenance", {}))):
             result["statut"] = "revue manuelle requise"
     return result
 

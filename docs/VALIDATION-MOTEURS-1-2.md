@@ -354,3 +354,20 @@ La vérification porte sur les sorties fournies. Elle ne prouve ni leur
 origine, ni l’exécution correcte des retraits. Les tests de ce contrôle
 emploient des sorties fictives. Les résultats historiques n’ont pas été
 recalculés et la barrière scientifique reste à valider.
+
+## Protection du passage unique du 23 décembre 2026
+
+Le pilote et la commande de précontrôle appliquent le même minimum de
+30 couples déclarés sur des gènes distincts avant d’envisager la revue.
+Après vérification de la barrière d’abstention, le pilote refuse désormais
+la réservation si le registre ou son empreinte manque, si le seuil n’est
+pas atteint, ou si une déclaration est incomplète ou recoupe la référence.
+Une empreinte erronée reste une erreur. Aucune ligne problématique ne doit
+être retirée pour satisfaire ce contrôle.
+
+Ce changement s’applique avant la lecture des cas. Il ne rend pas les
+déclarations exhaustives. Si un cas mesurable manque au registre une fois
+le tirage ouvert, il reste dans le calcul descriptif et bloque le gain.
+Le pilote ne certifie jamais l’indépendance lui-même. Une revue indépendante
+et un plan commité restent nécessaires. Le plafond de 27 cas de la strate
+métabolique reste inchangé. Aucun passage n’a été lancé.
