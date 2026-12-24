@@ -22,13 +22,18 @@ def medianes(y):
     return np.where(np.isfinite(v[:, :, 2]), v[:, :, 1], v[:, :, :2].mean(axis=2))
 
 
-def poids(x, z):
+def standardiser(x, z):
     centre, ecart = x.mean(axis=0), x.std(axis=0)
     garder = ecart > 0
     if not garder.any():
         raise ValueError("Aucune variable informative.")
     a = (x[:, garder] - centre[garder]) / ecart[garder]
     b = (z[:, garder] - centre[garder]) / ecart[garder]
+    return a, b
+
+
+def poids(x, z):
+    a, b = standardiser(x, z)
     gram = a @ a.T
     croise = b @ a.T
     ridge = np.linalg.solve(gram + np.eye(len(a)), croise.T).T
@@ -154,18 +159,18 @@ def scenarios(x, y, groupes, plaques, graines=range(2312, 2322)):
             "synthese": synthese(rapports), "essais": rapports}
 
 
-def autorise():
+def autorise(protocole=PROTOCOLE, empreinte=EMPREINTE):
     import subprocess
     commit = revision()
     if not commit:
         return False
-    plan = subprocess.run(["git", "show", f"{commit}:{PROTOCOLE}"], cwd=RACINE,
+    plan = subprocess.run(["git", "show", f"{commit}:{protocole}"], cwd=RACINE,
                           capture_output=True)
-    return (plan.returncode == 0 and hashlib.sha256(plan.stdout).hexdigest() == EMPREINTE
-            and (RACINE / PROTOCOLE).read_bytes() == plan.stdout)
+    return (plan.returncode == 0 and hashlib.sha256(plan.stdout).hexdigest() == empreinte
+            and (RACINE / protocole).read_bytes() == plan.stdout)
 
 
-def execution(data):
+def charger_dp7(data):
     if not autorise():
         return missing("protocole interne non commité ou modifié")
     brut = (data / "controle-depmap" / "liste-DP7.json").read_bytes()
@@ -184,7 +189,12 @@ def execution(data):
                    lignes(f, axes.EMPREINTES[axes.ARN], set(ids))}
     if any(len(profils.get(m, [])) != 19193 for m in ids):
         return missing("profil incomplet")
-    return scenarios(np.array([profils[m] for m in ids]), y, [lots[m] for m in ids], plaques)
+    return (np.array([profils[m] for m in ids]), y, [lots[m] for m in ids], plaques)
+
+
+def execution(data):
+    entrees = charger_dp7(data)
+    return entrees if isinstance(entrees, dict) else scenarios(*entrees)
 
 
 if __name__ == "__main__":
