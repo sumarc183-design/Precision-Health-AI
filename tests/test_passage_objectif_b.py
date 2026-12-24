@@ -47,6 +47,29 @@ class PassageTests(unittest.TestCase):
                                      ("rest.ensembl.org", "api.platform.opentargets.org",
                                       "eutils.ncbi.nlm.nih.gov")})
 
+    def test_trace_par_retrait_incluant_une_seule_source_modifiee(self):
+        from src.barriere_abstention import SOURCES_RETRAITS
+
+        intact = {k: sha256(k.encode()).hexdigest() for k in SOURCES_RETRAITS.values()}
+        for row in self.rows:
+            if row["mode"] == "historique":
+                continue
+            row["empreintes"] = intact.copy()
+            if row["mode"] != "complet":
+                row["empreintes"][SOURCES_RETRAITS[row["mode"]]] = "1" * 64
+        self.assertTrue(run.check_controls(["V"], self.rows)["valide"])
+        retrait = next(row for row in self.rows if row["mode"] == "sans_mane")
+        for essai in (intact, None, dict(intact, vep="?", clinvar="2" * 64),
+                      dict(intact, vep="1" * 64, clinvar="2" * 64)):
+            retrait["empreintes"] = essai
+            self.assertEqual(run.check_controls(["V"], self.rows)["invalides"],
+                             [("V", "sans_mane")])
+        del retrait["empreintes"]
+        retrait["sortie"] = {"statut": "piste de recherche", "piste": "fictive"}
+        result = run.check_controls(["V"], self.rows)
+        self.assertFalse(result["valide"])
+        self.assertEqual(result["fausses_pistes"], [("V", "sans_mane")])
+
     def register(self, count=30, *, foreign=False, overlap=False, missing=False):
         path = self.root / "provenance-objectif-b.json"
         truth = dict(pmids=["1"], organismes=["demo:a"])

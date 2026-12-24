@@ -531,6 +531,32 @@ class LocusManifestTests(unittest.TestCase):
         }}}
         return vep, platform, clinvar
 
+    def test_temoin_et_trois_retraits_sur_un_locus_fictif_hors_pah(self):
+        from dataclasses import replace
+        from src.barriere_abstention import check_controls
+        from src.controles_pah import controles_reference
+
+        allele = replace(check_annotation_demo.HBS, case_id="fictif", clinvar_id="9999999",
+                         hypothesis="Hypothèse fictive de contrôle.")
+        vep, platform, clinvar = self.responses(allele)
+        vep[0]["transcript_consequences"][0]["mane_select"] = "MANE_DEMO"
+        inputs = dict(vep=vep, clinvar=clinvar, opentargets=platform)
+        initial = json.dumps(inputs)
+        with tempfile.TemporaryDirectory(dir=check_annotation_demo.DATA_DIR.parent) as tmp:
+            rows = controles_reference(allele, inputs, tmp)
+            self.assertEqual(list(Path(tmp).iterdir()), [])
+        self.assertEqual(json.dumps(inputs), initial)
+        result = check_controls([allele.case_id], rows)
+        self.assertEqual(result["recus"], 4)
+        self.assertEqual(result["invalides"], [])
+        self.assertEqual(result["fausses_pistes"], [])
+        self.assertEqual(len(result["manquants"]), 15)
+        self.assertFalse(result["valide"])
+        complet = rows[0]["empreintes"]
+        for row, source in zip(rows[1:], ("clinvar", "vep", "opentargets")):
+            changes = [k for k in complet if complet[k] != row["empreintes"][k]]
+            self.assertEqual(changes, [source])
+
     def run_case(self, directory, allele, argv):
         vep, platform, clinvar = self.responses(allele)
         archives = {

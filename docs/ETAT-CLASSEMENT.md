@@ -26,3 +26,26 @@ Le nombre de gènes distincts, la couverture effective du tirage et le
 nombre de cas mesurables ne se déduisent pas de ce seul compte.
 Cette commande ne lit pas le tirage, ne réserve aucun passage, ne fait
 aucune requête et ne rend jamais de verdict de gain.
+
+## Vérification des retraits sur données fictives, 24 décembre 2026
+
+Le [générateur de contrôles](../src/controles_pah.py) accepte maintenant
+un autre identifiant ClinVar que celui de PAH. Sur un témoin fictif,
+il exécute la commande complète dans quatre répertoires isolés. Le témoin
+intact doit produire une piste. Les trois autres essais retirent chacun
+une preuve et doivent s'abstenir pour le motif prévu.
+
+Chaque exécution conserve dans son résultat les empreintes des trois
+réponses utilisées. Si une ligne de référence comporte ces empreintes,
+le [contrôle](../src/barriere_abstention.py) les exige pour toutes les
+références, témoin intact compris. Il rejette un retrait sans modification,
+une modification sur la mauvaise source ou plusieurs sources modifiées.
+La comparaison des empreintes ne garantit pas la nature exacte du changement
+dans une source. Les anciens formats sans empreintes individuelles ne
+bénéficient pas de ce contrôle supplémentaire.
+
+Le test de bout en bout vérifie les quatre sorties et constate aussi que
+les quinze lignes historiques manquent toujours. Les réponses archivées
+des interfaces et les motifs publiés ne suffisent pas à reconstituer les
+sorties originales. Aucun résultat historique simulé ne doit compléter
+le panel réel. Le tirage des 120 cas et la validation DP8 restent fermés.

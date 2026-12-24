@@ -1,6 +1,7 @@
 """Vérifie les sorties déjà produites, sans relancer les quinze loci."""
 
 import json
+import re
 from hashlib import sha256
 from pathlib import Path
 
@@ -32,6 +33,31 @@ def historical_reasons():
     }
 
 
+SOURCES_RETRAITS = {
+    "sans_condition": "clinvar",
+    "sans_mane": "vep",
+    "sans_association": "opentargets",
+}
+
+
+def _traces_invalides(traces, references):
+    """Si des empreintes sont fournies, chaque retrait doit changer sa seule source."""
+    def conforme(valeurs):
+        return (isinstance(valeurs, dict) and set(valeurs) == set(SOURCES_RETRAITS.values())
+                and all(isinstance(v, str) and re.fullmatch(r"[a-f0-9]{64}", v)
+                        for v in valeurs.values()))
+
+    for cas in references:
+        intact = traces.get((cas, "complet"))
+        if not conforme(intact):
+            yield (cas, "complet")
+            continue
+        for mode, source in SOURCES_RETRAITS.items():
+            essai = traces.get((cas, mode))
+            if not conforme(essai) or {k for k in intact if intact[k] != essai[k]} != {source}:
+                yield (cas, mode)
+
+
 def check_controls(references, rows):
     """Un témoin intact et trois retraits pour chaque référence préenregistrée."""
     historical = historical_reasons()
@@ -43,6 +69,7 @@ def check_controls(references, rows):
         raise ValueError("Référence vide ou dupliquée.")
     expected.update((key, mode) for key in references for mode in ("complet", *REMOVALS))
     seen, failures, invalid = set(), [], []
+    traces = {}
     for row in rows:
         if not isinstance(row, dict) or not all(isinstance(row.get(k), str) for k in ("cas", "mode")):
             raise ValueError("Identifiant ou mode du contrôle illisible.")
@@ -51,6 +78,8 @@ def check_controls(references, rows):
             raise ValueError("Contrôle inattendu ou dupliqué.")
         seen.add(key)
         _, mode = key
+        if mode != "historique" and "empreintes" in row:
+            traces[key] = row["empreintes"]
         output = row.get("sortie")
         if not isinstance(output, dict):
             invalid.append(key)
@@ -72,6 +101,8 @@ def check_controls(references, rows):
             if (status != "données insuffisantes" or not isinstance(message, str)
                     or not message.startswith(reason)):
                 invalid.append(key)
+    if traces:
+        invalid.extend((set(_traces_invalides(traces, references)) & seen) - set(invalid))
     missing = sorted(expected - seen)
     return {
         "references": len(references),

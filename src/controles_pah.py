@@ -1,4 +1,4 @@
-"""Vérifie le parcours d’hypothèse sur PAH uniquement, hors évaluation."""
+"""Contrôles par retrait de preuves. La commande reste limitée au développement PAH."""
 
 import json
 import subprocess
@@ -9,7 +9,9 @@ from hashlib import sha256
 from pathlib import Path
 
 from src.barriere_abstention import REMOVALS
-from src.check_annotation_demo import DATA_DIR, PAH, PAH_CLINVAR_SOURCE
+from src.check_annotation_demo import (
+    DATA_DIR, PAH, PAH_CLINVAR_SOURCE, SYNTHETIC_VCF_HEADER, vcf_variant_fields,
+)
 
 SOURCES = {
     "vep": ("controle-pah/mane.json", "4fda0a54de1e0f7e67f97051285c69a7d22946a4a5e522fed84e6cce8834c6df"),
@@ -28,16 +30,22 @@ def verified(name, digest):
     return raw
 
 
-def remove_one(inputs, mode):
+def remove_one(inputs, mode, allele=PAH):
     modified = deepcopy(inputs)
     if mode == "sans_condition":
-        modified["clinvar"]["result"]["577"]["germline_classification"]["trait_set"] = []
+        classification = modified["clinvar"]["result"][allele.clinvar_id]["germline_classification"]
+        if not classification.get("trait_set"):
+            raise ValueError("Le retrait n’a modifié aucune preuve.")
+        classification["trait_set"] = []
     elif mode == "sans_mane":
         for record in modified["vep"]:
             for entry in record["transcript_consequences"]:
                 entry.pop("mane_select", None)
     elif mode == "sans_association":
-        modified["opentargets"]["data"]["target"]["associatedDiseases"] = {"count": 0, "rows": []}
+        target = modified["opentargets"]["data"]["target"]
+        if not target.get("associatedDiseases", {}).get("rows"):
+            raise ValueError("Le retrait n’a modifié aucune preuve.")
+        target["associatedDiseases"] = {"count": 0, "rows": []}
     elif mode == "complet":
         return modified
     else:
@@ -47,31 +55,56 @@ def remove_one(inputs, mode):
     return modified
 
 
-def run_case(folder, inputs, vcf):
+def run_case(folder, inputs, vcf, allele=PAH):
+    if set(inputs) != set(SOURCES):
+        raise ValueError("Trois sources attendues.")
     responses = {}
     for key, body in inputs.items():
         raw = json.dumps(body, sort_keys=True).encode()
         path = folder / f"{key}.json"
         path.write_bytes(raw)
         responses[key] = [path.name, sha256(raw).hexdigest()]
-    entry = dict(clinvar_id=PAH.clinvar_id, spdi=PAH.spdi, chromosome=PAH.chromosome,
-                 contig_length=PAH.contig_length, hypothese=PAH.hypothesis,
-                 disease_id=PAH.disease_id, reponses=responses)
-    (folder / "manifest.json").write_bytes(json.dumps({"loci": {"pah": entry}}).encode())
-    (folder / VCF).write_bytes(vcf)
+    # Aucun transcrit prédéclaré ne doit court-circuiter la sélection MANE.
+    entry = dict(clinvar_id=allele.clinvar_id, spdi=allele.spdi, chromosome=allele.chromosome,
+                 contig_length=allele.contig_length, hypothese=allele.hypothesis,
+                 disease_id=allele.disease_id, reponses=responses)
+    (folder / "manifest.json").write_bytes(json.dumps({"loci": {"controle": entry}}).encode())
+    (folder / "annotation_synthetique_controle.vcf").write_bytes(vcf)
     # Isoler les chemins temporaires et conserver le vrai code de sortie de main.
     command = """import sys
 from pathlib import Path
 from src import check_annotation_demo as app
 app.DATA_DIR = Path(sys.argv[1])
 app.LOCUS_MANIFEST = app.DATA_DIR / 'manifest.json'
-app.main(['--locus', 'pah', '--hypothesis', 'complet'])
+app.main(['--locus', 'controle', '--hypothesis', 'complet'])
 """
     proc = subprocess.run([sys.executable, "-B", "-X", "utf8", "-c", command, str(folder)],
                           cwd=DATA_DIR.parent, capture_output=True, timeout=30)
     if proc.returncode:
         raise RuntimeError(f"Échec technique de la commande ({proc.returncode}).")
     return json.loads(proc.stdout)
+
+
+def controles_reference(allele, inputs, dossier):
+    """Exécuter les quatre commandes sur un cas de développement, sans produire de vérité."""
+    if set(inputs) != set(SOURCES):
+        raise ValueError("Trois sources attendues.")
+    # Construire le génotype fictif ici. Aucun fichier de génotype externe.
+    ligne = "\t".join((*vcf_variant_fields(allele), "GT", "0/1"))
+    vcf = ("##fileformat=VCFv4.2\n##reference=GRCh38\n"
+           + SYNTHETIC_VCF_HEADER + "\n" + ligne + "\n").encode()
+    versions = {mode: remove_one(inputs, mode, allele) for mode in ("complet", *REMOVALS)}
+    rows = []
+    for mode, version in versions.items():
+        with tempfile.TemporaryDirectory(dir=dossier) as name:
+            folder = Path(name)
+            output = run_case(folder, version, vcf, allele)
+            empreintes = {k: sha256((folder / f"{k}.json").read_bytes()).hexdigest()
+                          for k in SOURCES}
+            # run_case lève une exception si le processus ne renvoie pas zéro.
+            rows.append(dict(cas=allele.case_id, mode=mode, code=0, sortie=output,
+                             empreintes=empreintes))
+    return rows
 
 
 def audit():
