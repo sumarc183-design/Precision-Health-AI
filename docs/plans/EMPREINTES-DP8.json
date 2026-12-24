@@ -1,0 +1,40 @@
+{
+  "dependances": {
+    "docs/plans/COMPARAISON-MODELES-DP7.md": "97a05dfde522f4b92c99b0db598ab1d310bda598e9e9ffd2f04c0b9bb5409c18",
+    "docs/plans/LISTES-PRISM.md": "c8d4c9d88d29b6f9e2661f2e003759709ce622b42f3d04395de9a96a69f5da7e",
+    "docs/plans/QUALITE-HTS.md": "490b0ead544126e0f8a5bc3ef3b67745294c9ef48717099cfbffe9d64c617eac",
+    "docs/plans/ROBUSTESSE-GAIN-DP7.md": "d732840031112100146c6821c21fe58d3ea810c34f677221cb30184ab1acae74",
+    "docs/plans/VALIDATION-DP8.md": "77d15086b6ff40ff2f5acc4f6139b7fdb9133976ec3e9d3f2ed9ff0cd8bd8781",
+    "docs/plans/VALIDATION-INTERNE-DP7.md": "256e279a3ab0f44346e8cf78124ee8f2af725429227fc5c1a4fd45a5a2b2a19c",
+    "src/absences_dp7.py": "49234fa8e5cc21d6672a3a0dfff0048d74d9f7c0cf96aeebbee4b9ae1b13c547",
+    "src/axes_matrices_prism.py": "3bb7453e70435b2ad8ed6e418f801cd2ae8838eb8c98e5420bd4e7dde62d8a22",
+    "src/controle_dp7.py": "5686a8f824563c75024e79173c1d3122a7f992921c595e9cc313df77415273b8",
+    "src/controles_hts.py": "512069c60173f9b2a9c187177122b10cf3f60ae374356791677b0e079076920c",
+    "src/lecteur_dp8.py": "97d7b8dc81a92c75215f9950510f11decc4fa151e1e39ef0077f818444167fa9",
+    "src/listes_prism.py": "17b74f9a2a640fc41db634fd68cb95f87d6c44c2d595ecb570c3f2a6d522ba78",
+    "src/origines_prism.py": "7af4fc8c474560147e2dbd1a0d289bb1d57ed8e28e3ffef6bde21b884996e392",
+    "src/preparer_dp8.py": "18e68bd0f8d97bcb836fcab6186a95a1f06f5c0ea7ad0da1a49aa715b93ce175",
+    "src/pretraitement_prism.py": "1ac991f946ec70a6084d4c768933c33ae096dca942c6aae5b41234d954a540e6",
+    "src/qualite_hts.py": "16db6d510ae9503dcabe24ff1714e22693a37e1e1bbc08b31ed830e0d1628aab",
+    "src/recouvrement_prism.py": "f6c9daeaa203e85538fbbd16cf44c12fdbc1bf2765507922b61d11974699307c",
+    "src/reponse_lignees.py": "73909dbbe6c0d7610c86de548a6a0859fecda0e175c5ca4d86989a70b6586ae3",
+    "src/robustesse_gain_dp7.py": "6e0b6b9b83dc40fc1d94858301a717aac3520f36515e78558284455236a0cacc",
+    "src/sensibilite_dp7.py": "a2d3cc83e868d4577b6eee45f5f5976ce373e228e1e3327a1a6e1e747bd16fbd",
+    "src/separation_prism.py": "730ceb02609c1129ffeec0a6bdc9a361f1402f25845f60876fe676b5c26ac68b",
+    "src/validation_dp8.py": "30d02dc4343939807514ab2d716b957ead23a42f6a3e4cf76f868044e49cdac9",
+    "src/validation_interne_dp7.py": "6b023c1b31d53ba2d5e6d12fb3e193432e7c5b1952bf57b19c3d842f77d379c7",
+    "tests/test_lecteur_dp8.py": "585c64d2d05f90917ef74d2e2ffeae4b96ad45d83409280da9ce62335e8b0aed",
+    "tests/test_preparer_dp8.py": "8512f69dc0232ed78d159f9c4a422277bf9d59efabcb21f019ced33bf7bb1a07",
+    "tests/test_validation_dp8.py": "0bc1f675fb0e6799ceb78a3f94b114db17f1bee758c845567c2b5e8db930540f"
+  },
+  "numpy": "2.5.5",
+  "predictions": {
+    "axes": "61f524a5c644bd200c87921ca0071ad19878b1a85b99b3a61f03a9d5b21b5f2b",
+    "forte": "bd2b555e2ac49d58bda7a6d75399744dc57728748dcd8ebde9dc31ac2dcfaa27",
+    "mediane": "4368ee4f685b5bdd7e1a69514cb0259a8f44633714c226902332f41dba4ed1b9",
+    "moyenne": "16b92184e83a53f21347cfdd8d57b30b77e37155d941776394c724c991f017d6",
+    "voisin": "feebc634af78fef50202e767f52c96f6d593b36058a73883a3f0397469072976"
+  },
+  "python": "3.12.10",
+  "revision_preparation": "dd36eb178fc656a6fcf87dddc0bd8772c33d82f4"
+}
