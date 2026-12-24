@@ -27,6 +27,14 @@ class ProvenanceTests(unittest.TestCase):
         self.assertEqual(details[0]["references"], ["pmids/123"])
         self.assertEqual(details[1]["references"], ["organismes/demo:a"])
 
+    def test_different_registries_cannot_rule_out_a_shared_contributor(self):
+        self.entry["clinvar"]["organismes"] = ["autre:b"]
+        self.entry["opentargets"]["organismes"] = ["demo:c", "autre:d"]
+        self.entry["opentargets"]["pmids"] = ["123"]
+        result = check_provenance(self.pairs, [self.entry])
+        self.assertEqual(result["lacunes"][0]["sources"], ["clinvar", "opentargets"])
+        self.assertEqual(result["recouvrements"][0]["references"], ["pmids/123"])
+
     def test_partial_evidence_preserves_known_overlap(self):
         self.entry["clinvar"] = {"pmids": ["123", "inconnu"]}
         summary = check_provenance(self.pairs, [self.entry])

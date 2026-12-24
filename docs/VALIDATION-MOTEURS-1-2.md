@@ -277,7 +277,10 @@ couples uniques `gene` et `variant`. Chaque entrée comporte trois objets
 - `pmids` contient les identifiants PubMed, avec ou sans préfixe `PMID:`.
 - `organismes` contient les identifiants stables des contributeurs primaires,
   harmonisés dans le même référentiel sous la forme `namespace:identifiant`.
-  Les noms des plateformes ne suffisent pas.
+  Les noms des plateformes ne suffisent pas. Un mélange de référentiels
+  dans une liste ou un préfixe différent de celui de la référence signale
+  une lacune. Les publications communes restent signalées. Un préfixe
+  identique ne garantit ni la qualité du rapprochement ni son exhaustivité.
 
 Le pilote vérifie l’empreinte avant réservation et la consigne au départ.
 Il garde les métadonnées hors des requêtes. Le rapport compare UniProt à

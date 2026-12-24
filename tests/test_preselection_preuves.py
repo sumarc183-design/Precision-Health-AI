@@ -40,6 +40,12 @@ class ScreeningTests(unittest.TestCase):
             "statut": "données insuffisantes", "recouvrements": ["autre", "modele"],
             "lacunes": ["autre"]})
 
+    def test_incompatible_contributor_registry(self):
+        self.sources["modele"]["organismes"] = ["autre:2"]
+        result = screen(self.goal, self.row, self.sources)
+        self.assertEqual(result["statut"], "données insuffisantes")
+        self.assertEqual(result["lacunes"], ["modele"])
+
     def test_phenotypes_have_separate_requirements(self):
         goal = dict(objectif="phenotype_variant", gene="X", variant="V")
         sources = dict(uniprot=refs(2), clinvar=refs(3), opentargets=refs(4))

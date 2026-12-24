@@ -2,7 +2,7 @@
 
 from collections.abc import Mapping
 
-from src.provenance_objectif_b import _references
+from src.provenance_objectif_b import _references, comparable
 
 
 def screen(expected, candidate, sources):
@@ -36,7 +36,7 @@ def screen(expected, candidate, sources):
     overlaps, gaps = [], []
     for name, source in sources.items():
         known, valid = _references(source)
-        if not valid:
+        if not valid or not comparable(refs, known):
             gaps.append(name)
         if known & refs:
             overlaps.append(name)

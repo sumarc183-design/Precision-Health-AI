@@ -26,7 +26,18 @@ def _references(source):
                 complete = False
                 continue
             refs.add((field, text))
-    return refs, complete
+    return refs, complete and len(_namespaces(refs)) == 1
+
+
+def _namespaces(refs):
+    return {value.split(":", 1)[0] for field, value in refs if field == "organismes"}
+
+
+def comparable(left, right):
+    """Un identifiant distinct ne tranche rien si les référentiels diffèrent."""
+    a, b = _namespaces(left), _namespaces(right)
+    # Une liste absente est déjà attribuée à sa propre source par _references.
+    return not a or not b or a == b
 
 
 def check_provenance(pairs, evidence=()):
@@ -47,7 +58,7 @@ def check_provenance(pairs, evidence=()):
         missing = [] if complete else ["uniprot"]
         for engine in ("clinvar", "opentargets"):
             refs, complete = _references(row.get(engine))
-            if not complete:
+            if not complete or not comparable(truth, refs):
                 missing.append(engine)
             common = sorted(truth & refs)
             if common:
