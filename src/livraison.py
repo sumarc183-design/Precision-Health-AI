@@ -1,0 +1,167 @@
+"""Construit une démonstration autonome sans embarquer les matrices du projet."""
+
+import argparse
+import hashlib
+import io
+import json
+import zipfile
+from pathlib import Path
+from string import Template
+
+from src.classement_moteurs_1_2 import rank_combined, rank_engine_2
+from src.development_demo import evaluate_synthetic_vcf
+
+ROOT = Path(__file__).resolve().parents[1]
+DOSSIER = ROOT / "data" / "livraison"
+RAPPORTS = {
+    "validation-dp8/rapport.json": "894199aa8a56337e5d7636e3a18ae7bf8491481ac8f2c940e737dec967faa747",
+    "comparaison-modeles-dp7.json": "e4d155dc8c729f58f657c5d53a26052800e9ee1c6fd6096dd1085526c131a6ee",
+    "ordre-reponses-dp7.json": "9b4c3598577e8c52266f57e86a6437a82004eb7eb0a56c96d4c83d3bd1629ebb",
+    "robustesse-gain-dp7.json": "0962bda259ea247106ce1274ceb107d80dacfc3672ad9dbe28aca7471c738ea0",
+}
+BRAS = {"forte": "Régression ARN", "mediane": "Médiane",
+        "moyenne": "Moyenne", "permutation": "Profils permutés"}
+
+
+def empreinte(contenu):
+    return hashlib.sha256(contenu).hexdigest()
+
+
+def lire_agregats(dossier):
+    fichiers = []
+    for nom, attendu in RAPPORTS.items():
+        brut = (dossier / nom).read_bytes()
+        if empreinte(brut) != attendu:
+            raise ValueError(f"Rapport modifié ({nom}).")
+        fichiers.append(json.loads(brut))
+    return fichiers
+
+
+def nombre(x, decimales=3):
+    return f"{x:.{decimales}f}".replace(".", ",")
+
+
+def resultats(rapports):
+    reserve, comparaison, ordre, robustesse = rapports
+    if (reserve.get("statut") != "données insuffisantes"
+            or reserve.get("motif") != "origine sans cible"
+            or set(reserve) != {"statut", "motif", "couverture"}):
+        raise ValueError("Reçu DP8 inattendu.")
+    couverture = reserve["couverture"]
+    presentes = 265 - couverture["sans_cible"]
+    taux = 100 * (1 - couverture["absents"] / (265 * 4139))
+    bilan = comparaison["bilan"]
+    accords = ordre["accords"]
+    lignes = "".join(
+        f'<tr><th scope="row">{titre}</th><td>{nombre(bilan[b]["mae"], 5)}</td>'
+        f'<td>{nombre(100 * accords[b])} %</td></tr>' for b, titre in BRAS.items())
+    gain = 100 * (1 - bilan["forte"]["mae"] / bilan["mediane"]["mae"])
+    delta = 100 * (accords["forte"] - accords["mediane"])
+    borne = robustesse["bornes"]
+    absents = format(borne['absents'], ',').replace(',', ' ')
+    return f"""
+    <section class="carte reserve">
+    <small>Validation sur le lot réservé DP8</small>
+    <h3>Comparaison non mesurable</h3>
+    <p>Sur 265 origines, {presentes} ont au moins une réponse exploitable.
+    La couverture totale est de {nombre(taux, 2)} %. Le protocole exigeait une réponse
+    pour chaque origine. Le passage unique s’est arrêté avant le calcul des erreurs.</p>
+    </section>
+    <h2>Développement interne sur DP7</h2>
+    <p class="meta">284 origines de lignées · 4 139 sorties expérimentales · 12 groupes de mesure</p>
+    <section class="indicateurs">
+      <div><small>Réduction de l’erreur</small><strong>{nombre(gain, 2)} %</strong>
+        <span>face à la médiane</span></div>
+      <div><small>Accord sur l’ordre</small><strong>+{nombre(delta)} pt</strong>
+        <span>face à la médiane</span></div>
+      <div><small>Groupes améliorés</small><strong>{ordre['groupes_ameliores']} / 12</strong>
+        <span>sur l’ordre des réponses</span></div>
+    </section>
+    <div class="grille"><section class="carte">
+    <h3>Comparaison des quatre méthodes</h3>
+    <table><thead><tr><th>Méthode</th><th>Erreur ↓</th><th>Accord ↑</th></tr></thead>
+    <tbody>{lignes}</tbody></table>
+    <p>Pour chaque origine, l’erreur est la moyenne des écarts absolus en log2.
+    L’accord mesure la part des paires bien ordonnées. Une égalité prédite vaut
+    un demi-point. Chaque origine a le même poids.</p></section>
+    <aside class="carte alerte"><small>Limite de la mesure</small>
+    <h3>Le gain pourrait s’inverser</h3>
+    <p>{absents} réponses sur 1 175 476 sont absentes. Avec les prédictions
+    fixées, l’écart d’erreur sur le panel complet peut aller de
+    {nombre(borne['inferieure'], 6)} à +{nombre(borne['superieure'], 6)} log2.
+    Cet intervalle contient zéro.</p>
+    <p>Ces bornes ne donnent pas la probabilité d’une inversion.
+    Les résultats concernent les sorties observables.</p></aside></div>
+    """
+
+
+def scenario(mode):
+    if mode not in ("cite", "non_cite", "manquant"):
+        raise ValueError("Scénario inconnu.")
+    sortie = evaluate_synthetic_vcf(missing_genotype=mode == "manquant")
+    if sortie["statut"] != "piste de recherche":
+        return '<h3>données insuffisantes</h3><p>Le génotype fictif manque. Aucun classement produit.</p>'
+    candidats = ["DEMO:A", "DEMO:B", "DEMO:C"]
+    conditions = ["DEMO:C"] if mode == "cite" else ["DEMO:A"]
+    reference = rank_engine_2(candidats)
+    combine = rank_combined(candidats, conditions)
+
+    def ordre(noms):
+        return "<ol>" + "".join(
+            f'<li class="{"cible" if n == "DEMO:C" else ""}">Hypothèse {n[-1]}</li>'
+            for n in noms) + "</ol>"
+
+    rang = combine.index("DEMO:C") + 1
+    explication = ("La source cite déjà C. La règle retrouve une association documentée."
+                   if mode == "cite" else
+                   "La source ne cite que A. La règle ne peut pas faire progresser C.")
+    return f"""<div class="rangs"><div><b>Référence fictive</b>{ordre(reference)}</div>
+    <div><b>Après combinaison</b>{ordre(combine)}</div></div>
+    <p><b>Rang de C après combinaison&nbsp;: {rang} sur 3.</b> {explication}</p>"""
+
+
+def page(rapports=None):
+    modele = Template((ROOT / "src" / "portail.html").read_text(encoding="utf8"))
+    bilan = resultats(rapports) if rapports is not None else (
+        '<p class="carte">données insuffisantes — les rapports agrégés ne sont pas inclus.</p>')
+    return modele.substitute(bilan=bilan, cite=scenario("cite"), non_cite=scenario("non_cite"),
+                             manquant=scenario("manquant")).encode("utf8")
+
+
+def construire(avec_resultats=False):
+    rapports = lire_agregats(ROOT / "data" / "controle-depmap") if avec_resultats else None
+    contenu = page(rapports)
+    manifeste = {"version": 1, "index_sha256": empreinte(contenu),
+                 "rapports_sha256": RAPPORTS if avec_resultats else {}}
+    flux = io.BytesIO()
+    with zipfile.ZipFile(flux, "w") as archive:
+        for nom, brut in (("index.html", contenu),
+                          ("LICENSE.txt", (ROOT / "LICENSE").read_bytes()),
+                          ("manifest.json", json.dumps(manifeste, sort_keys=True, indent=2).encode())):
+            archive.writestr(zipfile.ZipInfo(nom), brut, compress_type=zipfile.ZIP_DEFLATED)
+    return flux.getvalue()
+
+
+def livrer(avec_resultats=False):
+    brut = construire(avec_resultats)
+    digest = empreinte(brut)
+    dossier = DOSSIER / digest[:16]
+    dossier.mkdir(parents=True, exist_ok=True)
+    elements = {"precision-health-ai.zip": brut}
+    with zipfile.ZipFile(io.BytesIO(brut)) as archive:
+        elements.update({nom: archive.read(nom) for nom in archive.namelist()})
+    for nom, contenu in elements.items():
+        chemin = dossier / nom
+        if not chemin.exists():
+            with chemin.open("xb") as f:
+                f.write(contenu)
+        if chemin.read_bytes() != contenu:
+            raise ValueError("Livraison existante modifiée.")
+    return {"dossier": str(dossier.relative_to(ROOT)), "sha256_zip": digest}
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--avec-resultats", action="store_true")
+    args = parser.parse_args()
+    print(json.dumps(livrer(args.avec_resultats)))

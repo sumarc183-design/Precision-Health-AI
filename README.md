@@ -11,6 +11,16 @@ annotations publiques.
 > La priorité est de reconstruire la simulation et de mesurer le gain de classement.
 > Aucun gain indépendant ni bénéfice clinique n’est démontré.
 
+## Résultats du 24 décembre 2026
+
+Sur DP7, la régression ARN réduit l’[erreur moyenne](docs/COMPARAISON-MODELES-DP7.md)
+de 0,89 % face à la médiane et améliore l’[accord sur l’ordre](docs/ORDRE-REPONSES-DP7.md)
+de 0,484 point. Ces résultats concernent le développement.
+
+**[Validation DP8 non mesurable](docs/RESULTAT-DP8.md).** Deux origines
+sur 265 n’avaient aucune cible exploitable. Le passage unique s’est arrêté
+avant la comparaison des modèles, conformément au protocole.
+
 ## Architecture visée
 
 | Moteur | Ce qui a été vérifié | Limite actuelle |
@@ -21,6 +31,19 @@ annotations publiques.
 | **4 · Optimiser** | [Appels d’allèles et abstentions PharmCAT](docs/PHARMCAT.md) | Les essais portent sur des génotypes synthétiques. Les modèles PK/PD et PBPK restent à évaluer. |
 
 ## Démonstration locale
+
+### Ouvrir le portail dans un navigateur
+
+Depuis la racine du dépôt avec Python 3.12, exécuter `python -B -m src.livraison`.
+Ouvrir `index.html` dans le dossier indiqué. Les trois scénarios fictifs
+illustrent comment une preuve modifie le rang ou déclenche l’abstention.
+Le portail fonctionne hors ligne. Il ne demande aucun fichier personnel.
+
+La version avec les résultats nécessite quatre rapports agrégés locaux
+vérifiés. Le [guide de livraison](docs/LIVRAISON.md) décrit les deux éditions,
+les vérifications et les limites de diffusion.
+
+### Essayer les deux génotypes fictifs
 
 Avec Python 3.12, depuis la racine du dépôt, exécuter ces deux commandes.
 La démonstration tient en mémoire et ne demande ni installation supplémentaire,
