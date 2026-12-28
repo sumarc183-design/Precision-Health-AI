@@ -2,11 +2,16 @@
 
 import json
 import re
-from hashlib import sha256
-from pathlib import Path
 
-MANIFEST = Path(__file__).resolve().parents[1] / "docs/sources/locus-non-prepare.json"
-MANIFEST_SHA256 = "fe7508daf9deed3c3852ee3fd153e2c6e67f0b8caca9005f68b78a6688e98bbc"
+from src import manifeste_locus
+from src.manifeste_locus import octets
+
+# Noms historiques, conservés pour src/provenance_fonction.py.
+# La définition de référence est dans src/manifeste_locus.py.
+MANIFEST = manifeste_locus.CHEMIN
+MANIFEST_SHA256 = manifeste_locus.SHA256
+LOCI_ATTENDUS = manifeste_locus.LOCI_ATTENDUS
+
 REMOVALS = {
     "sans_condition": "condition ClinVar non confirmée",
     "sans_mane": "aucun transcrit MANE Select",
@@ -16,11 +21,9 @@ REMOVALS = {
 
 def historical_reasons():
     """Motifs attendus d'après les deux tableaux de RESULTAT-LOCUS-NON-PREPARE."""
-    raw = MANIFEST.read_bytes()
-    if sha256(raw).hexdigest() != MANIFEST_SHA256:
-        raise ValueError("Le manifeste des contrôles historiques a changé.")
+    raw = octets()
     ids = set(json.loads(raw)["loci"])
-    if len(ids) != 15:
+    if len(ids) != LOCI_ATTENDUS:
         raise ValueError("Les quinze loci historiques sont requis.")
     exceptions = {
         "tire-3432147": REMOVALS["sans_mane"],

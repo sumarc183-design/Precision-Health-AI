@@ -9,6 +9,7 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from src import manifeste_locus
 from src.jeu_evaluation_objectif_b import (
     build_cases, diseases_by_gene, excluded_genes, parse_humsavar, parse_mondo_mappings,
 )
@@ -20,7 +21,7 @@ DIGESTS = {
     "mondo.sssom.tsv": "3e44d8d186d83ab44e3b2a5a62d57e46495e2bdf1dbec03302f9c82b70f3b30f",
     "genes.tsv": "fef873bc00b86b254ee3ecd72270c52be7f2e5ba4dc8b8e2ce44f40462be74ab",
     "Human-GEM.yml": "f93cab9335f919fb6a9125392191f558706eca4cbe44403508db94f8dde0a495",
-    "locus-non-prepare.json": "fe7508daf9deed3c3852ee3fd153e2c6e67f0b8caca9005f68b78a6688e98bbc",
+    manifeste_locus.NOM: manifeste_locus.SHA256,
     "tirage-120-graine-42.json": "5a0ec78e4542db0ccea8a2a2d2df4d1ab4b49b3405849783555de18b6c3e1c52",
 }
 INTEGRATION = {"PAH", "FAH", "GALT", "ASS1", "OTC", "G6PD"}

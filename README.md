@@ -70,6 +70,11 @@ La suite inclut les contrôles de flux avec SciPy. L’évaluation de CellGemma
 dispose de son propre [environnement](requirements-q4.txt) et de son
 [protocole](docs/plans/PROTOCOLE-Q4.md). Elle ne fait pas partie de cette démo.
 
+Lancez la suite depuis un clone Git. Trois contrôles lisent l’inventaire ou
+l’historique du dépôt et sont ignorés, et non échoués, dans une archive
+téléchargée. Les fins de ligne du dépôt sont en LF et les empreintes portent sur
+ces octets : voir [fins de ligne et empreintes](docs/FINS-DE-LIGNE.md).
+
 </details>
 
 ## Données et méthode
