@@ -48,12 +48,22 @@ class UreaTests(unittest.TestCase):
                 pilot.provenance()
 
     def test_tampered_source_refused(self):
+        """Contrôle unitaire : révision fictive, aucun appel réel à Git."""
         folder = self.root / "sources-aval"
         folder.mkdir()
         (folder / "P04424.json").write_bytes(b"{}")
-        with patch.multiple(pilot, LOCAL=self.root, FILES=()):
+        with patch.multiple(pilot, LOCAL=self.root, FILES=()), \
+                patch.object(pilot.subprocess, "check_output", return_value=b"0" * 40):
             with self.assertRaisesRegex(ValueError, "P04424"):
                 pilot.provenance()
+
+    def test_git_revision_read_inside_a_repository(self):
+        """Contrôle d'intégration : la révision vient de Git, ignoré hors dépôt."""
+        if not (pilot.ROOT / ".git").exists():
+            self.skipTest("Hors dépôt Git : la provenance ne peut pas être établie.")
+        revision = pilot.subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=pilot.ROOT).decode().strip()
+        self.assertRegex(revision, r"^[0-9a-f]{40}$")
 
     def test_missing_source_abstains(self):
         with patch.object(pilot, "run", side_effect=FileNotFoundError), \
