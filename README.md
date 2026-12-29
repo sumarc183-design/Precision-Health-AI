@@ -11,11 +11,14 @@ annotations publiques.
 > La priorité est de reconstruire la simulation et de mesurer le gain de classement.
 > Aucun gain indépendant ni bénéfice clinique n’est démontré.
 
-## Résultats du 24 décembre 2026
+## Résultats au 29 décembre 2026
 
 Sur DP7, la régression ARN réduit l’[erreur moyenne](docs/COMPARAISON-MODELES-DP7.md)
 de 0,89 % face à la médiane et améliore l’[accord sur l’ordre](docs/ORDRE-REPONSES-DP7.md)
-de 0,484 point. Ces résultats concernent le développement.
+de 0,484 point. Le [contrôle par échange des profils ARN](docs/APPARIEMENT-ARN-DP7.md)
+montre que le bon profil améliore l’accord de 0,884 point face aux autres
+profils du même groupe. Sur 284 origines, 257 progressent et 27 régressent.
+Ces deux comparaisons portent sur le même modèle en développement.
 
 **[Validation DP8 non mesurable](docs/RESULTAT-DP8.md).** Deux origines
 sur 265 n’avaient aucune cible exploitable. Le passage unique s’est arrêté
