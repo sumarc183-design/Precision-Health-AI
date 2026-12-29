@@ -35,7 +35,7 @@ historique, indépendamment de la question du tirage.
   différentes peuvent donner le même maximum. L'ordre « première apparition dans
   les règles » atteint 96, à une unité près, ce qui montre qu'un écart très faible
   sépare des listes entièrement disjointes.
-- Elle n'authentifie pas la liste. L'[audit du tirage](AUDIT-CONTROLE-GRAPHE.md)
+- Elle n'authentifie pas la liste. Le contrôle de sensibilité du tirage, tenu hors Git,
   l'écrivait d'avance : « une concordance avec les deux chiffres du §13 ne
   suffirait pas à authentifier les identités ». D'autres ordres que ces quatre
   restent possibles et n'ont pas été essayés.

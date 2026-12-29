@@ -8,7 +8,7 @@ ne libère aucun gène, n'ouvre aucun des 120 cas réservés et ne produit aucun
 La [section 13](PROTOCOLE-MOTEUR-1-VERS-3.md) rapporte un tirage historique :
 « sur trente gènes tirés au sort parmi les 2 859 avec la graine 42, **douze**
 perdent au moins un métabolite, l'un d'eux **jusqu'à 97** ». La liste brute de ces
-trente gènes est introuvable, et l'[audit du tirage](../AUDIT-CONTROLE-GRAPHE.md)
+trente gènes est introuvable, et le contrôle de sensibilité du tirage, tenu hors Git,
 établit que quatre ordres d'identifiants plausibles donnent 119 gènes distincts,
 aucun commun aux quatre.
 
