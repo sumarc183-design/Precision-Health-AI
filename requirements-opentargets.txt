@@ -1,0 +1,3 @@
+# Lecture des versions archivées Open Targets (Parquet), Python 3.12
+# Environnement isolé : ne pas mélanger avec requirements.txt ni requirements-flux.txt
+pyarrow==22.0.0
