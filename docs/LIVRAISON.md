@@ -29,8 +29,26 @@ python -B -m src.livraison --avec-resultats
 Le [constructeur](../src/livraison.py) affiche le chemin sous
 `data/livraison/` et le SHA-256 du ZIP. Conserver cette empreinte séparément
 pour contrôler la copie reçue. Le nom du répertoire dépend du contenu.
-Un changement crée une nouvelle version. Une version modifiée sur place
-est refusée. Pour revenir en arrière, rouvrir le dossier précédent vérifié.
+Un changement crée une nouvelle version. Pour revenir en arrière, rouvrir le
+dossier précédent vérifié.
+
+Une version est écrite dans un répertoire temporaire voisin, contrôlée, puis
+publiée d'un seul bloc. Une construction interrompue ne laisse aucune version
+partielle. Si la version existe déjà, le constructeur la contrôle sans rien
+écrire : il s'arrête dès qu'un des quatre éléments manque ou diffère, ou qu'un
+élément supplémentaire est présent. Il ne recrée, ne remplace et ne supprime
+aucun fichier.
+
+Pour contrôler une version sans rien écrire :
+
+```powershell
+python -B -m src.livraison --verifier
+python -B -m src.livraison --avec-resultats --verifier
+```
+
+La commande renvoie `conforme`, `non conforme` avec la liste des éléments
+manquants, altérés ou supplémentaires, ou `absente`. Le code de sortie vaut 0
+seulement pour `conforme`. Seul le ZIP vérifié est destiné à être diffusé.
 
 Le ZIP contient exclusivement `index.html`, `manifest.json` et `LICENSE.txt`.
 Le manifeste porte les empreintes de la page et des rapports utilisés.

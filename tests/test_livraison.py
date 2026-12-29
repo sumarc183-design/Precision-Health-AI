@@ -77,3 +77,72 @@ class Livraison(unittest.TestCase):
             with self.assertRaises(ValueError):
                 app.livrer()
             self.assertEqual(page.read_bytes(), b"altere")
+
+    def test_element_supplementaire_signale_et_conserve(self):
+        with patch.object(app, "DOSSIER", self.dossier):
+            sortie = app.livrer()
+            extra = app.ROOT / sortie["dossier"] / "extra.txt"
+            extra.write_bytes(b"fichier de l'utilisateur")
+            with self.assertRaisesRegex(ValueError, "supplementaires : extra.txt"):
+                app.livrer()
+            bilan = app.verifier()
+        self.assertEqual(bilan["statut"], "non conforme")
+        self.assertEqual(bilan["supplementaires"], ["extra.txt"])
+        self.assertEqual(extra.read_bytes(), b"fichier de l'utilisateur")
+
+    def test_element_manquant_non_recree(self):
+        with patch.object(app, "DOSSIER", self.dossier):
+            sortie = app.livrer()
+            page = app.ROOT / sortie["dossier"] / "index.html"
+            page.unlink()
+            with self.assertRaisesRegex(ValueError, "manquants : index.html"):
+                app.livrer()
+            self.assertEqual(app.verifier()["manquants"], ["index.html"])
+        self.assertFalse(page.exists())
+
+    def test_verification_sans_ecriture(self):
+        with patch.object(app, "DOSSIER", self.dossier):
+            self.assertEqual(app.verifier()["statut"], "absente")
+            self.assertEqual(list(self.dossier.iterdir()), [])
+            app.livrer()
+            avant = sorted(p.name for p in self.dossier.rglob("*"))
+            bilan = app.verifier()
+            self.assertEqual(sorted(p.name for p in self.dossier.rglob("*")), avant)
+        self.assertEqual(bilan["statut"], "conforme")
+        self.assertEqual((bilan["manquants"], bilan["alteres"], bilan["supplementaires"]),
+                         ([], [], []))
+
+    def test_arret_en_cours_sans_version_partielle(self):
+        class Coupure(dict):
+            def items(self):
+                yield next(iter(dict.items(self)))
+                raise RuntimeError("coupure")
+
+        reels = app.attendus
+        with patch.object(app, "DOSSIER", self.dossier):
+            with patch.object(app, "attendus", lambda brut: Coupure(reels(brut))), \
+                    self.assertRaises(RuntimeError):
+                app.livrer()
+            self.assertEqual(list(self.dossier.iterdir()), [])
+            sortie = app.livrer()
+            self.assertEqual(app.verifier()["statut"], "conforme")
+        self.assertEqual(len(list((app.ROOT / sortie["dossier"]).iterdir())), 4)
+
+    def test_relance_concurrente_meme_version(self):
+        with patch.object(app, "DOSSIER", self.dossier):
+            sortie = app.livrer()
+            cible = app.ROOT / sortie["dossier"]
+            reel = Path.exists
+            premier = []
+
+            def exists(chemin):
+                # Simule une seconde construction qui ne voit pas encore la première.
+                if chemin == cible and not premier:
+                    premier.append(chemin)
+                    return False
+                return reel(chemin)
+
+            with patch.object(Path, "exists", exists):
+                self.assertEqual(app.livrer(), sortie)
+            self.assertEqual([p.name for p in self.dossier.iterdir()], [cible.name])
+            self.assertEqual(app.verifier()["statut"], "conforme")

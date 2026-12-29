@@ -4,6 +4,8 @@ import argparse
 import hashlib
 import io
 import json
+import shutil
+import tempfile
 import zipfile
 from pathlib import Path
 from string import Template
@@ -142,26 +144,90 @@ def construire(avec_resultats=False):
     return flux.getvalue()
 
 
-def livrer(avec_resultats=False):
-    brut = construire(avec_resultats)
-    digest = empreinte(brut)
-    dossier = DOSSIER / digest[:16]
-    dossier.mkdir(parents=True, exist_ok=True)
+def attendus(brut):
+    """Les quatre éléments d'une version : le ZIP et ses trois fichiers."""
     elements = {"precision-health-ai.zip": brut}
     with zipfile.ZipFile(io.BytesIO(brut)) as archive:
         elements.update({nom: archive.read(nom) for nom in archive.namelist()})
-    for nom, contenu in elements.items():
-        chemin = dossier / nom
-        if not chemin.exists():
-            with chemin.open("xb") as f:
-                f.write(contenu)
-        if chemin.read_bytes() != contenu:
-            raise ValueError("Livraison existante modifiée.")
+    return elements
+
+
+def ecarts(dossier, elements):
+    """Compare un dossier aux éléments attendus, sans rien écrire ni supprimer."""
+    presents = {chemin.name for chemin in dossier.iterdir()}
+    communs = presents & set(elements)
+    return {
+        "manquants": sorted(set(elements) - presents),
+        "alteres": sorted(nom for nom in communs
+                          if not (dossier / nom).is_file()
+                          or (dossier / nom).read_bytes() != elements[nom]),
+        "supplementaires": sorted(presents - set(elements)),
+    }
+
+
+def _identite(digest, dossier):
     return {"dossier": str(dossier.relative_to(ROOT)), "sha256_zip": digest}
+
+
+def verifier(avec_resultats=False):
+    """Contrôle la version publiée correspondant aux sources, sans rien écrire."""
+    brut = construire(avec_resultats)
+    digest = empreinte(brut)
+    dossier = DOSSIER / digest[:16]
+    if not dossier.is_dir():
+        return {**_identite(digest, dossier), "statut": "absente"}
+    trouve = ecarts(dossier, attendus(brut))
+    statut = "non conforme" if any(trouve.values()) else "conforme"
+    return {**_identite(digest, dossier), "statut": statut, **trouve}
+
+
+def _refuser_si_non_conforme(dossier, elements):
+    trouve = ecarts(dossier, elements)
+    if any(trouve.values()):
+        detail = "; ".join(f"{cle} : {', '.join(noms)}" for cle, noms in trouve.items() if noms)
+        raise ValueError(f"Livraison existante non conforme ({detail}).")
+
+
+def livrer(avec_resultats=False):
+    """Publie une version d'un seul bloc, ou confirme une version déjà conforme.
+
+    Aucun fichier d'une version existante n'est recréé, remplacé ni supprimé.
+    """
+    brut = construire(avec_resultats)
+    digest = empreinte(brut)
+    dossier = DOSSIER / digest[:16]
+    elements = attendus(brut)
+    if dossier.exists():
+        _refuser_si_non_conforme(dossier, elements)
+        return _identite(digest, dossier)
+    DOSSIER.mkdir(parents=True, exist_ok=True)
+    temporaire = Path(tempfile.mkdtemp(prefix=f".{digest[:16]}-", dir=DOSSIER))
+    try:
+        for nom, contenu in elements.items():
+            with (temporaire / nom).open("xb") as flux:
+                flux.write(contenu)
+        _refuser_si_non_conforme(temporaire, elements)
+        try:
+            temporaire.rename(dossier)
+        except OSError:
+            if not dossier.exists():
+                raise
+            # Une autre construction a publié la même version entre-temps.
+            _refuser_si_non_conforme(dossier, elements)
+    finally:
+        if temporaire.exists():
+            shutil.rmtree(temporaire)
+    return _identite(digest, dossier)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--avec-resultats", action="store_true")
+    parser.add_argument("--verifier", action="store_true",
+                        help="Contrôler la version publiée sans rien écrire.")
     args = parser.parse_args()
+    if args.verifier:
+        bilan = verifier(args.avec_resultats)
+        print(json.dumps(bilan, ensure_ascii=False))
+        raise SystemExit(0 if bilan["statut"] == "conforme" else 1)
     print(json.dumps(livrer(args.avec_resultats)))
