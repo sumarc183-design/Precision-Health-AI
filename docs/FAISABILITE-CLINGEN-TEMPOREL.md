@@ -95,23 +95,18 @@ vérification d'absence demande la version archivée elle-même.
 
 ## Ce que ce contrôle établit
 
-1. Une population indépendante ne peut pas être obtenue en choisissant une base
-   publique d'associations gène–maladie : les principales sont déjà agrégées par
-   Open Targets.
+1. ClinGen ne fournit pas à lui seul une population indépendante face à Open Targets.
 2. Une date de curation ne vaut pas date de découverte. Toute coupure temporelle
    fondée sur une date de classification est à écarter.
-3. Le seul ingrédient du prototype absent de tout agrégateur reste le calcul
-   mécanistique de flux. C'est sur lui, et non sur une source bibliographique
-   supplémentaire, que peut reposer une valeur ajoutée.
+3. Le calcul mécanistique de flux est une piste à comparer à une règle simple.
 
 Ce contrôle ne conclut ni à l'existence ni à l'absence d'un gain de classement. Il
 écarte une façon de le mesurer.
 
-## Dispositif de remplacement, à instruire avant tout calcul
+## Comparaison descriptive des archives
 
-La vérité temporelle doit venir de l'historique d'Open Targets lui-même, et non d'une
-base tierce. Une association présente dans une version et absente de la précédente est
-nouvelle pour le comparateur, par construction et de façon vérifiable.
+Une association absente de la version précédente peut aussi résulter d'un
+changement de périmètre, de source ou d'identifiant.
 
 Les versions archivées sont publiques sur le serveur de l'EBI, de 23.06 à 26.12,
 26.09 comprise. Relevé du 29 décembre 2026 sur `association_by_datasource_direct` :
@@ -138,7 +133,7 @@ Les deux versions ont été récupérées et comparées le 29 décembre 2026, av
 | Périmètre comparable | non |
 
 La version récente compte 2 858 244 couples de moins que l'ancienne. Le détail par
-source montre que l'écart ne vient pas du savoir mais d'une réorganisation.
+source montre de fortes variations de couverture dont la cause reste à établir.
 
 | Source | 26.09 | 26.12 | Variation |
 |---|---:|---:|---:|
@@ -156,56 +151,56 @@ Trois conclusions, dans l'ordre de gravité.
 1. **Le périmètre a changé.** La source `impc` perd 86,8 % de ses couples. Un couple
    absent de 26.09 peut donc refléter une réorganisation et non une découverte. Le
    programme refuse de qualifier l'écart et renvoie « données insuffisantes ».
-2. **Les 621 292 couples « nouveaux » sont dominés par `gwas_credible_sets`**, qui
-   gagne 179 694 couples. Ce ne sont pas des associations gène–maladie curées.
-3. **L'apport curé réel sur trois mois est minuscule.** Les sources curées humaines
-   varient de +0,3 % à +1,9 % : ClinGen gagne 77 couples, ClinVar 124, Orphanet 22,
-   Gene2Phenotype 37. Même avec un périmètre comparable, une fenêtre de trois mois
-   ne fournirait que quelques centaines de couples avant filtre métabolique et
-   avant exclusions.
+2. **Une variation nette ne compte pas les entrées.** Pour
+   `gwas_credible_sets`, +179 694 est le solde des entrées et sorties.
+   Il ne dit pas quelle fraction des 621 292 couples cette source soutient.
+3. **Même réserve pour les sources curées.** Les soldes de ClinGen (+77),
+   EVA (+124), Orphanet (+22) et Gene2Phenotype (+37) ne plafonnent pas
+   le nombre d'ajouts. Un couple peut déjà exister dans une autre source.
+   Les totaux seuls ne permettent donc pas de conclure à un manque de cas.
 
-Élargir la fenêtre augmenterait le volume mais ferait entrer des associations
-présentes dans la version 26.09 que le projet a consultée. Le dispositif temporel
-est donc écarté dans les deux variantes testées.
+Le périmètre instable suffit à suspendre la validation temporelle.
+Le lecteur Parquet est fixé dans [les dépendances](../requirements-opentargets.txt).
+Le comptage historique reste descriptif. Avant toute réutilisation, établir
+le registre complet des fichiers archivés et contrôler leurs empreintes.
 
-### Points qui resteraient à établir si ce dispositif était repris
+## Décision de méthode du 29 décembre
 
-1. **Dépendance nouvelle.** Ces fichiers sont au format Parquet. Aucun lecteur n'est
-   installé et le projet ne dépend aujourd'hui que de la bibliothèque standard, de
-   NumPy et de SciPy. Décider si cette dépendance est acceptable, et la figer.
-2. **Volume réel.** Compter les couples cible–maladie présents dans 26.12 et absents
-   de 26.09, puis l'intersection avec les 2 859 gènes de Human-GEM. Un écart de trois
-   mois peut ne laisser que quelques cas. Le compte doit précéder toute décision.
-3. **Exclusions.** Écarter les gènes exposés au criblage topologique historique, les
-   cas d'intégration, les comparateurs et les gènes dont l'identité du tirage
-   préliminaire reste indéterminée.
-4. **Préenregistrement.** Si le volume suffit, commiter le plan avant tout calcul :
-   population, exclusions, graine, bras comparés, mesure principale, seuils de
-   couverture et règle de non-mesurabilité. Sceller ensuite le test séparément du
-   développement, puis un seul passage.
+Le [protocole de classement](plans/PROTOCOLE-MOTEURS-1-2-CLASSEMENT.md)
+ordonne des **maladies candidates pour un variant**. Inverser le sens pour
+classer des gènes par maladie demanderait un autre protocole. B utilise
+Open Targets seul. C ajoute ClinVar. Dans le [contrôle métabolique](plans/CONTROLE-CLASSEMENT-METABOLIQUE.md),
+D ajoute le signal simulé à C. D − C isole l'apport de ce signal et reste
+la comparaison principale proposée. D − B compare l'ensemble à Open Targets
+et reste secondaire. Aucun de ces écarts ne mesure la découverte d'une
+thérapie absente des bases.
 
-## Ce qu'il faut retenir pour la mesure de valeur ajoutée
+### Que sait-on de l'exposition historique ?
 
-Deux dispositifs ont été instruits et écartés le même jour, l'un sur les dates de
-curation ClinGen, l'autre sur l'historique des versions d'Open Targets. Les deux
-cherchaient une population d'associations que le comparateur ignore. Cette voie est
-fermée : les bases curées sont déjà dans Open Targets, et leur croissance trimestrielle
-est trop faible pour une validation.
+**Une exposition à la topologie seule ne démontre pas une consultation
+des rangs.** Elle peut cependant biaiser le choix des gènes ou des règles.
+Voici les éléments disponibles avant toute nouvelle mesure.
 
-La question doit donc changer de forme. Mesurer une valeur ajoutée ne demande pas une
-association que le comparateur ignore. Il suffit d'une tâche de **classement** où la
-réponse est connue des deux bras : pour une maladie donnée et un ensemble de gènes
-candidats, le profil mécanistique fait-il remonter le gène causal plus haut
-qu'Open Targets seul ? C'est le dispositif déjà prévu par le projet, la différence
-appariée entre le bras D et le bras C.
+- Le commit `163a98a` et les [sections 13 et 14](plans/PROTOCOLE-MOTEUR-1-VERS-3.md)
+  décrivent un contrôle de pertes sur trente gènes, puis un criblage de
+  980 gènes. Le critère de perte a servi à choisir les comparateurs du
+  calcul de flux. Ces vingt comparateurs et les six cas d'intégration
+  restent exclus. Ce commit ne fournit aucun rang comparé à Open Targets.
+- Le [précontrôle](plans/PRECONTROLE-STRATE-METABOLIQUE.md) rattache les
+  178 gènes restants au périmètre reconstitué du criblage. Il ne prouve
+  pas que les résultats individuels n'ont servi à aucun choix ultérieur.
+- Le 29 décembre, `python -B -m src.audit_controle_graphe` retrouve
+  119 identifiants distincts et zéro commun aux quatre ordres plausibles
+  pour la graine 42. Aucune perte ni réponse recalculée. La graine seule
+  ne restitue pas la liste historique. L'union des quatre tirages ne
+  garantit pas de couvrir l'ordre réellement utilisé.
 
-L'indépendance requise n'est alors plus celle de la population face au comparateur,
-mais celle des cas face au **réglage** du prototype. Le blocage réel est donc celui
-déjà consigné : l'identité des trente gènes du contrôle préliminaire n'est pas
-établie, et les 178 gènes du réservoir ont tous été exposés au criblage topologique.
-
-Reste la question que le précontrôle pose lui-même, et qui n'a pas été tranchée :
-une exposition **topologique** vaut-elle exposition au **résultat de classement** ?
-Connaître la place d'un gène dans le réseau métabolique n'est pas avoir consulté le
-rang des maladies qui lui sont associées. Y répondre par écrit, avec les preuves
-disponibles, conditionne la suite. Aucune mesure ne doit être lancée avant.
+**Décision pour les 178 gènes** — conserver la suspension. Un cas serait
+admissible si les traces établissent que seuls ses attributs structurels
+ont été consultés, sans sélection sur ses pertes, ses rangs ou sa vérité
+pour régler la règle. Exclure les cas de réglage et laisser hors évaluation
+ceux dont l'usage reste inconnu. Retrouver la liste originale ou une trace
+de tirage déterministe avant de réexaminer ce réservoir. À défaut, chercher
+une population distincte. La provenance des profils par maladie et les
+contrôles négatifs restent nécessaires même si cette liste est retrouvée.
+Aucun nouveau tirage, aucun passage sur les 120 cas réservés.
