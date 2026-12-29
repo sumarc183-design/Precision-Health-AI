@@ -29,3 +29,25 @@ illustre l’effet de sélection possible si l’on masque les exclusions.
 Le rapport reste descriptif quel que soit l’effectif. Il ne valide ni la
 provenance des preuves ni la barrière d’abstention. Aucun résultat de ces
 tests ne mesure une performance sur des variants biologiques.
+
+## Contrôle du rôle du solveur, 29 décembre 2026
+
+Pour un axe fixé avant toute simulation, appeler `measure_development`
+avec `fixed_axis`. La [règle simple](ABLATION-SIGNAL-CAPACITE.md)
+place les profils de signe négatif en tête et garde l’ordre C à égalité.
+Elle ne lit ni les capacités ni la réponse. Sans axe fourni, la comparaison
+reste absente. Un axe différent de celui de la simulation invalide le contrôle.
+
+Sur les cas où C est disponible, le rapport distingue les deux classements
+disponibles, les deux abstentions et les deux désaccords de couverture.
+L’écart apparié D − règle fixe est descriptif. Lorsque seule la règle fixe
+classe, on compte ses améliorations, dégradations et égalités face à C.
+Aucun rang n’est imputé à D.
+
+**Limite structurelle.** Dès que D classe, le signal actuel vaut toujours
+−1 sur l’axe fixé. Les deux règles départagent donc les candidates de la
+même manière. Le solveur peut modifier la couverture. Son apport au rang
+ne peut pas être démontré dans ce cadre. Dans le test fictif où D améliore
+C, les trois ordres comparables sont identiques à la règle fixe. Deux
+variantes du test montrent qu’une abstention peut masquer une amélioration
+ou éviter une dégradation. Aucune conclusion sur les cas réels.

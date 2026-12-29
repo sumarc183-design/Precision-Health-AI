@@ -54,3 +54,36 @@ class MetabolicRankingTests(unittest.TestCase):
         self.assertLess(result["D-C"]["difference"], 0)
         self.assertEqual(result["D-B"]["difference"], 0)
         self.assertEqual(result["statut"], "descriptif")
+
+    def comparer(self):
+        return measure_development(self.cases, self.reports, self.profiles,
+                                   fixed_axis="capacite/R/direct")
+
+    def test_gain_sur_c_sans_gain_sur_regle_fixe(self):
+        self.cases[1]["verite"] = ["DEMO:2"]
+        result = self.comparer()
+        self.assertGreater(result["D-C"]["difference"], 0)
+        fixed = result["comparaison_fixe"]
+        self.assertEqual(fixed["comparables"], 3)
+        self.assertEqual(fixed["ordres_differents"], 0)
+        self.assertEqual(fixed["D-fixe"]["difference"], 0)
+        self.assertEqual(fixed["fixe_seule"], 1)
+        self.assertEqual(fixed["fixe_face_a_c_sur_abstentions_d"]["degradations"], 1)
+
+    def test_abstention_peut_masquer_une_amelioration(self):
+        self.cases[3]["verite"] = ["DEMO:2"]
+        fixed = self.comparer()["comparaison_fixe"]
+        self.assertEqual(fixed["fixe_face_a_c_sur_abstentions_d"]["ameliorations"], 1)
+        self.profiles.clear()
+        fixed = self.comparer()["comparaison_fixe"]
+        self.assertEqual(fixed["abstentions_communes"], 4)
+        self.assertIsNone(fixed["D-fixe"])
+
+    def test_pas_de_choix_de_reference_apres_simulation(self):
+        result = measure_development(self.cases, self.reports, self.profiles)
+        self.assertIsNone(result["comparaison_fixe"])
+        for axis in ("", "capacite/R/inverse", "capacite/X/direct", 3):
+            with self.subTest(axis=axis):
+                result = measure_development(self.cases, self.reports, self.profiles,
+                                             fixed_axis=axis)
+                self.assertEqual(result["statut"], "données insuffisantes")

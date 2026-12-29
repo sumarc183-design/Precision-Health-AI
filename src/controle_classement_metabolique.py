@@ -5,6 +5,16 @@ from src.classement_moteurs_1_2 import (
 )
 
 
+def fixed_order_on_axis(base, profiles, axis):
+    """Partition stable de C, sans accès à la simulation ou à la vérité."""
+    if not isinstance(profiles, dict) or not all(isinstance(profiles.get(i), dict) for i in base):
+        return None
+    signs = [profiles[item].get(axis) for item in base]
+    if not all(type(sign) is int and sign in (-1, 1) for sign in signs):
+        return None
+    return [item for sign in (-1, 1) for item in base if profiles[item][axis] == sign]
+
+
 def rank_with_mechanism(candidates, conditions, consequences, profiles):
     """Priorité aux profils concordants. L'ordre C départage les égalités.
 

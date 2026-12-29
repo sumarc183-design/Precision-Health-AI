@@ -5,6 +5,7 @@ from itertools import permutations, product
 
 from src.classement_moteurs_1_2 import rank_combined
 from src.comparaison_aval import demo
+from src.controle_classement_metabolique import fixed_order_on_axis
 from src.signal_capacite import rank_from_capacity
 
 AXIS = "capacite/observee/direct"
@@ -12,14 +13,11 @@ ITEMS = ("DEMO:1", "DEMO:2", "DEMO:3")
 
 
 def fixed_order(base, profiles):
-    """Partition stable de C, sans accès à la simulation ou à la vérité."""
-    signs = [profiles.get(item, {}).get(AXIS) for item in base]
-    if not all(type(sign) is int and sign in (-1, 1) for sign in signs):
-        return None
-    return [item for sign in (-1, 1) for item in base if profiles[item][AXIS] == sign]
+    return fixed_order_on_axis(base, profiles, AXIS)
 
 
 def audit():
+
     networks = demo()["cas"]
     counts = {
         name: dict(configurations=0, comparables=0, ordres_differents=0,
