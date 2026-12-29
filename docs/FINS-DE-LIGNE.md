@@ -39,13 +39,13 @@ historique ci-dessus.
 
 ## Effet mesuré
 
-Mesures faites sur un clone jetable de `98d4a65`, puis sur ce même clone après y avoir
-reporté le correctif et commité localement, enfin sur une copie de ce clone privée de son
-dossier `.git`. Les chiffres « après » seront à confirmer sur le commit réel.
+« Avant » est mesuré sur un clone neuf de `98d4a65`. « Après » est mesuré sur un clone
+neuf de `e9202ad`, le commit du correctif, puis sur une copie de ce clone privée de son
+dossier `.git`. Python 3.12, `unittest`, le 28 décembre 2026.
 
 | Environnement | Avant | Après |
 |---|---|---|
-| Clone Git neuf de la révision | 627 tests, 28 erreurs | 634 tests, aucune erreur |
+| Clone Git neuf | 627 tests, 28 erreurs | 634 tests, aucune erreur |
 | Copie sans métadonnées Git | 29 erreurs et un test ignoré | 634 tests, 3 ignorés, aucune erreur |
 
 Les sept tests supplémentaires sont les six contrôles du manifeste et le contrôle
