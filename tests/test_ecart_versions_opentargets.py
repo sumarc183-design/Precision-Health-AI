@@ -52,8 +52,23 @@ class TestEcart(unittest.TestCase):
         self.assertEqual(mesure["couples_absents_de_l_ancienne"], 3)
         # ENSG4 n'est soutenu que par clingen : il sort du compte hors ClinGen.
         self.assertEqual(mesure["dont_soutenus_hors_clingen"], 2)
-        self.assertNotIn(("ENSG4", "MONDO:4"), {c for c in mesure["couples"]
-                                                if c[0] != "ENSG4"})
+        avec_clingen = ecarts.ecart(ANCIENS, RECENTS, hors_source=("eva", "crispr"))
+        self.assertEqual(avec_clingen["dont_soutenus_hors_eva_crispr"], 1)
+
+    def test_solde_nul_avec_renouvellement_et_recouvrement(self):
+        a, b, c = ("A", "1"), ("B", "2"), ("C", "3")
+        mesure = ecarts.ecart({"eva": {a, b}, "autre": {b}},
+                              {"eva": {b, c}, "autre": {a, c}})
+        mouvements = mesure["mouvements_par_source"]
+        self.assertEqual(mouvements["eva"], {
+            "entrees": 1, "sorties": 1, "solde": 0, "absents_de_toute_source_ancienne": 1})
+        self.assertEqual(mouvements["autre"]["entrees"], 2)
+        self.assertEqual(mouvements["autre"]["absents_de_toute_source_ancienne"], 1)
+        self.assertEqual(mesure["dont_soutenus_hors_clingen"], 1)
+
+    def test_aucun_perimetre_vide_ou_identique(self):
+        self.assertFalse(ecarts.comparabilite({}, RECENTS)["perimetre_comparable"])
+        self.assertEqual(ecarts.bilan(ancienne="26.12")["statut"], "données insuffisantes")
 
     def test_versions_vides(self):
         mesure = ecarts.ecart({}, {})

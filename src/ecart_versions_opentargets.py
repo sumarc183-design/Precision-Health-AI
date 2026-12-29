@@ -52,7 +52,8 @@ def comparabilite(anciens, recents):
         source for source in set(anciens) & set(recents)
         if len(recents[source]) < len(anciens[source]) * (1 - BAISSE_TOLEREE)
     )
-    comparable = not (disparues or effondrees)
+    comparable = bool(anciens and recents and all(anciens.values())
+                      and all(recents.values()) and not (disparues or effondrees))
     return {
         "sources_disparues": disparues,
         "sources_apparues": apparues,
@@ -66,13 +67,26 @@ def ecart(anciens, recents, hors_source=("clingen",)):
     tous_anciens = set().union(*anciens.values()) if anciens else set()
     tous_recents = set().union(*recents.values()) if recents else set()
     nouveaux = tous_recents - tous_anciens
-    soutien_hors = set().union(*(recents.get(s, set()) for s in recents
-                                 if s not in hors_source)) if recents else set()
+    soutien_hors = set()
+    mouvements = {}
+    for source in sorted(anciens.keys() | recents.keys()):
+        avant, apres = anciens.get(source, set()), recents.get(source, set())
+        restants = len(avant & apres)
+        absents = nouveaux & apres
+        if source not in hors_source:
+            soutien_hors.update(absents)
+        mouvements[source] = {
+            "entrees": len(apres) - restants,
+            "sorties": len(avant) - restants,
+            "solde": len(apres) - len(avant),
+            "absents_de_toute_source_ancienne": len(absents),
+        }
     return {
+        "mouvements_par_source": mouvements,
         "couples_ancienne": len(tous_anciens),
         "couples_recente": len(tous_recents),
         "couples_absents_de_l_ancienne": len(nouveaux),
-        "dont_soutenus_hors_" + "_".join(hors_source): len(nouveaux & soutien_hors),
+        "dont_soutenus_hors_" + "_".join(hors_source): len(soutien_hors),
         "couples": nouveaux,
     }
 
@@ -91,12 +105,16 @@ def genes_du_modele(chemin=None):
 
 
 def bilan(dossier=DOSSIER, ancienne=ANCIENNE, recente=RECENTE):
+    if ancienne == recente:
+        return {"statut": "données insuffisantes", "motif": "versions identiques"}
     chemins = {nom: dossier / nom for nom in (ancienne, recente)}
     attendus = {nom: len(_parquet(chemin)) for nom, chemin in chemins.items()}
     if not all(attendus.values()):
         return {"statut": "données insuffisantes", "motif": "version absente",
                 "fichiers": attendus}
     anciens, recents = couples(chemins[ancienne]), couples(chemins[recente])
+    if not anciens or not recents:
+        return {"statut": "données insuffisantes", "motif": "version vide"}
     resultat = {"fichiers": attendus,
                 "versions": {"ancienne": ancienne, "recente": recente},
                 "couples_par_source": {
