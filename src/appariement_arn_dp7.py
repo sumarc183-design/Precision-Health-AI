@@ -66,7 +66,7 @@ def comparer(y, predictions, groupes):
     )
 
 
-def panel_verifie(data):
+def panel_verifie(data, *, avec_profils=False):
     """Reproduire les témoins historiques avant tout contrôle du classement."""
     plans = [(PLAN, SHA), (ordre.PLAN, ordre.SHA), (ordre.modeles.PLAN, ordre.modeles.SHA)]
     if not all(base.autorise(p, sha) for p, sha in plans):
@@ -87,7 +87,8 @@ def panel_verifie(data):
         erreurs = np.where(obs, np.abs(pred[bras] - y), 0).sum(axis=1) / obs.sum(axis=1)
         if not np.isclose(erreurs.mean(), attendu, rtol=0, atol=1e-8):
             return missing("référence non reproduite")
-    return y, pred, np.asarray(groupes)
+    panel = y, pred, np.asarray(groupes)
+    return (*panel, x) if avec_profils else panel
 
 
 def execution(data):

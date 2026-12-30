@@ -44,16 +44,23 @@ def sensibilite(y, forte, mediane):
 
 
 def comparer(y, predictions, groupes):
+    if set(predictions) != set(app.ordre.REFERENCES):
+        return missing("panel incompatible")
+    return comparer_ordres(y, predictions, groupes, "forte", "mediane")
+
+
+def comparer_ordres(y, predictions, groupes, modele, reference):
+    """Toutes les méthodes sont orientées par ordre croissant de score."""
     groupes = np.asarray(groupes)
     if (y.ndim != 2 or not y.size or np.isinf(y).any()
-            or groupes.shape != (len(y),) or set(predictions) != set(app.ordre.REFERENCES)
+            or groupes.shape != (len(y),) or not {modele, reference} <= predictions.keys() or "echange" in predictions
             or any(p.shape != y.shape for p in predictions.values())):
         return missing("panel incompatible")
     noms, tailles = np.unique(groupes, return_counts=True)
     if len(noms) < 2 or min(tailles) < 2:
         return missing("échange impossible")
     scores = {k: np.empty(len(y)) for k in (*predictions, "echange")}
-    forte, mediane = predictions["forte"], predictions["mediane"]
+    forte, mediane = predictions[modele], predictions[reference]
     complet = np.isfinite(forte).all() and np.isfinite(mediane).all()
     bornes = []
     for nom in noms:
@@ -79,11 +86,11 @@ def comparer(y, predictions, groupes):
                 bornes.append(sensibilite(y[i], forte[i], mediane[i]))
     if complet:
         f, m, bas, haut = np.mean(bornes, axis=0).tolist()
-        panel = dict(couverture_forte=f, couverture_mediane=m, bornes=[bas, haut],
-                     robuste=bas > app.TOL)
+        panel = {f"couverture_{modele}": f, f"couverture_{reference}": m,
+                 "bornes": [bas, haut], "robuste": bas > app.TOL}
     else:
         panel = missing("prédiction ou apprentissage incomplet sur le panel entier")
-    delta = scores["forte"] - scores["mediane"]
+    delta = scores[modele] - scores[reference]
     moyennes = {k: float(v.mean()) for k, v in scores.items()}
     retraits = [float(delta[groupes != g].mean()) for g in noms]
     return dict(statut="développement DP7", origines=len(y), groupes=len(noms),
@@ -93,8 +100,8 @@ def comparer(y, predictions, groupes):
                 egalites=int((np.abs(delta) <= app.TOL).sum()),
                 groupes_ameliores=sum(int(delta[groupes == g].mean() > app.TOL) for g in noms),
                 retraits=[min(retraits), max(retraits)],
-                piste=min(retraits) > app.TOL and all(moyennes["forte"] > v + app.TOL
-                                                      for k, v in moyennes.items() if k != "forte"))
+                piste=min(retraits) > app.TOL and all(moyennes[modele] > v + app.TOL
+                                                      for k, v in moyennes.items() if k != modele))
 
 
 def execution(data):
