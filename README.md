@@ -11,7 +11,14 @@ annotations publiques.
 > La priorité est de reconstruire la simulation et de mesurer le gain de classement.
 > Aucun gain indépendant ni bénéfice clinique n’est démontré.
 
-## Résultats au 29 décembre 2026
+## Résultats au 30 décembre 2026
+
+**[Précision à dix sur DP7](docs/APPRENTISSAGE-TOP10-DP7.md).**
+La fréquence seule atteint 40,50 % sur les réponses observées, contre
+40,26 % après correction par le profil ARN. Les données manquantes
+empêchent de conclure sur le panel complet. Pour la simulation, la
+[règle de sélection des axes](docs/PROVENANCE-AXES-MECANISTIQUES.md)
+ne donne un axe unique que pour 3 gènes sur 30.
 
 Sur DP7, la régression ARN réduit l’[erreur moyenne](docs/COMPARAISON-MODELES-DP7.md)
 de 0,89 % face à la médiane et améliore l’[accord sur l’ordre](docs/ORDRE-REPONSES-DP7.md)
@@ -20,8 +27,8 @@ montre que le bon profil améliore l’accord de 0,884 point face aux autres
 profils du même groupe. Sur 284 origines, 257 progressent et 27 régressent.
 Ces deux comparaisons portent sur le même modèle en développement.
 
-**[Aucun gain aux dix premières positions sur DP7](docs/TOP10-DP7.md).**
-La précision atteint 27,29 % avec le modèle et 27,39 % avec la médiane
+**[Comparaison initiale sur DP7](docs/TOP10-DP7.md).**
+La précision à dix atteint 27,29 % avec la régression sur l’amplitude et 27,39 % avec la médiane
 sur les réponses observées. Les réponses manquantes laissent le sens
 de l’écart incertain sur le panel complet.
 
