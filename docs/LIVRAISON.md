@@ -19,7 +19,12 @@ reçu agrégé conservé hors Git. Elle ne relit pas les cibles réservées.
 
 Depuis la racine avec Python 3.12, la première commande utilise uniquement
 la bibliothèque standard et les sources du dépôt. La seconde ajoute les
-indicateurs de quatre rapports agrégés locaux, après vérification SHA-256.
+indicateurs de cinq rapports agrégés locaux, après vérification SHA-256.
+Le [tableau de précision à dix](APPRENTISSAGE-TOP10-DP7.md) compare la
+correction ARN à la fréquence seule. Les bornes affichées dans ce tableau
+portent sur cette comparaison. Elles ne s’appliquent ni à l’erreur moyenne
+ni au gain de la fréquence face à la médiane. Aucun classement individuel
+ne figure dans le ZIP.
 
 ```powershell
 python -B -m src.livraison

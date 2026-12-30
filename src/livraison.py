@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import io
 import json
+import math
 import shutil
 import tempfile
 import zipfile
@@ -20,6 +21,7 @@ RAPPORTS = {
     "comparaison-modeles-dp7.json": "e4d155dc8c729f58f657c5d53a26052800e9ee1c6fd6096dd1085526c131a6ee",
     "ordre-reponses-dp7.json": "9b4c3598577e8c52266f57e86a6437a82004eb7eb0a56c96d4c83d3bd1629ebb",
     "robustesse-gain-dp7.json": "0962bda259ea247106ce1274ceb107d80dacfc3672ad9dbe28aca7471c738ea0",
+    "apprentissage-top10-dp7.json": "c5e1c3404c416ccf17f9f48bff0b2554090e7b3f84d354f5aaa5f842b837cfcf",
 }
 BRAS = {"forte": "Régression ARN", "mediane": "Médiane",
         "moyenne": "Moyenne", "permutation": "Profils permutés"}
@@ -56,8 +58,52 @@ def nombre(x, decimales=3):
     return f"{x:.{decimales}f}".replace(".", ",")
 
 
+def liste_courte(rapport):
+    """Affiche le bilan agrégé figé, sans classement ni libellé individuel."""
+    methodes = {"frequence": "Fréquence seule", "appartenance": "Fréquence corrigée par ARN",
+                "echange": "Correction avec profils échangés", "mediane": "Médiane",
+                "amplitude": "Régression sur l’amplitude"}
+    scores = rapport.get("precision")
+    panel = rapport.get("panel_complet")
+    bornes = panel.get("bornes") if isinstance(panel, dict) else None
+
+    def fini(x):
+        return type(x) in (float, int) and math.isfinite(x)
+
+    if (rapport.get("statut") != "développement DP7" or rapport.get("origines") != 284
+            or rapport.get("groupes") != 12 or not isinstance(scores, dict)
+            or set(scores) != set(methodes)
+            or not all(fini(v) and 0 <= v <= 1 for v in scores.values())
+            or not isinstance(bornes, list) or len(bornes) != 2 or not all(map(fini, bornes))
+            or not -1 <= bornes[0] <= bornes[1] <= 1 or not fini(rapport.get("delta"))):
+        raise ValueError("Rapport de précision à dix incomplet.")
+    delta = scores["appartenance"] - scores["frequence"]
+    if not math.isclose(delta, rapport["delta"], abs_tol=1e-12, rel_tol=0):
+        raise ValueError("Écart de précision à dix incohérent.")
+    lignes = "".join(
+        f'<tr><th scope="row">{titre}</th><td>{nombre(100 * scores[cle], 2)} %</td></tr>'
+        for cle, titre in methodes.items())
+    return f"""
+    <h3 id="top10">Que retrouve-t-on parmi les dix premières positions ?</h3>
+    <div class="grille"><section class="carte">
+    <table aria-labelledby="top10"><thead><tr><th>Méthode</th><th>Précision à dix</th></tr></thead>
+    <tbody>{lignes}</tbody></table>
+    <p>Pour chaque origine, on compte combien des dix valeurs prédites les plus basses
+    figurent parmi les dix valeurs observées les plus basses. Chaque origine a le même poids.</p>
+    </section><aside class="carte alerte">
+    <small>Correction ARN face à la fréquence seule</small>
+    <h3>{nombre(100 * delta)} point</h3>
+    <p>La fréquence compte les apparitions parmi les dix premières places
+    dans les groupes d’apprentissage. Elle donne un ordre commun au groupe évalué.</p>
+    <p>En tenant compte des réponses manquantes, l’écart sur le panel complet
+    peut aller de {nombre(100 * bornes[0])} à {nombre(100 * bornes[1])} points.
+    Ces bornes concernent uniquement la correction ARN face à la fréquence.</p>
+    <p>Ce classement expérimental ne démontre aucun bénéfice thérapeutique.</p></aside></div>
+    """
+
+
 def resultats(rapports):
-    reserve, comparaison, ordre, robustesse = rapports
+    reserve, comparaison, ordre, robustesse, precision = rapports
     if (reserve.get("statut") != "données insuffisantes"
             or reserve.get("motif") != "origine sans cible"
             or set(reserve) != {"statut", "motif", "couverture"}):
@@ -107,6 +153,7 @@ def resultats(rapports):
     Cet intervalle contient zéro.</p>
     <p>Ces bornes ne donnent pas la probabilité d’une inversion.
     Les résultats concernent les sorties observables.</p></aside></div>
+    {liste_courte(precision)}
     """
 
 

@@ -45,6 +45,20 @@ class Livraison(unittest.TestCase):
         self.assertEqual(sorted(autre), ["LICENSE"])
         self.assertNotEqual(set(autre.values()), set(avant.values()))
 
+    def rapport_dix(self):
+        return {"statut": "développement DP7", "origines": 284, "groupes": 12,
+                "precision": {"frequence": .45, "appartenance": .40, "mediane": .24,
+                              "amplitude": .21, "echange": .32},
+                "delta": -.05, "panel_complet": {"bornes": [-.09, .04]},
+                "texte": "NE_PAS_INCLURE"}
+
+    def test_precision_incoherente_refusee(self):
+        for modification in ({"delta": .05}, {"origines": 283}, {"precision": {}},
+                             {"panel_complet": {"bornes": [.1, -.1]}},
+                             {"panel_complet": {"bornes": [float("nan"), .1]}}):
+            with self.subTest(modification=modification), self.assertRaises(ValueError):
+                app.liste_courte(self.rapport_dix() | modification)
+
     def test_seuls_les_indicateurs_prevus_sont_rendus(self):
         bilan = {b: {"mae": 0.5} for b in app.BRAS}
         bilan["forte"]["mae"] = 0.49
@@ -54,9 +68,14 @@ class Livraison(unittest.TestCase):
             {"bilan": bilan, "libre": "TEXTE_INTERDIT"},
             {"accords": dict.fromkeys(app.BRAS, 0.5), "groupes_ameliores": 0},
             {"bornes": {"absents": 10, "inferieure": -0.5, "superieure": 0.5}},
+            self.rapport_dix(),
         ]
         page = app.page(rapports).decode()
         self.assertNotIn("TEXTE_INTERDIT", page)
+        self.assertNotIn("NE_PAS_INCLURE", page)
+        self.assertIn("45,00 %", page)
+        self.assertIn("-5,000 point", page)
+        self.assertIn("-9,000 à 4,000 points", page)
         self.assertIn("2,00 %", page)
         self.assertIn("0,49000", page)
         self.assertIn("Comparaison non mesurable", page)
