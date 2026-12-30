@@ -8,6 +8,17 @@ from src import measure_annotation_demo
 
 
 class PeakMemoryTests(unittest.TestCase):
+    def test_unites_de_la_memoire_residente(self):
+        from unittest.mock import Mock
+
+        resource = Mock()
+        for systeme, unite in (("linux", 1024), ("darwin", 1024 ** 2)):
+            with self.subTest(systeme=systeme), patch.dict("sys.modules", {"resource": resource}), \
+                    patch("sys.platform", systeme):
+                resource.getrusage.return_value.ru_maxrss = 3 * unite
+                self.assertEqual(measure_annotation_demo.peak_working_set_mib(), 3.)
+                resource.getrusage.assert_called_with(resource.RUSAGE_SELF)
+
     def test_peak_is_read_from_the_running_process(self):
         peak = measure_annotation_demo.peak_working_set_mib()
         self.assertGreater(peak, 0.0, "le pic lu sur le processus courant ne peut pas être nul")

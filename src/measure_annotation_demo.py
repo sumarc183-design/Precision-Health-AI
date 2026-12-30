@@ -54,6 +54,14 @@ def peak_working_set_mib() -> float:
     Lu sur le processus lui-même : après sa fin, Windows ne rend plus la
     valeur, et un échantillonnage depuis l'extérieur manque les pics courts.
     """
+    if sys.platform in ("linux", "darwin"):
+        import resource
+
+        peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        # Linux fournit des Kio, macOS des octets.
+        return peak / (1024 if sys.platform == "linux" else 1024 ** 2)
+    if sys.platform != "win32":
+        raise NotImplementedError("Mesure du pic indisponible sur ce système.")
     kernel32 = ctypes.WinDLL("kernel32")
     psapi = ctypes.WinDLL("psapi")
     kernel32.GetCurrentProcess.restype = wintypes.HANDLE
