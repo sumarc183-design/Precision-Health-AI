@@ -96,6 +96,15 @@ ces octets : voir [fins de ligne et empreintes](docs/FINS-DE-LIGNE.md).
 - Conserver les résultats négatifs. Les calculs et règles d’abstention reposent
   sur du code testé. Le prototype ne produit ni diagnostic, ni prescription, ni dose.
 
+## Contrôles automatiques
+
+Chaque poussée relance la [suite complète](.github/workflows/controles.yml) sur un
+clone vide, en Python 3.12, et échoue sur un lien interne cassé. Le clone n'a
+aucune donnée : `data/` et `prive/` restent hors de Git, les contrôles qui en
+dépendent se taisent plutôt que d'échouer, et l'intégration continue ne peut donc
+pas ouvrir une évaluation réservée. Une étape refuse explicitement la présence de
+ces dossiers dans le dépôt.
+
 ## Organisation
 
 | Pour approfondir | Documents |
