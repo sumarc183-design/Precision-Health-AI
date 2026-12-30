@@ -2,7 +2,7 @@
 import json
 
 from src.check_annotation_demo import (
-    HBS, PAH, VEP_SOURCES, abstention, load_verified_response, valid_score, vcf_variant_fields,
+    VEP_SOURCES, abstention, load_verified_response, valid_score, vcf_variant_fields,
 )
 
 ARCHIVES = tuple((case, *sources) for case, sources in VEP_SOURCES.items())

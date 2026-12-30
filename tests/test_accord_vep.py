@@ -1,7 +1,8 @@
 import unittest
 from unittest.mock import patch
 
-from src.accord_vep import ARCHIVES, HBS, compare, replay
+from src.accord_vep import ARCHIVES, compare, replay
+from src.check_annotation_demo import HBS
 
 
 def response(multiple=False):
