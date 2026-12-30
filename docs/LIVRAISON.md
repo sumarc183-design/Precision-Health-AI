@@ -51,9 +51,25 @@ manquants, altérés ou supplémentaires, ou `absente`. Le code de sortie vaut 0
 seulement pour `conforme`. Seul le ZIP vérifié est destiné à être diffusé.
 
 Le ZIP contient exclusivement `index.html`, `manifest.json` et `LICENSE.txt`.
-Le manifeste porte les empreintes de la page et des rapports utilisés.
 Le portail ne lit ni jeux réservés ni valeurs individuelles. Ne distribuer
 ni le dépôt entier ni le dossier parent qui contient les fichiers de travail.
+
+## Ce que le manifeste permet de vérifier
+
+Le manifeste est en version 2. Il porte quatre entrées :
+
+| Entrée | Ce qu'elle permet | Ce qu'elle ne prouve pas |
+| --- | --- | --- |
+| `index_sha256` | Retrouver la page exacte livrée | Rien sur son contenu |
+| `rapports_sha256` | Identifier les rapports agrégés inclus, s'il y en a | Pas quelles données les ont produits |
+| `licence_sha256` | Détecter une licence remplacée dans l'archive | Rien sur les droits eux-mêmes |
+| `code_sha256` | Relier la version livrée au dépôt publié, fichier par fichier | Rien que le destinataire puisse vérifier seul |
+
+Une archive livrée n'a pas de dépôt Git : il n'y a donc pas de numéro de commit à
+inscrire. L'empreinte de chaque fichier qui construit la page tient lieu de
+révision. Le destinataire ne peut pas la recalculer depuis le ZIP, puisque le
+code n'y est pas ; il peut seulement la comparer au dépôt publié. C'est une
+limite, pas un oubli, et elle est écrite plutôt que laissée à deviner.
 
 ## Vérifier avant une présentation
 

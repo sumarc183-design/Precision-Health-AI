@@ -26,10 +26,24 @@ class Livraison(unittest.TestCase):
             manifeste = json.loads(z.read("manifest.json"))
         self.assertEqual(manifeste["index_sha256"], app.empreinte(page))
         self.assertEqual(manifeste["rapports_sha256"], {})
+        self.assertEqual(manifeste["version"], 2)
+        self.assertEqual(manifeste["licence_sha256"],
+                         app.empreinte((app.ROOT / "LICENSE").read_bytes()))
+        self.assertEqual(sorted(manifeste["code_sha256"]), sorted(app.CODE))
+        for nom, digest in manifeste["code_sha256"].items():
+            self.assertEqual(digest, app.empreinte((app.ROOT / nom).read_bytes()))
         self.assertIn(b"default-src 'none'", page)
         self.assertIn("les rapports agrégés ne sont pas inclus", page.decode())
         for interdit in (b"<script", b"<form", b"https:", b"http:", b"file:", b"data/"):
             self.assertNotIn(interdit, page)
+
+    def test_revision_suit_le_contenu_du_code(self):
+        """Un fichier modifié change la révision inscrite au manifeste."""
+        avant = app.revision_du_code()
+        with patch.object(app, "CODE", ("LICENSE",)):
+            autre = app.revision_du_code()
+        self.assertEqual(sorted(autre), ["LICENSE"])
+        self.assertNotEqual(set(autre.values()), set(avant.values()))
 
     def test_seuls_les_indicateurs_prevus_sont_rendus(self):
         bilan = {b: {"mae": 0.5} for b in app.BRAS}

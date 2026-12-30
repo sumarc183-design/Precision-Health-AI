@@ -23,10 +23,23 @@ RAPPORTS = {
 }
 BRAS = {"forte": "Régression ARN", "mediane": "Médiane",
         "moyenne": "Moyenne", "permutation": "Profils permutés"}
+#: Les fichiers qui construisent la page. Leur empreinte tient lieu de révision :
+#: une archive livrée n'a pas de dépôt Git, donc pas de numéro de commit à lire.
+CODE = ("src/livraison.py", "src/portail.html", "src/development_demo.py")
 
 
 def empreinte(contenu):
     return hashlib.sha256(contenu).hexdigest()
+
+
+def revision_du_code():
+    """Empreinte des fichiers qui construisent la page, lisible hors Git.
+
+    Le destinataire ne peut pas vérifier ces empreintes depuis le ZIP seul : le
+    code n'y est pas. Elles servent à relier une version livrée au dépôt publié,
+    et c'est tout ce qu'elles prouvent.
+    """
+    return {nom: empreinte((ROOT / nom).read_bytes()) for nom in CODE}
 
 
 def lire_agregats(dossier):
@@ -133,12 +146,15 @@ def page(rapports=None):
 def construire(avec_resultats=False):
     rapports = lire_agregats(ROOT / "data" / "controle-depmap") if avec_resultats else None
     contenu = page(rapports)
-    manifeste = {"version": 1, "index_sha256": empreinte(contenu),
-                 "rapports_sha256": RAPPORTS if avec_resultats else {}}
+    licence = (ROOT / "LICENSE").read_bytes()
+    manifeste = {"version": 2, "index_sha256": empreinte(contenu),
+                 "rapports_sha256": RAPPORTS if avec_resultats else {},
+                 "licence_sha256": empreinte(licence),
+                 "code_sha256": revision_du_code()}
     flux = io.BytesIO()
     with zipfile.ZipFile(flux, "w") as archive:
         for nom, brut in (("index.html", contenu),
-                          ("LICENSE.txt", (ROOT / "LICENSE").read_bytes()),
+                          ("LICENSE.txt", licence),
                           ("manifest.json", json.dumps(manifeste, sort_keys=True, indent=2).encode())):
             archive.writestr(zipfile.ZipInfo(nom), brut, compress_type=zipfile.ZIP_DEFLATED)
     return flux.getvalue()
