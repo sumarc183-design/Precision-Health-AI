@@ -110,8 +110,8 @@ def echantillons(anciens, nouveaux, lignes, alertes):
                 connectivites_communes=sum(s[:14] in blocs for s in b.values()))
 
 
-def recouper_versions(anciens, nouveaux, versions, alertes):
-    """Conserver les conflits et tous les liens d'identifiants dépréciés."""
+def cles_par_id(panel_ids, versions):
+    """Réunir les clés candidates des lots reliés, sans résoudre les conflits."""
     cles = defaultdict(set)
     liens = set()
     sans_id = 0
@@ -129,13 +129,19 @@ def recouper_versions(anciens, nouveaux, versions, alertes):
                 cles[ident].add(valeur)
 
     # Les identifiants hors panel peuvent servir de pont entre versions.
-    panel_ids = anciens | nouveaux
     relies = {i for paire in liens for i in paire}
     par_id = {i: cles[i] for i in panel_ids - relies}
     for famille in composantes(relies, liens):
         valeurs = set().union(*(cles[i] for i in famille))
         for ident in famille & panel_ids:
             par_id[ident] = valeurs
+
+    return par_id, sans_id
+
+
+def recouper_versions(anciens, nouveaux, versions, alertes):
+    """Conserver les conflits et tous les liens d'identifiants dépréciés."""
+    par_id, sans_id = cles_par_id(anciens | nouveaux, versions)
 
     def bilan(ids):
         return dict(uniques=sum(len(par_id[i]) == 1 for i in ids),
