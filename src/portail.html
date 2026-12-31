@@ -51,6 +51,12 @@ label{display:inline-block;cursor:pointer;border:1px solid #afc8ca;border-radius
 input:checked+label{background:#143c50;color:white;border-color:#143c50}
 input:focus-visible+label,a:focus-visible,summary:focus-visible{outline:3px solid #d78617;outline-offset:3px}
 .cas{display:none;margin-top:8px}
+.etape{border-top:1px solid #d5e0e1;margin-top:22px;padding-top:18px}
+.etape small{display:block;margin-bottom:12px}
+.etape caption{text-align:left;font-weight:600}
+.etape th[scope=row]{text-align:left}
+.synthese{padding:10px 14px;background:#edf3f5;border-radius:8px;font-weight:600}
+#inverse:checked~.inverse,#profil:checked~.profil,#appel:checked~.appel,
 #cite:checked~.cite,#absent:checked~.absent,#incomplet:checked~.incomplet{display:block}
 .rangs{grid-template-columns:1fr 1fr}
 ol{list-style-position:inside;margin:10px 0 0;padding:0}
@@ -82,15 +88,22 @@ th,td,thead th,.rangs{font-size:14px}th,td{padding:8px 3px}label{width:100%}}
 $bilan
 </section>
 <section id="demo">
-<small>Moteurs 1 et 2 · Démonstration</small>
-<h2>Pourquoi une hypothèse change-t-elle de rang ?</h2>
-<p>Dans cet exemple fictif, C est la réponse attendue. La règle fait remonter les hypothèses déjà citées par la source. Modifiez la preuve disponible pour voir son effet.</p>
-<fieldset><legend>Preuve disponible</legend>
-<input type="radio" name="cas" id="cite" checked><label for="cite">C est citée</label>
+<small>Parcours synthétique · Quatre moteurs</small>
+<h2>Que change le profil dans le classement ?</h2>
+<p>Comparez les cas à l’exemple complet. Le rang de l’hypothèse C dépend de la source citée.
+Le score du candidat C dépend du profil. Les calculs sont effectués à la construction du portail.</p>
+<fieldset><legend>Choisir une situation fictive</legend>
+<input type="radio" name="cas" id="cite" checked><label for="cite">Exemple complet</label>
 <input type="radio" name="cas" id="absent"><label for="absent">Seule A est citée</label>
+<input type="radio" name="cas" id="inverse"><label for="inverse">Profil inversé</label>
+<input type="radio" name="cas" id="profil"><label for="profil">Profil absent</label>
+<input type="radio" name="cas" id="appel"><label for="appel">Appel absent</label>
 <input type="radio" name="cas" id="incomplet"><label for="incomplet">Génotype absent</label>
 <div class="cas carte cite">$cite</div>
 <div class="cas carte absent">$non_cite</div>
+<div class="cas carte inverse">$profil_inverse</div>
+<div class="cas carte profil">$sans_profil</div>
+<div class="cas carte appel">$sans_appel</div>
 <div class="cas carte incomplet">$manquant</div>
 </fieldset></section>
 <section id="limites"><small>Lecture des résultats</small><h2>Ce qui reste à démontrer</h2>
@@ -104,5 +117,5 @@ $bilan
 <p>Cette page autonome utilise des exemples fictifs. L’édition avec résultats ajoute uniquement des indicateurs agrégés. Aucun fichier personnel n’est demandé. Aucune connexion réseau n’est nécessaire.</p></details>
 </section>
 </main>
-<footer>Precision Health AI · Édition d’évaluation · 24 décembre 2026 · Aucun usage clinique · © Marc Su</footer>
+<footer>Precision Health AI · Édition d’évaluation · 31 décembre 2026 · Aucun usage clinique · © Marc Su</footer>
 </body></html>

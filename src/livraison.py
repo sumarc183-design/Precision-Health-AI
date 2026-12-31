@@ -11,8 +11,7 @@ import zipfile
 from pathlib import Path
 from string import Template
 
-from src.classement_moteurs_1_2 import rank_combined, rank_engine_2
-from src.development_demo import evaluate_synthetic_vcf
+from src.parcours_portail import CAS, executer
 
 ROOT = Path(__file__).resolve().parents[1]
 DOSSIER = ROOT / "data" / "livraison"
@@ -27,7 +26,10 @@ BRAS = {"forte": "Régression ARN", "mediane": "Médiane",
         "moyenne": "Moyenne", "permutation": "Profils permutés"}
 #: Les fichiers qui construisent la page. Leur empreinte tient lieu de révision :
 #: une archive livrée n'a pas de dépôt Git, donc pas de numéro de commit à lire.
-CODE = ("src/livraison.py", "src/portail.html", "src/development_demo.py")
+CODE = ("src/livraison.py", "src/portail.html", "src/development_demo.py",
+        "src/parcours_portail.py", "src/classement_moteurs_1_2.py", "src/identite_transfert.py",
+        "src/transfert_composes.py", "src/reponse_lignees.py", "src/pretraitement_prism.py",
+        "src/check_pharmcat_demo.py", "src/prepare_pharmcat_demo.py")
 
 
 def empreinte(contenu):
@@ -158,36 +160,55 @@ def resultats(rapports):
 
 
 def scenario(mode):
-    if mode not in ("cite", "non_cite", "manquant"):
-        raise ValueError("Scénario inconnu.")
-    sortie = evaluate_synthetic_vcf(missing_genotype=mode == "manquant")
-    if sortie["statut"] != "piste de recherche":
-        return '<h3>données insuffisantes</h3><p>Le génotype fictif manque. Aucun classement produit.</p>'
-    candidats = ["DEMO:A", "DEMO:B", "DEMO:C"]
-    conditions = ["DEMO:C"] if mode == "cite" else ["DEMO:A"]
-    reference = rank_engine_2(candidats)
-    combine = rank_combined(candidats, conditions)
+    cas = executer(mode)
+    if cas["m1"]["statut"] != "piste de recherche":
+        return ('<small>01 · Génotype absent</small><h3>données insuffisantes</h3>'
+                '<p>Le VCF fictif ne contient aucun génotype exploitable. '
+                'Les moteurs 2, 3 et 4 ne sont pas exécutés.</p>')
+    classement = cas["m2"]
 
     def ordre(noms):
         return "<ol>" + "".join(
             f'<li class="{"cible" if n == "DEMO:C" else ""}">Hypothèse {n[-1]}</li>'
             for n in noms) + "</ol>"
 
-    rang = combine.index("DEMO:C") + 1
+    rang = classement["ordre"].index("DEMO:C") + 1
     explication = ("La source cite déjà C. La règle retrouve une association documentée."
-                   if mode == "cite" else
+                   if classement["citee"] == "DEMO:C" else
                    "La source ne cite que A. La règle ne peut pas faire progresser C.")
-    return f"""<div class="rangs"><div><b>Référence fictive</b>{ordre(reference)}</div>
-    <div><b>Après combinaison</b>{ordre(combine)}</div></div>
-    <p><b>Rang de C après combinaison&nbsp;: {rang} sur 3.</b> {explication}</p>"""
+    reponse = cas["m3"]
+    if reponse["statut"] == "exploratoire":
+        reference = dict(reponse["reference"])
+        scores = "".join(
+            f'<tr><th scope="row">Candidat {cle[-1]}</th><td>{nombre(reference[cle], 2)}</td>'
+            f'<td>{nombre(valeur, 2)}</td></tr>' for cle, valeur in reponse["par_origine"]["r"])
+        simulation = f"""<table><caption>Indices de similarité pondérés</caption>
+        <thead><tr><th>Candidat</th><th>Sans profil</th><th>Avec profil</th></tr></thead>
+        <tbody>{scores}</tbody></table>
+        <p>Chaque hypothèse correspond à un candidat fictif. Le modèle compare les profils
+        et les candidats séparément. Ces scores ne sont pas des probabilités cliniques.</p>"""
+    else:
+        simulation = '<p><b>données insuffisantes</b> · Profil absent. Aucun score calculé.</p>'
+    appel = ("Un seul appel fictif est documenté." if cas["m4"]["statut"] == "appel documenté"
+             else "<b>données insuffisantes</b> · Aucun appel et aucun motif fourni.")
+    return f"""<small>01 · Comprendre</small><h3>Variant fictif détecté</h3>
+    <p>Le génotype est présent. La source fictive cite {classement["citee"][-1]}.</p>
+    <section class="etape"><small>02 · Classer les hypothèses</small>
+    <div class="rangs"><div><b>Référence fictive</b>{ordre(classement["reference"])}</div>
+    <div><b>Après combinaison</b>{ordre(classement["ordre"])}</div></div>
+    <p><b>Rang de C après combinaison&nbsp;: {rang} sur 3.</b> {explication}</p></section>
+    <section class="etape"><small>03 · Simuler la réponse</small>{simulation}</section>
+    <section class="etape"><small>04 · Vérifier l’appel pharmacogénomique</small>
+    <p>{appel} Le lecteur vérifie une sortie synthétique au format PharmCAT.
+    PharmCAT lui-même n’est pas exécuté.</p></section>
+    <p class="synthese">État du parcours · {cas["statut"]}</p>"""
 
 
 def page(rapports=None):
     modele = Template((ROOT / "src" / "portail.html").read_text(encoding="utf8"))
     bilan = resultats(rapports) if rapports is not None else (
         '<p class="carte">données insuffisantes — les rapports agrégés ne sont pas inclus.</p>')
-    return modele.substitute(bilan=bilan, cite=scenario("cite"), non_cite=scenario("non_cite"),
-                             manquant=scenario("manquant")).encode("utf8")
+    return modele.substitute(bilan=bilan, **{k: scenario(k) for k in CAS}).encode("utf8")
 
 
 def construire(avec_resultats=False):

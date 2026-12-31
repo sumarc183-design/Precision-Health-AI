@@ -4,21 +4,40 @@
 
 Sur un poste autorisé, extraire le paquet ZIP dans un dossier vide puis
 ouvrir `index.html` dans un navigateur. Les touches Tab et les flèches
-permettent de changer de scénario. Le premier fait remonter une hypothèse
-déjà citée, le deuxième la laisse au rang 3 et le dernier s’abstient.
+permettent de changer de scénario. Les six situations comparent un exemple complet,
+un changement de source, un profil inversé et trois absences indépendantes.
 Aucun serveur, compte, téléversement ou accès réseau n’est requis.
 
-La page est une restitution locale de résultats produits par le code.
-Elle ne calcule pas de prédiction sur un nouveau dossier. Les deux exemples
-de classement ne mesurent pas la supériorité face à Open Targets.
+## Parcours des quatre moteurs
+
+À la construction, le [parcours fermé](../src/parcours_portail.py) lit un
+VCF fictif, classe trois hypothèses et transmet les trois candidats associés
+au prototype de transfert. Le rang documentaire ne sert pas de variable de
+prédiction. Le quatrième moteur contrôle en parallèle une sortie fictive au
+format PharmCAT sans lancer le logiciel ni proposer de traitement.
+Les valeurs sont calculées en Python. Dans le ZIP, les boutons affichent
+les résultats déjà calculés. Aucun dossier extérieur ne peut être chargé.
+
+- Si seule A est citée, C revient au rang 3 sans changer les scores.
+- Inverser le profil échange les scores de A et C sans changer le rang documentaire.
+- Un profil absent bloque le score. Un appel absent bloque le contrôle
+  pharmacogénomique. Les autres résultats restent visibles et le bilan
+  global indique « données insuffisantes ».
+- Sans génotype, le parcours s’arrête au premier moteur.
+
+Pour examiner directement les sorties, exécuter
+`python -B -m src.parcours_portail profil_inverse`. Les autres cas sont
+`cite`, `non_cite`, `sans_profil`, `sans_appel` et `manquant`.
+
+Ces contrôles synthétiques ne démontrent aucun gain face à Open Targets.
 L’édition avec résultats sépare le [développement DP7](ORDRE-REPONSES-DP7.md)
 de la [validation DP8 non mesurable](RESULTAT-DP8.md). La page utilise le
 reçu agrégé conservé hors Git. Elle ne relit pas les cibles réservées.
 
 ## Construire une version
 
-Depuis la racine avec Python 3.12, la première commande utilise uniquement
-la bibliothèque standard et les sources du dépôt. La seconde ajoute les
+Depuis la racine avec Python 3.12, installer les dépendances de `requirements.txt`.
+La première commande utilise uniquement des entrées synthétiques. La seconde ajoute les
 indicateurs de cinq rapports agrégés locaux, après vérification SHA-256.
 Le [tableau de précision à dix](APPRENTISSAGE-TOP10-DP7.md) compare la
 correction ARN à la fréquence seule. Les bornes affichées dans ce tableau
