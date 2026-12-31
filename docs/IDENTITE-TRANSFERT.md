@@ -86,7 +86,10 @@ Métadonnées CC BY 4.0, fichiers conservés hors Git dans `data/controle-prism/
 
 Le MD5 de 2020 concorde avec l’ETag. Pour 2025, seule la taille a pu être
 comparée au serveur. Réserver la version postérieure à 24Q2 au contrôle
-rétrospectif des identités. Exclure les données de cette version des prédicteurs.
+rétrospectif des identités. Exclure les données de cette version des prédicteurs. Le code applique
+ce refus : `lire_hub` lève une erreur pour une version postérieure tant que
+le contrôle rétrospectif n'est pas demandé explicitement, avant même
+d'ouvrir le fichier.
 
 ### Résultat de la vérification des anciens identifiants
 

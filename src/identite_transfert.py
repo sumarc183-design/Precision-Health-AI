@@ -159,8 +159,16 @@ HUB = {
            "06eb19ad48f0e3301dbead3e184c14fd37b31c220151d5cd87fa487483db73fd"),
 }
 
+# Versions postérieures à 24Q2 : contrôle rétrospectif des identités seulement,
+# jamais une entrée de prédicteur.
+POSTERIEURES = (2025,)
 
-def lire_hub(racine, version=2024):
+
+def lire_hub(racine, version=2024, *, retrospectif=False):
+    """Refuser une version postérieure avant toute lecture du fichier."""
+    if version in POSTERIEURES and not retrospectif:
+        raise ValueError(f"Version {version} postérieure à 24Q2 : réservée "
+                         "au contrôle rétrospectif des identités.")
     fichier, attendu = HUB[version]
     brut = (racine / fichier).read_bytes()
     if hashlib.sha256(brut).hexdigest() != attendu:
@@ -179,7 +187,8 @@ def audit(data):
     historique = (r for r in lignes if r["screen_id"] == "HTS" and r["broad_id"] in ids)
     catalogue = csv.DictReader(io.StringIO(charger(racine / "24q2" / "46630981.csv")))
     return noms_communs(historique, catalogue, lire_hub(racine),
-                        [list(lire_hub(racine, an)) for an in (2020, 2024, 2025)])
+                        [list(lire_hub(racine, an, retrospectif=True))
+                         for an in (2020, 2024, 2025)])
 
 
 if __name__ == "__main__":

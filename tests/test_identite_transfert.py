@@ -101,5 +101,17 @@ class IdentiteTests(unittest.TestCase):
             for an, fichier in ((2020, "repurposing_samples_20200324.txt"),
                                 (2025, "repo-sample-annotation-20250818.txt")):
                 (racine / fichier).write_bytes(b"faux")
-                with self.assertRaises(ValueError):
+                with self.assertRaises(ValueError) as leve:
+                    lire_hub(racine, an, retrospectif=True)
+                self.assertIn("Empreinte", str(leve.exception))
+
+    def test_version_posterieure_refusee_hors_retrospectif(self):
+        with TemporaryDirectory() as dossier:
+            racine = Path(dossier)
+            with self.assertRaises(ValueError) as leve:
+                lire_hub(racine, 2025)
+            self.assertIn("rétrospectif", str(leve.exception))
+            # Le refus précède la lecture : aucun fichier n'a été ouvert.
+            for an in (2020, 2024):
+                with self.assertRaises(FileNotFoundError):
                     lire_hub(racine, an)
