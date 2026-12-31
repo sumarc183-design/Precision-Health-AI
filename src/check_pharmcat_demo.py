@@ -1,7 +1,8 @@
-"""Vérifie les trois résultats du matcher PharmCAT sur les VCF synthétiques."""
+"""Vérifie les résultats du matcher PharmCAT sur les VCF synthétiques."""
 
 import argparse
 import json
+import re
 from hashlib import sha256
 
 from src.prepare_pharmcat_demo import DATA_DIR, SECOND_GENE, TARGET_GENE, VARIANT_LOCUS
@@ -47,7 +48,8 @@ def check_contrast(called: dict, missing: dict, variant: dict) -> None:
 
 def require_call(output: dict, gene_symbol: str, expected: str) -> None:
     gene = target_result(output, gene_symbol)
-    if gene["matchData"]["missingPositions"]:
+    match = gene["matchData"]
+    if match["missingPositions"] != [] or match.get("missingRequiredPositions", []) != []:
         raise ValueError(f"{gene_symbol} : positions manquantes pour {expected}.")
     if [call["name"] for call in gene["diplotypes"]] != [expected]:
         raise ValueError(f"{gene_symbol} : diplotype attendu {expected}.")
@@ -71,10 +73,10 @@ def check_phase(opposite: dict, unphased: dict) -> None:
     if (
         opposite_gene["diplotypes"]
         or opposite_gene["matchData"]["missingPositions"]
-        or not opposite_gene["matchData"]["effectivelyPhased"]
+        or opposite_gene["matchData"]["effectivelyPhased"] is not True
     ):
         raise ValueError(f"{SECOND_GENE} : abstention en phase opposée non démontrée.")
-    if target_result(unphased, SECOND_GENE)["matchData"]["effectivelyPhased"]:
+    if target_result(unphased, SECOND_GENE)["matchData"]["effectivelyPhased"] is not False:
         raise ValueError(f"{SECOND_GENE} : le cas non phasé est déclaré phasé.")
 
 
@@ -91,11 +93,23 @@ def gene_result(output: dict, gene_symbol: str) -> dict:
     try:
         gene = target_result(output, gene_symbol)
         match = gene["matchData"]
-        calls = [call["name"] for call in gene["diplotypes"]]
+        calls = gene["diplotypes"]
         missing = match["missingPositions"]
         required = match["missingRequiredPositions"]
         uncallable = gene["uncallableHaplotypes"]
         warnings = gene["warnings"]
+        if not all(isinstance(v, list) for v in (calls, missing, required, warnings)):
+            raise ValueError
+        if uncallable is not None and not isinstance(uncallable, list):
+            raise ValueError
+        phase = match.get("effectivelyPhased")
+        if phase is not None and not isinstance(phase, bool):
+            raise ValueError
+        # Format des deux gènes CYP du panneau synthétique.
+        names = [call["name"] for call in calls]
+        pattern = r"FICTIF-[0-9]+" if gene_symbol == "DEMO" else r"\*[0-9]+[A-Za-z]*/\*[0-9]+[A-Za-z]*"
+        if any(not isinstance(name, str) or not re.fullmatch(pattern, name) for name in names):
+            raise ValueError
     except (KeyError, TypeError, ValueError):
         reason = "résultat PharmCAT absent, dupliqué ou incomplet"
     else:
@@ -114,13 +128,15 @@ def gene_result(output: dict, gene_symbol: str) -> dict:
             reason = "plusieurs diplotypes possibles"
         else:
             return {
-                "statut": "appel documenté", "gene": gene_symbol, "diplotype": calls[0],
-                "phase_etablie": match.get("effectivelyPhased"),
+                "statut": "appel documenté", "gene": gene_symbol, "diplotype": names[0],
+                "phase_etablie": phase,
             }
     return {"statut": "données insuffisantes", "gene": gene_symbol, "motif": reason}
 
 
 def target_result(output: dict, gene_symbol: str = TARGET_GENE) -> dict:
+    if not isinstance(output, dict) or not isinstance(output.get("results"), list):
+        raise ValueError("Liste de résultats absente.")
     results = [entry for entry in output["results"] if entry["gene"] == gene_symbol]
     if len(results) != 1:
         raise ValueError(f"{gene_symbol} : résultat absent ou dupliqué.")

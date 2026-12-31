@@ -6,6 +6,7 @@ from src.check_pharmcat_demo import (
     check_multigene,
     check_phase,
     gene_result,
+    require_call,
 )
 
 
@@ -28,6 +29,25 @@ class GeneResultTests(unittest.TestCase):
     def test_appel_unique(self):
         result = gene_result(gene(["*1/*2"]), "CYP2C19")
         self.assertEqual((result["statut"], result["diplotype"]), ("appel documenté", "*1/*2"))
+
+    def test_invalid_call_or_metadata_cannot_document_a_diplotype(self):
+        for value in (None, "", " ", 0, ".", "./.", "*1/.", "NA", "*1/*2 "):
+            with self.subTest(value=value):
+                result = gene_result(gene([value]), "CYP2C19")
+                self.assertEqual(result["statut"], "données insuffisantes")
+        for field in ("warnings", "diplotypes", "missingPositions",
+                      "missingRequiredPositions", "effectivelyPhased", "uncallableHaplotypes"):
+            output = gene(["*1/*2"])
+            entry = output["results"][0]
+            target = entry if field in entry else entry["matchData"]
+            target[field] = "false" if field == "effectivelyPhased" else {}
+            with self.subTest(field=field):
+                self.assertEqual(gene_result(output, "CYP2C19")["statut"], "données insuffisantes")
+
+    def test_required_position_prevents_a_positive_control(self):
+        output = gene(["*1/*2"], required=["chr1:1"])
+        with self.assertRaises(ValueError):
+            require_call(output, "CYP2C19", "*1/*2")
 
     def test_abstentions(self):
         cases = {
