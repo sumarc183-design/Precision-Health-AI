@@ -63,8 +63,10 @@ def usable_cases(
     vérités d'un cran, et la mesure serait fausse sans jamais échouer.
     """
     def key_of(item):
+        if not isinstance(item, Mapping):
+            raise InsufficientData("Cas ou rapport illisible.")
         key = (item.get("gene"), item.get("variant"))
-        if any(not isinstance(value, str) or not value.strip() for value in key):
+        if any(not isinstance(value, str) or not value or value.strip() != value for value in key):
             raise InsufficientData("Couple gène–variant incomplet.")
         return key
 
@@ -80,7 +82,12 @@ def usable_cases(
     retained = []
     for case, key in zip(cases, keys):
         report = by_key.get(key)
-        if report is None or report.get("abstention"):
+        if report is None:
+            continue
+        failed = report.get("echec_technique", False)
+        if not isinstance(failed, bool):
+            raise InsufficientData("Indicateur d’échec technique invalide.")
+        if failed or report.get("abstention"):
             continue
         if not report.get("candidates") or not case.get("verite"):
             continue
@@ -92,7 +99,10 @@ def usable_cases(
                 raise InsufficientData("Liste de maladies attendue.")
             return [normalise_identifier(v) for v in values]
 
-        ids = identifiers([row.get("id") for row in report["candidates"]])
+        rows = report["candidates"]
+        if not isinstance(rows, (list, tuple)) or not all(isinstance(row, Mapping) for row in rows):
+            raise InsufficientData("Liste de candidates invalide.")
+        ids = identifiers([row.get("id") for row in rows])
         if len(set(ids)) != len(ids) or len(ids) > 20:
             raise InsufficientData("Candidates dupliquées ou trop nombreuses.")
         retained.append((
@@ -241,12 +251,21 @@ def retrieval_decision(result, *, independent=False, controls=None):
     barrier = check_controls(**controls) if controls is not None else None
     if barrier and barrier["fausses_pistes"]:
         return "échec de la barrière d’abstention"
-    provenance = result.get("provenance") or {}
-    if (provenance.get("effectif") != result["cas_mesurables"]
-            or provenance.get("recouvrements") != [] or provenance.get("lacunes") != []
-            or independent is not True or not barrier or not barrier["valide"]
-            or result["cas_mesurables"] < MIN_MEASURABLE
-            or result["echecs_recuperation"] > 5):
+    if not isinstance(result, Mapping):
         return "non mesurable"
-    lower = result["comparaisons"]["C-B"]["borne_basse"]
+    provenance = result.get("provenance")
+    count = result.get("cas_mesurables")
+    failures = result.get("echecs_recuperation")
+    if (not isinstance(provenance, Mapping)
+            or type(count) is not int or count < MIN_MEASURABLE
+            or type(failures) is not int or not 0 <= failures <= 5
+            or type(provenance.get("effectif")) is not int or provenance["effectif"] != count
+            or provenance.get("recouvrements") != [] or provenance.get("lacunes") != []
+            or independent is not True or not barrier or not barrier["valide"]):
+        return "non mesurable"
+    comparisons = result.get("comparaisons")
+    delta = comparisons.get("C-B") if isinstance(comparisons, Mapping) else None
+    lower = delta.get("borne_basse") if isinstance(delta, Mapping) else None
+    if type(lower) not in (int, float) or not -1 <= lower <= 1:
+        return "non mesurable"
     return "gain de restitution" if lower > 0 else "gain non démontré"

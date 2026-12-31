@@ -35,7 +35,7 @@ from collections.abc import Mapping, Sequence
 from urllib.parse import urlencode
 
 from src.annotate_locus import OPENTARGETS, TOOL, Refused, request_json
-from src.classement_moteurs_1_2 import CANDIDATES, InsufficientData, clinvar_conditions
+from src.classement_moteurs_1_2 import CANDIDATES, InsufficientData, clinvar_conditions, normalise_identifier
 
 ENSEMBL_LOOKUP = "https://rest.ensembl.org/lookup/symbol/homo_sapiens/"
 EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
@@ -93,16 +93,19 @@ def candidate_rows(payload: Mapping[str, object], expected_gene: str | None = No
     candidates = []
     for row in rows:
         disease = row.get("disease") or {}
-        identifier = str(disease.get("id") or "").replace("_", ":")
+        if expected_gene is None and not disease.get("id"):
+            continue
+        try:
+            identifier = normalise_identifier(disease.get("id"))
+        except InsufficientData as error:
+            raise ValueError("Identifiant Open Targets invalide.") from error
         if expected_gene is not None:
-            if not identifier.strip() or not disease.get("name") or not valid_score(row.get("score")):
+            if not disease.get("name") or not valid_score(row.get("score")):
                 raise ValueError("Association invalide.")
             if any(previous["id"] == identifier for previous in candidates):
                 raise ValueError("Candidate en double.")
             if candidates and row["score"] > candidates[-1]["score"]:
                 raise ValueError("Ordre des scores incohérent.")
-        if not identifier:
-            continue
         candidates.append(
             {"id": identifier, "nom": disease.get("name"), "score": row.get("score")}
         )
@@ -258,6 +261,8 @@ def summarise(reports: Sequence[Mapping[str, object]]) -> dict[str, object]:
     complete = 0
     for report in reports:
         motif = report.get("abstention")
+        if not motif and report.get("echec_technique"):
+            motif = "échec technique"
         if motif:
             motifs[str(motif).split(" : ", 1)[0]] = (
                 motifs.get(str(motif).split(" : ", 1)[0], 0) + 1

@@ -11,6 +11,7 @@ from __future__ import annotations
 import unittest
 
 from src.classement_moteurs_1_2 import InsufficientData
+from src.collecte_objectif_b import summarise
 from src.mesure_objectif_b import (
     ARMS,
     diagnostics,
@@ -37,6 +38,17 @@ def report(
 
 
 class PairingTests(unittest.TestCase):
+    def test_failed_collection_never_contributes_to_ranking(self):
+        cases = [case("G", "V", ("MONDO:1",))]
+        row = report("G", "V", ("MONDO:1",))
+        failed = dict(row, echec_technique=True)
+        self.assertEqual(usable_cases(cases, [failed]), [])
+        self.assertEqual(summarise([failed])["complets"], 0)
+        for bad in (None, dict(row, gene=" G "), dict(row, candidates=[None]),
+                    dict(row, echec_technique="false")):
+            with self.subTest(bad=bad), self.assertRaises(InsufficientData):
+                usable_cases(cases, [bad])
+
     def test_cases_are_paired_by_gene_and_variant_not_by_position(self) -> None:
         """Un rapport manquant décalerait toutes les vérités d'un cran."""
         cases = [case("A", "V1", ("MONDO:0000001",)), case("B", "V2", ("MONDO:0000002",))]
@@ -188,6 +200,12 @@ class GuardTests(unittest.TestCase):
         self.assertEqual(retrieval_decision(result, **opts), "non mesurable")
         result["provenance"] = {"effectif": 30, "recouvrements": [], "lacunes": []}
         self.assertEqual(retrieval_decision(result, **opts), "gain de restitution")
+        for bound in (True, None, float("inf"), float("nan"), 1.1, -2, "0.1"):
+            altered = dict(result, comparaisons={"C-B": {"borne_basse": bound}})
+            self.assertEqual(retrieval_decision(altered, **opts), "non mesurable")
+        for patch in ({"echecs_recuperation": -1}, {"echecs_recuperation": False},
+                      {"comparaisons": {}}, {"provenance": "inconnue"}, {"cas_mesurables": 30.0}):
+            self.assertEqual(retrieval_decision({**result, **patch}, **opts), "non mesurable")
         for field, value in (("effectif", 29), ("lacunes", ["A"]), ("recouvrements", ["B"])):
             altered = dict(result, provenance={**result["provenance"], field: value})
             self.assertEqual(retrieval_decision(altered, **opts), "non mesurable")

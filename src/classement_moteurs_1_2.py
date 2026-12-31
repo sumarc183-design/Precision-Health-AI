@@ -30,6 +30,7 @@ ou un diagnostic.
 from __future__ import annotations
 
 import random
+import re
 from collections.abc import Mapping, Sequence
 
 #: Longueur de la liste candidate, fixée par le protocole avant tout calcul.
@@ -54,11 +55,12 @@ def normalise_identifier(identifier: str) -> str:
     """
     if not isinstance(identifier, str) or not identifier.strip():
         raise InsufficientData("identifiant de maladie absent.")
-    text = identifier.strip().replace("_", ":").upper()
-    prefix, separator, suffix = text.partition(":")
-    if not separator or not suffix:
+    text = identifier.strip().upper()
+    if ":" not in text:
+        text = text.replace("_", ":", 1)
+    if not re.fullmatch(r"[A-Z][A-Z0-9.-]*:[A-Z0-9][A-Z0-9._-]*", text):
         raise InsufficientData(f"identifiant de maladie non reconnu : {identifier!r}.")
-    return f"{prefix}:{suffix}"
+    return text
 
 
 def clinvar_conditions(record: Mapping) -> list[str]:
@@ -70,7 +72,8 @@ def clinvar_conditions(record: Mapping) -> list[str]:
     apparier ; un appariement par nom serait une heuristique, et une heuristique
     est un réglage déguisé.
     """
-    traits = ((record or {}).get("germline_classification") or {}).get("trait_set")
+    classification = record.get("germline_classification") if isinstance(record, Mapping) else None
+    traits = classification.get("trait_set") if isinstance(classification, Mapping) else None
     if not isinstance(traits, list):
         raise InsufficientData("ClinVar ne déclare aucune classification germinale.")
     found: list[str] = []
@@ -91,12 +94,15 @@ def clinvar_conditions(record: Mapping) -> list[str]:
             # regarder le préfixe. Le tester sur la forme brute laissait passer
             # la forme en souligné et produisait « MONDO:MONDO:0020989 », qui ne
             # s'apparie jamais — le bras C aurait paru inerte partout.
-            raw = str((xref or {}).get("db_id") or "").strip().replace("_", ":").upper()
-            identifier = raw if raw.startswith(f"{source}:") else f"{source}:{raw}"
-            try:
-                normalised = normalise_identifier(identifier)
-            except InsufficientData:
-                continue
+            raw = xref.get("db_id")
+            if not isinstance(raw, str):
+                raise InsufficientData("Identifiant ClinVar illisible.")
+            raw = raw.strip().upper()
+            if ":" not in raw and "_" not in raw:
+                raw = f"{source}:{raw}"
+            normalised = normalise_identifier(raw)
+            if not normalised.startswith(f"{source}:"):
+                raise InsufficientData("Préfixe ClinVar incohérent.")
             if normalised not in found:
                 found.append(normalised)
     return found

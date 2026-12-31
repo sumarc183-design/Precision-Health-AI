@@ -27,7 +27,7 @@ class IdentifierTests(unittest.TestCase):
         self.assertEqual(cl.normalise_identifier("mondo_0012866"), "MONDO:0012866")
 
     def test_an_unusable_identifier_is_a_gap_of_evidence(self):
-        for value in ("", "   ", "0012866", "MONDO:", None, 42):
+        for value in ("", "   ", "0012866", "MONDO:", ":1", "x::", "MONDO: 1", "X:Y:1", None, 42):
             with self.subTest(value=value):
                 with self.assertRaises(cl.InsufficientData):
                     cl.normalise_identifier(value)
@@ -38,6 +38,12 @@ class ClinVarConditionTests(unittest.TestCase):
         for traits in ("wrong", [None], [{"trait_xrefs": {}}], [{"trait_xrefs": [False]}]):
             with self.subTest(traits=traits), self.assertRaises(cl.InsufficientData):
                 cl.clinvar_conditions({"germline_classification": {"trait_set": traits}})
+
+    def test_invalid_shared_reference_is_not_a_valid_absence_of_match(self):
+        for value in (None, "MONDO:", "MONDO: 1", "EFO:1", "EFO_1", True):
+            record = germline({"trait_xrefs": [{"db_source": "MONDO", "db_id": value}]})
+            with self.subTest(value=value), self.assertRaises(cl.InsufficientData):
+                cl.clinvar_conditions(record)
 
     def test_a_prefixed_db_id_is_not_prefixed_twice(self):
         record = germline({"trait_xrefs": [{"db_source": "MONDO", "db_id": "MONDO:0020989"}]})
